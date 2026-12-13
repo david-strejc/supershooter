@@ -9,6 +9,7 @@ const ICE = Color("49faff")
 
 var inks = {}
 var outline = ShaderMaterial.new()
+var distant_ink = ShaderMaterial.new()
 var camera = Camera3D.new()
 var sky = preload("relief.gd").new()
 var skyline = preload("relief.gd").new()
@@ -42,6 +43,9 @@ func world(p):
 
 func _ready():
 	outline.shader = preload("ink.gdshader")
+	distant_ink.shader = outline.shader
+	distant_ink.set_shader_parameter("weight",1.94)
+	distant_ink.set_shader_parameter("ink",Vector3(0.21,0.118,0.119))
 	camera.add_child(sky)
 	camera.add_child(skyline)
 	metal.shader = preload("metal.gdshader")
@@ -69,7 +73,7 @@ func paint(color: Color, edged = true, id = "", part = ""):
 		mat.set_shader_parameter("night",district==2)
 		Skins.bind(mat,id,part)
 		if edged:
-			mat.next_pass = outline
+			mat.next_pass = distant_ink if id in ["viaduct","crane","pier","tower","depot","mesa","bracket"] else outline
 		inks[key] = mat
 	return inks[key]
 
@@ -82,7 +86,7 @@ func model(parent, id, pos = Vector3.ZERO):
 	node.position = pos
 	for part in node.find_children("*", "MeshInstance3D", true, false):
 		var source = part.get_active_material(0)
-		part.material_override = paint(source.albedo_color,id not in ["viaduct","crane","tower","depot"],id,part.name)
+		part.material_override = paint(source.albedo_color,true,id,part.name)
 	return node
 
 func box(parent, pos, size, color, edge = false):
@@ -214,9 +218,13 @@ func pose(dt, pos, velocity, floor_y, grounded, facing, angle, slot, recoil, das
 
 func platform(left, right, y, catwalk, accent, panel):
 	var w = right-left
-	var base = joint(stage,Vector3((left+right)*0.5,y,-1.23 if catwalk else 0.0))
+	var base = joint(stage,Vector3((left+right)*0.5,y,0))
 	decks.append(base)
 	var depth = 1.58 if catwalk else 2.64
+	if catwalk:
+		var support = model(base,"bracket",Vector3(0,0,-0.73))
+		support.scale.x = w/4.6
+	var moving = mesa and int(left) in [42,59,97,145]
 	box(base,Vector3(0,-0.127,0),Vector3(w,0.246,depth),Color("50382d"),true)
 	var panels = maxi(1,roundi(w/8.0))
 	for i in panels:
@@ -233,12 +241,14 @@ func platform(left, right, y, catwalk, accent, panel):
 		var x = (i+0.5)*w/count-w/2
 		var unit = joint(base,Vector3(x,0,0))
 		unit.scale.x = w/count/4.0
-		if not catwalk and not (mesa and int(left) in [97,145]):
+		if mesa and int(left) in [42,59]:
+			model(unit,"truss",Vector3(0,-0.26,0)).scale.y = 0.23
+		if not catwalk and not moving:
 			if i%2==0:
 				model(unit,"railing",Vector3(0,0,-1.22))
 			if int(left)%3==0:
 				model(unit,"truss",Vector3(0,-0.256,0.35))
-				if y>3:
+				if y>0:
 					box(unit,Vector3(-1.862,-12.1,0.35),Vector3(0.302,12.3,0.433),Color("473038"),true)
 					for n in 2:
 						model(unit,"truss",Vector3(0,-6.2-5.95*n,0.35))
@@ -252,7 +262,7 @@ func platform(left, right, y, catwalk, accent, panel):
 		for j in 5:
 			box(unit,Vector3(-1.73+0.26*j,-0.12,z+0.068),Vector3(0.124,0.185,0.038),INK).rotation.z = -0.5
 		box(unit,Vector3(1.76,-0.115,z+0.05),Vector3(0.16,0.099,0.041),accent)
-	if not catwalk and int(left)%3!=0 and not (mesa and int(left) in [97,145]):
+	if not catwalk and int(left)%3!=0 and not moving:
 		box(base,Vector3(0,-11.6,-0.5),Vector3(w-0.15,22.6,2.4),Color("222239"),true)
 
 func route(index, platforms, checkpoint, finish, saved, canyon):
@@ -299,6 +309,7 @@ func route(index, platforms, checkpoint, finish, saved, canyon):
 			rock.rotation.y = i*1.72
 			box(rock,Vector3(0,-9,0),Vector3(5,9,2.91),Color("8b4232"))
 		model(stage,"pipe",Vector3(-2.39,6.27,5.1)).rotation.x = PI
+		model(stage,"main",Vector3(-2.39,12.27,5.1)).rotation.z = PI/2
 	if canyon and canyon.index==4:
 		district = 2
 	skyline_models(finish)
@@ -320,14 +331,13 @@ func route(index, platforms, checkpoint, finish, saved, canyon):
 			for dx in [-2,2]:
 				box(stage, Vector3(x-1.6+dx,h-2.85,-6.22), Vector3(0.25,7,0.3),INK)
 		elif (i+index)%5 == 2:
-			box(stage,Vector3(x,h,-4),Vector3(0.19,10,0.19),INK)
-			box(stage,Vector3(x,h+4.15,-4),Vector3(2.21,0.165,0.21),INK)
+			for pole in [x,x+9]:
+				box(stage,Vector3(pole,h-3,-4),Vector3(0.19,16,0.19),INK)
+				box(stage,Vector3(pole,h+4.15,-4),Vector3(2.21,0.165,0.21),INK)
 			for j in 10:
-				var tilt = (j-4.5)*0.063
-				box(stage,Vector3(x+j*0.9+0.45,h+3.38+0.5*pow((j-4.5)/4.5,2),-4),
+				var tilt = (j-4.5)*0.064
+				box(stage,Vector3(x+j*0.9+0.45,h+3.43+0.72*pow((j-4.5)/5,2),-4),
 						Vector3(0.96,0.047,0.049),INK).rotation.z = tilt
-		box(stage,Vector3(x,-3.15,-3.42),Vector3(9,0.35,0.43),INK)
-		box(stage,Vector3(x,-2.62,-3.42),Vector3(9,0.186,0.24),accent)
 	var stop = world(Vector2(checkpoint,10 if mesa else 0))
 	model(stage,"relay",stop+Vector3(0,0,-0.53))
 	beacon = label3(stage,"SAVE",stop+Vector3(0,2.56,0),0.38,ICE)
@@ -381,11 +391,17 @@ func follow(dt, pos, dir, finish, shake):
 	var t = focus.x/finish
 	sky.position.x = (0.5-clampf(t*(1 if passage else 1.78),0,1))*26.0
 	skyline.position.x = (0.5-clampf((t-0.44)*1.78,0,1))*26.0
-	skyline.surface.albedo_color.a = smoothstep(0.50,0.535,t)
+	skyline.surface.albedo_color.a = smoothstep(0.446,0.577,t)
 	sky.rotation.y = -0.18*yaw
 	skyline.rotation.y = sky.rotation.y
 	sky.position.y = clampf(0.6 - focus.y*0.22,-1.96,1.9)
 	skyline.position.y = sky.position.y
+
+func viaduct(start, count):
+	for i in count:
+		model(stage,"viaduct",start+Vector3(i*12+6,0,0))
+	for i in count+1:
+		model(stage,"pier",start+Vector3(clampf(i*12,0.65,count*12-0.65),0,0))
 
 func skyline_models(length):
 	for i in range(-1,int(length/12)+2):
@@ -397,10 +413,11 @@ func skyline_models(length):
 				tower.rotation.y = 0.32*cos(i)
 				tower.scale.y = 0.68+0.23*sin(i*2.7)
 		else:
-			if i%8 in [1,2,3,4]:
-				model(stage,"viaduct",Vector3(x,2.2 if district==0 else 0.9,-21.6))
+			if i%8==1:
+				viaduct(Vector3(x-6,2.2 if district==0 else 0.9,-21.6),4)
 			if i%5==2:
 				var crane = model(stage,"crane",Vector3(x+drift,-0.98 if i<9 else 2.2,-17.8+drift))
+				box(crane,Vector3(0,-12.3,0),Vector3(2.15,9.6,2.67),Color("543536"))
 				crane.rotation.y = 0.34 if i%2 else 2.79
 			if i%4==3:
 				var depot = model(stage,"depot",Vector3(x+drift,-1.7+drift,-13.1))
@@ -416,5 +433,7 @@ func skyline_models(length):
 		model(run,"main",Vector3(6,0,0))
 		model(run,"pipe",Vector3(12,0,0))
 		for dx in [0,6,12]:
-			box(run,Vector3(dx,-4.6,0),Vector3(0.315,7.77,0.44),Color("35242d"),true)
+			if dx!=6:
+				model(run,"main",Vector3(dx,-6,0)).rotation.z = PI/2
+			box(run,Vector3(dx,-9.6,0),Vector3(0.315,17.77,0.44),Color("35242d"),true)
 			box(run,Vector3(dx,-1.67,-1.39),Vector3(0.334,0.266,2.96),Color("472e2c"),true)

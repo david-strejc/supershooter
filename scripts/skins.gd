@@ -22,8 +22,27 @@ const ROWS = [15,240,475,681,913,1151]
 static func gun_region(index):
 	return Rect2(30,ROWS[index],804,ROWS[index+1]-ROWS[index])
 
+const IRON = preload("res://art/ironworks.jpg")
+const PLATES = {
+	"tank/tank": [Vector4(0,0,2.61,4),0],
+	"crane/cab": [Vector4(0.21,7.05,2.016,1.515),1],
+	"crane/window": [Vector4(0.394,7.129,2.026,1.85),1],
+	"crane/weight": [Vector4(-2.772,7.489,2.16,1.293),2],
+	"crane/block": [Vector4(8.279,2.762,0.66,0.753),2],
+	"pier/pier": [Vector4(0,-7.77,2.2,13),3],
+	"pier/crown": [Vector4(0,-1.55,2.97,0.657),3],
+	"depot/penthouse": [Vector4(1.81,3.143,5.85,1.61),3],
+	"tower/boxroom": [Vector4(0,8.364,3.016,2.24),3],
+	"bracket/clamp": [Vector4(0,-1.706,0.426,0.457),2],
+	"gantry/top": [Vector4(0,5.723,12.27,0.524),2]
+}
+
 static func bind(mat, id, part):
 	var data = MAPS.get(id)
+	var plate = PLATES.get(id+"/"+part)
+	if plate:
+		var quadrant = plate[1]
+		data = [IRON,plate[0],Rect2(4+(quadrant%2)*1024,4+(quadrant/2)*1024,1016,1016)]
 	if id=="tower" and part=="stack":
 		data = [preload("res://art/windows.jpg"),Vector4(0,0,5.08,14.4)]
 	if id=="depot" and part=="hall":

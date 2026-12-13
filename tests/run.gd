@@ -15,7 +15,7 @@ func capture(title):
 	await process_frame
 	await RenderingServer.frame_post_draw
 	var image = root.get_texture().get_image()
-	check(image.save_jpg("res://build/"+title+".jpg",0.95)==OK,"Save "+title)
+	check(image.save_jpg("res://build/"+title+".jpg",0.89)==OK,"Save "+title)
 	if title=="mesa":
 		# A foreground canvas once covered every mesh while leaving the HUD intact.
 		var scarf = 0

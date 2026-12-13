@@ -23,6 +23,8 @@ func depth(x, upper):
 func prepare(s, saved):
 	if saved:
 		lift = 8.0
+	for x in [42.8,54.2,59.8,76.2]:
+		s.model(s.stage,"pier",Vector3(x,-0.4,0))
 	s.model(s.stage,"gantry",Vector3(103,7,2.4))
 	for support in [-5.87,5.87]:
 		s.box(s.stage,Vector3(103+support,-5,2.4),Vector3(0.296,12.12,0.442),Color("412735"),true)
@@ -54,7 +56,7 @@ func place(s, span, i):
 	var upper = span.w>0
 	var a = depth(span.x,upper)
 	var b = depth(span.y,upper)
-	node.position.z = (a+b)/2.0 - (1.11 if upper else 0.0)
+	node.position.z = (a+b)/2.0
 	node.rotation.y = -atan2(b-a,span.y-span.x)
 	node.scale.x = Vector2(span.y-span.x,b-a).length()/(span.y-span.x)
 

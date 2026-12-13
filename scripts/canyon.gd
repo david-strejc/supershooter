@@ -85,21 +85,19 @@ func depth(x):
 func setup(g):
 	var s = g.scene
 	storm_edge = g.position2.x-13
+	if index==1:
+		s.box(s.stage,Vector3(finish/2.0,-3.15,-3),Vector3(finish+40,1,30),Color("138493"))
 	for i in g.platforms.size():
 		var p = g.platforms[i]
 		var deck = s.decks[i]
 		var a = depth(p.x)
 		var b = depth(p.y)
-		deck.position.z = (a+b)/2.0-(1.14 if p.w else 0.0)
+		deck.position.z = (a+b)/2.0
 		deck.rotation.y = -atan2(b-a,p.y-p.x)
 		deck.scale.x = Vector2(p.y-p.x,b-a).length()/(p.y-p.x)
 		if p.w or p.y>g.finish-15:
 			continue
 		var x = (p.x+p.y)/2
-		if index==1:
-			var water = s.box(s.stage,Vector3(x,-3.15,-3),Vector3(p.y-p.x+10,1,24),Color("138493"))
-			water.rotation.z = 0.012
-			s.model(s.stage,"viaduct",Vector3(x,p.z-1.6,depth(x)-6))
 		if index==2 or index==4:
 			var pos = g.v3(Vector2(x,p.z))
 			var jet = s.joint(s.stage,pos)
@@ -255,11 +253,13 @@ func lane_enabled(x):
 func lanes(g):
 	var s = g.scene
 	if index in [5,6,8,9]:
-		for i in ground.size()-1:
-			var p = ground[i]
+		for i in g.platforms.size():
 			var other = s.decks[i].duplicate()
 			s.stage.add_child(other)
 			other.position.z -= 5.2
+			if i>=ground.size()-1:
+				continue
+			var p = ground[i]
 			var hub = Vector2(p[0]+(p[1]-p[0])*0.57,p[2]+1.55)
 			if i in [0,7]:
 				s.label3(s.stage,"V   /   SHIFT DEPTH",g.v3(hub)+Vector3.UP*2.7,0.36,g.CYAN)
