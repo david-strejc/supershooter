@@ -15,7 +15,7 @@ func _ready():
 	for font in [heavy,regular]:
 		font.base_font = ThemeDB.fallback_font
 		font.variation_embolden = 1.25 if font==heavy else 0.62
-		font.variation_transform = Transform2D(Vector2(0.94,-0.15),Vector2(0,1),Vector2.ZERO)
+		font.variation_transform = Transform2D(Vector2(0.94,0.13),Vector2(0,1),Vector2.ZERO)
 
 func _process(_dt):
 	queue_redraw()
@@ -84,8 +84,8 @@ func _draw():
 			draw_rect(Rect2(point.x-27,point.y,54,8),DARK)
 			draw_rect(Rect2(point.x-25,point.y+2,50.0*enemy.hp/enemy.max,4),RED)
 	panel(23,21,266,72)
-	for i in 8:
-		panel(41+i*29,35,23,22,(RED if i<6 else GOLD) if g.health>i else Color("423646"))
+	for i in maxi(8,6+g.armor):
+		panel(41+i*int(232.0/maxi(8,6+g.armor)),35,19,22,(RED if i<6 else GOLD) if g.health>i else Color("423646"))
 	words("DASH",40,81,15)
 	panel(103,69,159,9,Color("3c3748"))
 	panel(103,69,159*clampf(1-g.dash_lock/g.dash_delay,0,1),9,BLUE)
@@ -121,7 +121,7 @@ func _draw():
 	draw_rect(Rect2(0,0,1280,720),Color(0.04,0.03,0.13,0.83))
 	if g.mode==g.Mode.TRANSIT:
 		center("DISTRICT CLEAR",240,68,GOLD)
-		center("Pick a perk for the next run",299,26)
+		center("Pick a perk for the next district",299,26)
 		for index in 3:
 			var x = 145+index*330
 			panel(x,353,305,129,DARK)

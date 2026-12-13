@@ -13,14 +13,9 @@ const REACH = [12.5,6.6,17.0,12.0,8.5]
 const RED = Color("ff3053")
 const GOLD = Color("ffbf24")
 const CYAN = Color("39efff")
-const TRACKS = [
-	[[ -6,18,0],[21,39,0],[42,55,0],[59,83,0],[8,14,2.4],[16,23,4.4],[27,33,2.4],[43,49,2.6],[52,60,3.8],[66,71,2.5]],
-	[[ -6,13,0],[17,28,1],[32,50,0],[55,66,0],[72,94,0],[6,12,2.6],[14,20,4.3],[24,32,3.4],[38,44,2.5],[47,55,2.4],[57,63,4.5],[65,72,2.3],[75,80,2.6],[84,89,2.6]],
-	[[ -6,12,0],[18,26,0],[32,44,1],[48,58,0],[63,73,0],[80,106,0],[7,13,2.6],[13,18,4.7],[24,31,2.2],[32,39,4],[41,48,3.4],[53,60,2.5],[62,69,4.6],[71,79,2.5],[82,87,2.6],[93,98,2.6]]
-]
-const BASES = [4,5,6]
-const CHECKS = [36,46,51]
-const EXITS = [78,89,101]
+const Routes = preload("routes.gd")
+const CHECKS = Routes.CHECKS
+const EXITS = Routes.EXITS
 enum Mode { TITLE, RUN, PAUSE, DOWN, TRANSIT, END }
 
 var scene = Stage.new()
@@ -72,7 +67,8 @@ var muted = false
 var perk = -1
 var power = 1.0
 var dash_delay = 0.52
-var slow = 0.0
+var armor = 0
+var lane_count = 0
 
 func _ready():
 	add_child(scene)
@@ -133,7 +129,7 @@ func _input(e):
 			if perk == 1:
 				dash_delay *= 0.72
 			if perk == 2:
-				health = 8
+				armor += 2
 			level += 1
 			saved_score = score
 			start_level(false)
@@ -150,6 +146,7 @@ func _input(e):
 			power = 1
 			dash_delay = 0.52
 			perk = -1
+			armor = 0
 			start_level(false)
 
 func equip(next):
@@ -163,13 +160,15 @@ func start_level(saved):
 	checkpoint = saved
 	defeated = false
 	score = saved_score
-	health = 8 if perk == 2 else 6
+	health = 6+armor
 	clock = 0
 	finish = EXITS[level]
 	platforms.clear()
-	for i in TRACKS[level].size():
-		var p = TRACKS[level][i]
-		platforms.append(Vector4(p[0],p[1],p[2],int(i>=BASES[level])))
+	lane_count = Routes.GROUND[level].size()
+	var spans = Routes.GROUND[level]+Routes.UPPER[level]
+	for i in spans.size():
+		var p = spans[i]
+		platforms.append(Vector4(p[0],p[1],p[2],int(i>=lane_count)))
 	scene.route(level,platforms,CHECKS[level],finish)
 	position2 = Vector2(CHECKS[level] if saved else 2,0)
 	speed = Vector2.ZERO
@@ -184,6 +183,7 @@ func start_level(saved):
 	jump_buffer = 0
 	dodge_buffer = 0
 	drop_time = 0
+	grace = 0
 	angle = 0
 	hit_stop = 0
 	recoil = 0
@@ -194,20 +194,20 @@ func start_level(saved):
 	drops.clear()
 	shots.clear()
 	effects.clear()
-	for i in BASES[level]:
+	for i in lane_count:
 		var p = platforms[i]
 		var left = maxf(p.x+1,9.5)
 		var right = minf(p.y-1,finish-12)
 		if right-left > 2 and right > position2.x:
 			spawn("wheel",Vector2(right-1,p.z+0.52),left,right)
-	for i in range(BASES[level],platforms.size()):
+	for i in range(lane_count,platforms.size()):
 		var p = platforms[i]
 		if p.x<finish-14 and p.y>position2.x:
 			spawn("wasp",Vector2((p.x+p.y)/2,p.z+0.94),p.x,p.y)
-		if i%2 == 0 and p.x>position2.x:
+		if i%3 == 0 and p.x>position2.x:
 			var spot = Vector2(p.x+0.78,p.z+0.58)
 			drops.append([spot,scene.label3(scene.stage,"+",v3(spot),0.81,CYAN)])
-	boss = spawn("warden",Vector2(finish-5,2.9),finish-11,finish-2)
+	boss = spawn(["sorter","express","warden"][level],Vector2(finish-5,2.9),finish-11,finish-2)
 	boss.node.scale = Vector3.ONE*(0.88+level*0.095)
 	scene.beacon.text = "SAVED" if saved else "SAVE"
 	scene.hero.show()
@@ -224,10 +224,11 @@ func v3(p):
 	return Vector3(p.x,p.y,0)
 
 func spawn(kind, p, left, right):
-	var hp = (540+level*285) if kind=="warden" else (51 if kind=="wheel" else 38)+level*9
+	var elite = kind in ["sorter","express","warden"]
+	var hp = (1100+level*580) if elite else (56 if kind=="wheel" else 45)+level*14
 	var enemy = {"node":scene.model(scene.stage,kind,v3(p)),"type":kind,"p":p,"home":p,
 		"left":left,"right":right,"hp":hp,"max":hp,"timer":1.1,"flash":0.0,"dir":-1,
-		"radius":1.23 if kind=="warden" else 0.55,"stun":0.0,"pattern":0}
+		"radius":1.23 if elite else 0.55,"stun":0.0,"pattern":0}
 	foes.append(enemy)
 	return enemy
 
@@ -291,11 +292,11 @@ func move_player(dt, axis, held, down):
 		immune = 0
 		hurt()
 		var safe_x = 2.0
-		for i in BASES[level]:
+		for i in lane_count:
 			var p = platforms[i]
 			if p.y<position2.x:
 				safe_x = p.y-1
-		position2 = Vector2(safe_x,floor_at(safe_x,1.2))
+		position2 = Vector2(safe_x,floor_at(safe_x,2.1))
 		speed = Vector2.ZERO
 		dash = 0
 
@@ -448,6 +449,11 @@ func tick_enemies(dt):
 				var range_x = 3.72 if elite else 1.57
 				var freq = 1.49+level*0.32 if elite else 2.4
 				enemy.p = enemy.home+Vector2(sin(clock*freq+enemy.home.x)*range_x,cos(clock*2.7+enemy.home.x)*(1.36 if elite else 0.46))
+				if elite and level==0:
+					enemy.p.y = 1.33+absf(sin(clock*2.5))*2.2
+				if elite and level==1:
+					enemy.p.x = enemy.home.x-2+6.0*tanh(2.4*sin(clock*1.7))
+					enemy.p.y = 1.4+absf(sin(clock*1.7))*2.55
 				enemy.node.rotation.y = PI if enemy.p.x>center.x else 0
 				enemy.node.rotation.z = sin(clock*6)*0.12
 				if enemy.timer<0 and center.distance_to(enemy.p)<11.2:
@@ -455,8 +461,12 @@ func tick_enemies(dt):
 					var pattern = enemy.pattern%3
 					var rays = (3+level*2 if pattern==0 else 1+level) if elite else 1
 					var aim_dir = enemy.p.direction_to(center)
+					if elite and level==2 and pattern==0:
+						rays = 14
 					for i in rays:
 						var offset = (i-(rays-1)*0.5)*(0.29 if pattern==0 else 0.15)
+						if rays==14:
+							offset = i*TAU/14
 						var velocity = aim_dir.rotated(offset)*(6.1+level*0.78)
 						shots.append([enemy.p,velocity,2.65])
 					enemy.timer = (0.91-level*0.13 if pattern!=1 else 0.38) if elite else 2.04
@@ -512,7 +522,7 @@ func _physics_process(dt):
 	if not checkpoint and position2.x>=CHECKS[level]:
 		checkpoint = true
 		saved_score = score
-		health = maxi(health,6)
+		health = 6+armor
 		announce("CHECKPOINT   /   REPAIRED")
 		scene.beacon.text = "SAVED"
 		sound.play_fx("save")

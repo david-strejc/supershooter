@@ -11,6 +11,7 @@ var inks = {}
 var outline = ShaderMaterial.new()
 var camera = Camera3D.new()
 var sky = Sprite3D.new()
+var skyline = Sprite3D.new()
 var stage = Node3D.new()
 var hero = Node3D.new()
 var body
@@ -32,6 +33,8 @@ func _ready():
 	sky.position.z = -60
 	sky.shaded = false
 	sky.transparent = false
+	camera.add_child(skyline)
+	skyline.position.z = -59.9
 	camera.fov = 30
 	camera.rotation.x = -0.13
 	add_child(camera)
@@ -139,28 +142,33 @@ func pose(dt, pos, velocity, floor_y, grounded, facing, angle, slot, recoil, das
 	for i in guns.size():
 		guns[i].visible = i == slot
 
-func platform(left, right, y, catwalk, accent):
+func platform(left, right, y, catwalk, accent, panel):
 	var w = right-left
 	var x = (left+right)*0.5
 	var base = Node3D.new()
 	stage.add_child(base)
-	base.position = Vector3(x,y,0)
+	base.position = Vector3(x,y,-1.23 if catwalk else 0.0)
 	box(base,Vector3(0,-0.17,0),Vector3(w,0.34,2),STEEL,true)
 	box(base,Vector3(0,-0.093,1.031),Vector3(w,0.137,0.077),GOLD if not catwalk else ICE)
 	box(base,Vector3(0,-0.28,1.03),Vector3(w,0.124,0.11),INK)
 	if not catwalk:
 		box(base,Vector3(0,-3.6,-0.5),Vector3(w-0.15,6.6,2.4),Color("222239"),true)
+		var count = maxi(1,roundi(w/9.0))
+		for i in count:
+			var face = Sprite3D.new()
+			face.texture = panel
+			face.pixel_size = w/count/panel.get_width()
+			face.scale.y = 2.71 / (panel.get_height()*face.pixel_size)
+			face.position = Vector3((i+0.5)*w/count-w/2,-1.665,0.86)
+			face.transparent = false
+			face.flip_h = i%2==1
+			base.add_child(face)
 	for i in int(w/2):
 		var px = -w/2 + i*2 + 1
 		box(base,Vector3(px,-0.017,0),Vector3(0.044,0.052,1.99),INK)
 		box(base,Vector3(px,-0.24,1.083),Vector3(0.4,0.078,0.077),accent)
-		if catwalk:
-			continue
-		box(base,Vector3(px,-1.34,0.737),Vector3(1.875,1.85,0.151),Color("384051"),true)
-		box(base,Vector3(px-0.62,-1.56,0.91),Vector3(0.27,2.47,0.35),STEEL,true)
-		box(base,Vector3(px,-1.23,0.88),Vector3(0.18,2.04,0.12),Color("212038")).rotation.z = -0.64
-		for j in 3:
-			box(base,Vector3(px+0.544,-0.64-j*0.157,0.85),Vector3(0.508,0.075,0.06),INK)
+		if not catwalk:
+			box(base,Vector3(px,-0.012,0.63),Vector3(1.38,0.029,0.07),Color("eac99b"))
 	for side in [-1,1]:
 		for i in 4:
 			box(base,Vector3(side*(w/2-0.2-0.22*i),-0.1,1.085),Vector3(0.105,0.161,0.03),INK).rotation.z = -0.43
@@ -171,24 +179,29 @@ func route(index, platforms, checkpoint, finish):
 	add_child(stage)
 	sky.texture = load("res://art/"+SKY[index]+".jpg")
 	sky.pixel_size = 37.0 / sky.texture.get_height()
+	skyline.texture = load("res://art/"+["quarry","foundry","tower"][index]+".jpg")
+	skyline.pixel_size = 37.0 / skyline.texture.get_height()
 	var accent = [Color("ed5227"),Color("fa3760"),Color("03c9ea")][index]
 	for p in platforms:
-		platform(p.x,p.y,p.z,p.w>0,accent)
+		platform(p.x,p.y,p.z,p.w>0,accent,preload("res://art/nightwall.jpg") if index==2 else preload("res://art/bulkhead.jpg"))
 	for i in range(-1,int(finish/9)+2):
 		var x = i*9.0
 		var h = [-0.5,1.67,-1.25,2.46][posmod(i+index,4)]
-		if (i+index)%3 == 0:
-			model(stage,"tank",Vector3(x,h,-6)).scale = Vector3.ONE*1.41
-		elif (i+index)%3 == 1:
+		if x>finish-16 or absf(x-checkpoint)<6:
+			continue
+		if (i+index)%5 == 0:
+			model(stage,"tank",Vector3(x-2,h-0.28,-7)).scale = Vector3.ONE*1.26
+		elif (i+index)%5 == 1:
 			var ad = Sprite3D.new()
-			ad.texture = preload("res://art/billboard.jpg")
-			ad.pixel_size = 5.6/ad.texture.get_width()
+			ad.texture = preload("res://art/billboard.jpg") if i%2 else preload("res://art/express.jpg")
+			ad.modulate = Color("d2c2b9")
+			ad.pixel_size = 4.65/ad.texture.get_width()
 			stage.add_child(ad)
-			ad.position = Vector3(x,h+1.6,-5)
+			ad.position = Vector3(x-1.6,h+1.82,-6)
 			ad.rotation.z = -0.082
 			for dx in [-2,2]:
-				box(stage, Vector3(x+dx,h-2,-5.22), Vector3(0.25,7,0.3),INK)
-		else:
+				box(stage, Vector3(x-1.6+dx,h-2.85,-6.22), Vector3(0.25,7,0.3),INK)
+		elif (i+index)%5 == 2:
 			box(stage,Vector3(x,h,-4),Vector3(0.19,10,0.19),INK)
 			box(stage,Vector3(x,h+4.15,-4),Vector3(2.21,0.165,0.21),INK)
 			for j in 10:
@@ -208,5 +221,9 @@ func follow(dt, pos, dir, finish, shake):
 	focus = focus.lerp(target,1-exp(-dt*8.6))
 	var jitter = Vector2.from_angle(randf()*TAU)*shake
 	camera.position = Vector3(focus.x+jitter.x,focus.y+2.25+jitter.y,17.1)
-	sky.position.x = (0.5-focus.x/finish)*26.0
-	sky.position.y = 1.36 - focus.y*0.36
+	var t = focus.x/finish
+	sky.position.x = (0.5-clampf(t*1.78,0,1))*26.0
+	skyline.position.x = (0.5-clampf((t-0.44)*1.78,0,1))*26.0
+	skyline.modulate.a = smoothstep(0.42,0.56,t)
+	sky.position.y = 0.84 - focus.y*0.34
+	skyline.position.y = sky.position.y

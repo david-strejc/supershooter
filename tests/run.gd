@@ -85,19 +85,19 @@ func campaign():
 		var captured = false
 		var next_gap = 0
 		var high_chain = 0
-		for i in 4000:
+		for i in 7200:
 			if game.mode!=game.Mode.RUN:
 				break
 			if i%28==0:
 				tap(KEY_1+(i/28)%5)
-			if next_gap<game.BASES[level]-1:
+			if next_gap<game.lane_count-1:
 				var edge = game.platforms[next_gap].y
-				if game.position2.x>=edge-1 and game.grounded:
+				if game.position2.x>=edge-0.4 and game.grounded:
 					key(KEY_SPACE)
 					next_gap += 1
 			if game.speed.y<0:
 				key(KEY_SPACE,false)
-			if game.position2.x>=game.finish-10 and not game.defeated:
+			if game.position2.x>=game.finish-11 and not game.defeated:
 				key(KEY_D,false)
 				if not captured and game.boss.hp < game.boss.max*0.78:
 					await capture("boss"+str(level))
