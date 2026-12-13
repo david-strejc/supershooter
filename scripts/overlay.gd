@@ -47,16 +47,75 @@ func splash(won):
 	words(first,48,258,116,CREAM,true,5)
 	words(second,53,369,98 if won else 111,DARK)
 	words(second,47,359,98 if won else 111,GOLD,true,6)
-	words("DELIVERED   /   %06d  PTS    %06.2f s" % [game.score,game.elapsed] if won else "One last delivery. Three hostile districts.",63,414,23,CREAM,false,4)
+	words("DELIVERED   /   %06d  PTS    %06.2f s" % [game.score,game.elapsed] if won else "One letter can put eight towns back on the map.",63,414,23,CREAM,false,4)
+	if won:
+		words(D.MESSAGES[2],63,447,17,BLUE,false,3)
 	panel(60,472,383,63,BLUE)
 	words("RUN AGAIN" if won else "START RUN",88,515,32,DARK)
 	words("[ SPACE ]",313,511,19,DARK)
 	words("A D   MOVE      SPACE   DOUBLE JUMP      SHIFT   DASH",63,599,16,CREAM,false,3)
 	words("J   AUTO AIM      LMB   AIM + FIRE      Q E  /  1–5   SWAP",63,631,16,CREAM,false,3)
-	words("F11   FULLSCREEN      M   SOUND      ESC   MENU",63,663,15,BLUE,false,3)
+	words("I   ARCHIVE      F11   FULLSCREEN      M   SOUND      ESC   MENU",63,663,15,BLUE,false,3)
+
+const D = preload("dispatch.gd")
+
+func paragraph(content, y, width = 614):
+	draw_multiline_string(ThemeDB.fallback_font,Vector2(70,y),content,HORIZONTAL_ALIGNMENT_LEFT,width,23,-1,CREAM)
+
+func archive():
+	draw_texture_rect(preload("res://art/depot.jpg"),Rect2(0,0,1280,720),false)
+	draw_rect(Rect2(0,0,720,720),Color(0.026,0.043,0.084,0.63))
+	var index = game.page
+	var entry
+	var section
+	if index<D.RECORDS.size():
+		entry = D.RECORDS[index]
+		section = "THE HIGH LINE   /   DISPATCHES"
+	elif index<D.RECORDS.size()+D.LETTERS.size():
+		var i = index-D.RECORDS.size()
+		entry = D.LETTERS[i] if game.letters.has(i) else ["MISSING LETTER","Check the upper path in "+game.ROUTES[i/2]+", near route marker "+str(D.FRAGMENTS[i/2][i%2])+". Look for a cream envelope with a red wax seal."]
+		section = "RECOVERED MAIL   /   %d OF 6" % game.letters.size()
+	elif index<D.RECORDS.size()+D.LETTERS.size()+D.FIELD.size():
+		var kind = D.FIELD.keys()[index-D.RECORDS.size()-D.LETTERS.size()]
+		section = "FIELD GUIDE   /   DISPATCH MACHINES"
+		entry = D.FIELD[kind]
+		var skin = game.scene.Skins.MAPS.get(kind)
+		var sheet = skin[0] if skin else preload("res://art/air.png") if kind in D.AIR else preload("res://art/ground.png")
+		var slot = D.AIR.find(kind)-1 if kind in D.AIR else D.GROUND.find(kind)-1
+		var crop = Rect2(Vector2.ZERO,sheet.get_size()) if skin else Rect2((slot%2)*512,(slot/2)*512,512,512)
+		panel(792,153,370,370,DARK)
+		draw_texture_rect_region(sheet,Rect2(812,173,330,330),crop)
+	elif index==D.RECORDS.size()+D.LETTERS.size()+D.FIELD.size():
+		section = "FIELD GUIDE   /   SUPPLIES"
+		entry = ["POWER CELLS",""]
+		for effect in D.POWER:
+			entry[1] += effect+"   "+D.EFFECTS[effect]+"\n"
+		entry[1] += "\nEvery cell removes all negative effects. Medical bags restore two health cells."
+		draw_texture_rect(preload("res://art/loot.png"),Rect2(786,135,360,360),false)
+	else:
+		section = "FIELD GUIDE   /   COMBAT"
+		entry = ["SWAP CHAINS","Hit with a different gun within 1.42 seconds. Each switch adds 18% damage and returns 0.14 seconds of dash recovery, up to chain five.\n\nZipline fires rapidly. Buckshot hits six times up close. Needle pierces and marks targets for 25% bonus damage from other guns. Comet bursts on contact. Volt chains between enemies and briefly stuns patrols."]
+	panel(60,79,572,48,GOLD)
+	words(section,79,112,23,DARK)
+	words(entry[0],64,217,38,CREAM)
+	paragraph(entry[1],281)
+	words("%02d  /  %02d" % [index+1,D.RECORDS.size()+D.LETTERS.size()+D.FIELD.size()+2],70,595,22,BLUE)
+	words("A  /  D    TURN PAGE             I    CLOSE ARCHIVE",70,650,19,GOLD)
+
+func status_strip():
+	var y = 160
+	for id in game.effects_active:
+		var tint = D.TINT[id]
+		panel(24,y,204,34,DARK)
+		words(id,38,y+23,16,tint)
+		words("%.1fs" % game.effects_active[id],166,y+23,15,CREAM)
+		y += 39
 
 func _draw():
 	var g = game
+	if g.archive:
+		archive()
+		return
 	if g.mode in [g.Mode.TITLE,g.Mode.END]:
 		splash(g.mode==g.Mode.END)
 		return
@@ -79,17 +138,28 @@ func _draw():
 		var radius = 64*blast[2]
 		var point = project(blast[0])+Vector2(0,-29*blast[1])
 		draw_texture_rect_region(preload("res://art/blast.png"),Rect2(point-Vector2.ONE*radius,Vector2.ONE*radius*2),Rect2((frame%4)*336,(frame/4)*378,336,378))
+	for mine in g.mines:
+		var at = project(Vector2(mine[0],maxf(0,g.floor_at(mine[0],2.1))+0.43))
+		draw_arc(at,100,0,TAU,40,GOLD,3,true)
+		var fall = project(mine[1]).lerp(at,clampf(1-mine[2]/0.89,0,1))
+		draw_circle(fall,14,DARK)
+		draw_circle(fall,8,GOLD)
 	for shot in g.shots:
 		var p = project(shot[0])
-		draw_line(p,p-shot[1]*3,RED,6,true)
+		var color = D.TINT[shot[3]]
+		draw_line(p,p-shot[1]*3,color,6,true)
 		draw_circle(p,12,DARK)
-		draw_circle(p,9,RED)
+		draw_circle(p,9,color)
 		draw_circle(p,4,CREAM)
 	for enemy in g.foes:
 		if enemy.hp<=0:
 			continue
 		var point = project(enemy.p)+Vector2(0,-71)
-		if enemy.type!="wheel" and enemy.timer<0.38:
+		if enemy.lock!=Vector2.ZERO:
+			draw_line(project(enemy.p),project(enemy.p+enemy.lock*18),RED,2,true)
+		if enemy.tag>0:
+			draw_arc(project(enemy.p),enemy.radius*58,0,TAU,24,Color("ff64c4"),2,true)
+		if enemy.type not in ["wheel","bastion","hopper","medic"] and enemy.timer<0.38:
 			words("!",point.x-6,point.y-9,28,RED,true,6)
 		if enemy!=g.boss and enemy.hp<enemy.max:
 			draw_rect(Rect2(point.x-27,point.y,54,8),DARK)
@@ -120,6 +190,7 @@ func _draw():
 	if g.chain>=2:
 		words("SWAP  x%d" % g.chain,36,141,25,GOLD,true,6)
 		panel(33,150,124*g.chain_time/1.42,5,GOLD)
+	status_strip()
 	var slot = g.slot
 	var tint = g.COLORS[slot]
 	panel(72,612,248,45,DARK)
@@ -149,11 +220,15 @@ func _draw():
 		panel(402,636,476,44)
 		words("CHAIN GUN SWAPS FOR EXTRA DAMAGE",437,665,19,GOLD)
 	if g.mode==g.Mode.RUN:
+		if g.clock>2 and g.clock<5.4 and g.position2.x>=8:
+			panel(424,634,802,45,Color(0.06,0.05,0.12,0.86))
+			words("KITE   /   "+D.QUOTES[g.level],444,664,18,CREAM,false)
 		return
 	draw_rect(Rect2(0,0,1280,720),Color(0.04,0.03,0.13,0.83))
 	if g.mode==g.Mode.TRANSIT:
 		center("DISTRICT CLEAR",240,68,GOLD)
-		center("Pick a perk for the next district",299,26)
+		center(D.MESSAGES[g.level],291,21)
+		center("CHOOSE A PERK",332,19,BLUE)
 		for index in 3:
 			var x = 145+index*330
 			panel(x,353,305,129,DARK)

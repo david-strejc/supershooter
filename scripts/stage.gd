@@ -54,7 +54,8 @@ func paint(color: Color, edged = true, id = "", part = ""):
 	return inks[key]
 
 func model(parent, id, pos = Vector3.ZERO):
-	var node = load("res://models/" + id + ".glb").instantiate()
+	var asset = "cache" if id in preload("dispatch.gd").POWER else id
+	var node = load("res://models/" + asset + ".glb").instantiate()
 	parent.add_child(node)
 	node.position = pos
 	for part in node.find_children("*", "MeshInstance3D", true, false):

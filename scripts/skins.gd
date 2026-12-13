@@ -21,6 +21,13 @@ static func gun_region(index):
 
 static func bind(mat, id, part):
 	var data = MAPS.get(id)
+	const D = preload("dispatch.gd")
+	if id in D.GROUND and id!="wheel":
+		data = tile(preload("res://art/ground.png"),D.GROUND.find(id)-1,1.56)
+	if id in D.AIR and id!="wasp":
+		data = tile(preload("res://art/air.png"),D.AIR.find(id)-1,1.8 if id=="bomber" else 1.56)
+	if id in D.POWER:
+		data = tile(preload("res://art/loot.png"),D.POWER.find(id),0.77)
 	if id in GUNS:
 		var region = gun_region(GUNS.find(id))
 		data = [preload("res://art/blasters.png"),Vector4(0.153,-0.038,1.58,0.49),region]
@@ -42,3 +49,6 @@ static func bind(mat, id, part):
 	mat.set_shader_parameter("map_rect",plane)
 	mat.set_shader_parameter("crop",bounds)
 	mat.set_shader_parameter("illustration",image)
+
+static func tile(sheet, index, dimension):
+	return [sheet,Vector4(0,0,-dimension,dimension),Rect2((index%2)*512,(index/2)*512,512,512)]

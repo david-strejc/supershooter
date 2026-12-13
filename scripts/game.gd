@@ -1,5 +1,6 @@
 extends Node3D
 
+const D = preload("dispatch.gd")
 const Stage = preload("stage.gd")
 const Overlay = preload("overlay.gd")
 const Sound = preload("sound.gd")
@@ -28,6 +29,11 @@ var platforms = []
 var foes = []
 var shots = []
 var drops = []
+var effects_active = {}
+var mines = []
+var letters = {}
+var archive = false
+var page = 0
 var effects = []
 var debris = []
 var blasts = []
@@ -97,6 +103,19 @@ func _input(e):
 	var pad = e.button_index if e is InputEventJoypadButton else -1
 	var click = e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT
 	var accept = key in [KEY_SPACE,KEY_ENTER] or pad == JOY_BUTTON_A or click
+	if key==KEY_I or pad==JOY_BUTTON_BACK:
+		archive = not archive
+		shooting = false
+		return
+	if archive:
+		var count = D.RECORDS.size()+D.LETTERS.size()+D.FIELD.size()+2
+		if key in [KEY_LEFT,KEY_A] or pad==JOY_BUTTON_LEFT_SHOULDER:
+			page = posmod(page-1,count)
+		if key in [KEY_RIGHT,KEY_D] or accept or pad==JOY_BUTTON_RIGHT_SHOULDER:
+			page = (page+1)%count
+		if key==KEY_ESCAPE or pad==JOY_BUTTON_START:
+			archive = false
+		return
 	if key == KEY_M:
 		muted = not muted
 		AudioServer.set_bus_mute(0,muted)
@@ -155,6 +174,7 @@ func _input(e):
 func equip(next):
 	if slot != next:
 		slot = next
+		effects_active.erase("JAM")
 		recoil = 0.22
 		sound.play_fx("swap")
 
@@ -196,6 +216,8 @@ func start_level(saved):
 	foes.clear()
 	drops.clear()
 	shots.clear()
+	mines.clear()
+	effects_active.clear()
 	effects.clear()
 	debris.clear()
 	blasts.clear()
@@ -204,14 +226,25 @@ func start_level(saved):
 		var left = maxf(p.x+1,9.5)
 		var right = minf(p.y-1,finish-12)
 		if right-left > 2 and right > position2.x:
-			spawn("wheel",Vector2(right-1,p.z+0.52),left,right)
+			var kind = D.GROUND[(i+level)%5]
+			spawn(kind,Vector2(right-1,p.z+(0.52 if kind=="wheel" else 0.67)),left,right)
+		if i%2==1 and left>position2.x and right>left+2:
+			var spot = Vector2(left+1.05,p.z+0.68)
+			var item = D.POWER[(i/2+level)%4]
+			drops.append([spot,scene.model(scene.stage,item,v3(spot)),item])
 	for i in range(lane_count,platforms.size()):
 		var p = platforms[i]
 		if p.x<finish-14 and p.y>position2.x:
-			spawn("wasp",Vector2((p.x+p.y)/2,p.z+0.94),p.x,p.y)
+			spawn(D.AIR[(i-lane_count+level)%5],Vector2((p.x+p.y)/2,p.z+0.94),p.x,p.y)
 		if i%3 == 0 and p.x>position2.x:
 			var spot = Vector2(p.x+0.78,p.z+0.58)
-			drops.append([spot,scene.model(scene.stage,"medkit",v3(spot))])
+			drops.append([spot,scene.model(scene.stage,"medkit",v3(spot)),"medkit"])
+	for i in 2:
+		var index = 2*level+i
+		var x = D.FRAGMENTS[level][i]
+		var spot = Vector2(x,floor_at(x,7)+0.87)
+		if not letters.has(index):
+			drops.append([spot,scene.model(scene.stage,"letter",v3(spot)),index])
 	boss = spawn(["sorter","express","warden"][level],Vector2(finish-5,2.9),finish-11,finish-2)
 	boss.node.scale = Vector3.ONE*(0.88+level*0.095)
 	scene.beacon.text = "SAVED" if saved else "SAVE"
@@ -233,7 +266,7 @@ func spawn(kind, p, left, right):
 	var hp = (1100+level*580) if elite else (56 if kind=="wheel" else 45)+level*14
 	var enemy = {"node":scene.model(scene.stage,kind,v3(p)),"type":kind,"p":p,"home":p,
 		"left":left,"right":right,"hp":hp,"max":hp,"timer":1.1,"flash":0.0,"dir":-1,
-		"radius":1.23 if elite else 0.55,"stun":0.0,"pattern":0}
+		"lock":Vector2.ZERO,"tag":0.0,"radius":1.23 if elite else 0.59,"stun":0.0,"pattern":0}
 	foes.append(enemy)
 	return enemy
 
@@ -257,7 +290,7 @@ func move_player(dt, axis, held, down):
 		dodge_buffer = 0
 		dash_dir = facing
 		dash = 0.147
-		dash_lock = dash_delay
+		dash_lock = dash_delay*(2.0 if effects_active.has("CHILL") else 1.0)
 		immune = maxf(immune,0.22)
 		sound.play_fx("dash")
 	if jump_buffer>0 and (grace>0 or double_jump):
@@ -352,13 +385,22 @@ func damage(enemy, amount, color):
 		if chain>1:
 			dash_lock = maxf(0,dash_lock-0.14)
 	chain_time = 1.42
-	enemy.hp -= roundi(amount*power*(1+0.18*(chain-1)))
+	var boost = 1.4 if effects_active.has("OVERDRIVE") else 1.0
+	if enemy.type=="bastion" and enemy.dir*(position2.x-enemy.p.x)>0 and slot!=2 and enemy.stun<=0:
+		boost *= 0.3
+	if slot==2:
+		enemy.tag = 1.7
+	elif enemy.tag>0:
+		boost *= 1.25
+	enemy.hp -= roundi(amount*power*boost*(1+0.18*(chain-1)))
 	enemy.flash = 0.085
 	var hit = enemy.p.move_toward(position2+Vector2.UP,enemy.radius*0.77)
 	line(hit,hit,color,0.091,-78 if enemy.hp>0 else -144)
 	burst(hit,color,3)
 	if enemy.hp<=0:
 		enemy.node.hide()
+		if effects_active.has("SIPHON"):
+			health = mini(health+1,6+armor)
 		score += (500 if enemy==boss else 50)*chain
 		explode(enemy.p,enemy==boss)
 		burst(enemy.p,GOLD,16)
@@ -412,7 +454,7 @@ func combat(dt):
 	var fire = shooting or Input.is_key_pressed(KEY_J) or Input.is_key_pressed(KEY_Z) or Input.is_joy_button_pressed(0,JOY_BUTTON_X) or Input.get_joy_axis(0,JOY_AXIS_TRIGGER_RIGHT)>0.2
 	if not fire or locks[slot]>0 or dash>0:
 		return
-	locks[slot] = DELAY[slot]
+	locks[slot] = DELAY[slot]*(0.5 if effects_active.has("RUSH") else 1.75 if effects_active.has("JAM") else 1.0)
 	recoil = 1
 	sound.play_fx(Stage.GUNS[slot])
 	shake = maxf(shake,0.034 if slot==0 else 0.067)
@@ -462,10 +504,13 @@ func combat(dt):
 					contact = next
 					previous.append(next)
 
-func hurt():
-	if immune>0 or health<=0:
+func hurt(status = ""):
+	if immune>0 or health<=0 or effects_active.has("BARRIER"):
 		return
-	health -= 1
+	health = maxi(0,health-(2 if effects_active.has("CORROSION") else 1))
+	effects_active.erase("CORROSION")
+	if status!="":
+		effects_active[status] = 3.0 if status=="JAM" else 4.0
 	immune = 1.08
 	shake = 0.21
 	chain = 0
@@ -476,6 +521,121 @@ func hurt():
 		mode = Mode.DOWN
 		shooting = false
 
+func tick_patrol(enemy, center, dt):
+	var kind = enemy.type
+	var ground = kind in D.GROUND
+	var radius = 4.1+level*0.49
+	if ground:
+		var rate = {"wheel":1.0,"hopper":0.7,"bastion":0.43,"jammer":0.0,"etcher":0.57}[kind]
+		enemy.p.x += enemy.dir*dt*radius*rate
+		if enemy.p.x<enemy.left or enemy.p.x>enemy.right:
+			enemy.dir *= -1
+		if kind=="wheel":
+			enemy.node.rotation.z -= enemy.dir*dt*8
+			return
+		if kind=="hopper":
+			enemy.p.y = enemy.home.y+2.67*maxf(0,sin((clock+enemy.home.x)*TAU/1.6))
+		if kind in ["bastion","hopper"]:
+			enemy.node.rotation.y = PI if enemy.dir<0 else 0
+			return
+	else:
+		var phase = clock*2.4+enemy.home.x
+		enemy.p = enemy.home+Vector2(sin(phase)*1.57,cos(phase)*0.46)
+		enemy.node.rotation.z = sin(clock*6)*0.12
+	enemy.node.rotation.y = PI if enemy.p.x>center.x else 0
+	if center.distance_to(enemy.p)>11.2:
+		enemy.timer = maxf(0.52,enemy.timer)
+		return
+	if kind=="lancer" and enemy.timer<0.44 and enemy.lock==Vector2.ZERO:
+		enemy.lock = enemy.p.direction_to(center)
+	if enemy.timer>0:
+		return
+	enemy.timer = 1.94
+	if kind=="medic":
+		var ally = null
+		for other in foes:
+			if other.hp>0 and other.hp<other.max and other!=enemy and other.p.distance_to(enemy.p)<8:
+				ally = other
+				break
+		if ally:
+			ally.hp = mini(ally.hp+36,ally.max)
+			line(enemy.p,ally.p,Color("79ff93"),0.45,7)
+		enemy.timer = 0.62
+		return
+	if kind=="bomber":
+		mines.append([clampf(center.x+speed.x*0.39,enemy.p.x-4,enemy.p.x+4),enemy.p,0.89])
+		sound.play_fx("alarm",-16)
+		return
+	var status = {"jammer":"JAM","frost":"CHILL","etcher":"CORROSION"}.get(kind,"")
+	var dir = enemy.p.direction_to(center)
+	if kind=="lancer":
+		dir = enemy.lock
+		enemy.lock = Vector2.ZERO
+	for i in (3 if kind=="jammer" else 1):
+		var angle_offset = (i-1)*0.31 if kind=="jammer" else 0.0
+		shots.append([enemy.p,dir.rotated(angle_offset)*(17.0 if kind=="lancer" else 6.7+level*0.64),2.65,status])
+	sound.play_fx("enemy")
+
+func tick_boss(enemy, center, dt):
+	if enemy.timer>=0.32 and enemy.timer-dt<0.32:
+		sound.play_fx("alarm",-16)
+	var phase = clock*(1.49+level*0.32)+enemy.home.x
+	enemy.p = enemy.home+Vector2(sin(phase)*3.72,cos(clock*2.7+enemy.home.x)*1.36)
+	if level==0:
+		enemy.p.y = 1.33+absf(sin(clock*2.5))*2.2
+	if level==1:
+		enemy.p.x = enemy.home.x-2+6.0*tanh(2.4*sin(clock*1.7))
+		enemy.p.y = 1.4+absf(sin(clock*1.7))*2.55
+	enemy.node.rotation.y = PI if enemy.p.x>center.x else 0
+	enemy.node.rotation.z = sin(clock*6)*0.12
+	if enemy.timer<0 and center.distance_to(enemy.p)<11.2:
+		enemy.pattern += 1
+		var pattern = enemy.pattern%3
+		var rays = [3,5,14][level] if pattern==0 else 1+level
+		var dir = enemy.p.direction_to(center)
+		for i in rays:
+			var offset = (i-(rays-1)*0.5)*(0.29 if pattern==0 else 0.15)
+			if rays==14:
+				offset = i*TAU/14
+			shots.append([enemy.p,dir.rotated(offset)*(6.1+level*0.78),2.65,""])
+		enemy.timer = 0.91-level*0.13 if pattern!=1 else 0.38
+		sound.play_fx("enemy")
+
+func grant(kind):
+	if kind is int:
+		letters[kind] = true
+		announce("LETTER   /   "+D.LETTERS[kind][0]+"     [ I ]")
+		page = D.RECORDS.size()+kind
+		score += 250
+	elif kind=="medkit":
+		health = mini(6+armor,health+2)
+	else:
+		for status in ["JAM","CHILL","CORROSION"]:
+			effects_active.erase(status)
+		effects_active[kind] = [8.0,8.0,5.0,9.0][D.POWER.find(kind)]
+		announce(kind)
+	sound.play_fx("save")
+
+func tick_pickups(dt):
+	for id in effects_active.keys():
+		effects_active[id] -= dt
+		if effects_active[id]<=0:
+			effects_active.erase(id)
+	for i in range(drops.size()-1,-1,-1):
+		var drop = drops[i]
+		var item = drop[2]
+		if absf(position2.x-drop[0].x)>15:
+			continue
+		drop[1].position.y = drop[0].y+sin(4*clock+drop[0].x)*0.11
+		drop[1].rotation.y = sin(clock*2)*0.4
+		if (position2+Vector2(0,0.74)).distance_to(drop[0])>1.17:
+			continue
+		if item is String and item=="medkit" and health>=6+armor:
+			continue
+		grant(item)
+		drop[1].queue_free()
+		drops.remove_at(i)
+
 func tick_enemies(dt):
 	var center = position2+Vector2.UP
 	for enemy in foes:
@@ -483,46 +643,26 @@ func tick_enemies(dt):
 			continue
 		enemy.flash -= dt
 		enemy.stun -= dt
+		enemy.tag -= dt
 		if enemy.stun<=0:
-			if enemy==boss and enemy.timer>=0.32 and enemy.timer-dt<0.32:
-				sound.play_fx("alarm",-16)
 			enemy.timer -= dt
-			if enemy.type == "wheel":
-				enemy.p.x += enemy.dir*dt*(3.92+level*0.68)
-				if enemy.p.x<enemy.left or enemy.p.x>enemy.right:
-					enemy.dir *= -1
-				enemy.node.rotation.z -= enemy.dir*dt*8
+			if enemy==boss:
+				tick_boss(enemy,center,dt)
 			else:
-				var elite = enemy==boss
-				var range_x = 3.72 if elite else 1.57
-				var freq = 1.49+level*0.32 if elite else 2.4
-				enemy.p = enemy.home+Vector2(sin(clock*freq+enemy.home.x)*range_x,cos(clock*2.7+enemy.home.x)*(1.36 if elite else 0.46))
-				if elite and level==0:
-					enemy.p.y = 1.33+absf(sin(clock*2.5))*2.2
-				if elite and level==1:
-					enemy.p.x = enemy.home.x-2+6.0*tanh(2.4*sin(clock*1.7))
-					enemy.p.y = 1.4+absf(sin(clock*1.7))*2.55
-				enemy.node.rotation.y = PI if enemy.p.x>center.x else 0
-				enemy.node.rotation.z = sin(clock*6)*0.12
-				if enemy.timer<0 and center.distance_to(enemy.p)<11.2:
-					enemy.pattern += 1
-					var pattern = enemy.pattern%3
-					var rays = (3+level*2 if pattern==0 else 1+level) if elite else 1
-					var aim_dir = enemy.p.direction_to(center)
-					if elite and level==2 and pattern==0:
-						rays = 14
-					for i in rays:
-						var offset = (i-(rays-1)*0.5)*(0.29 if pattern==0 else 0.15)
-						if rays==14:
-							offset = i*TAU/14
-						var velocity = aim_dir.rotated(offset)*(6.1+level*0.78)
-						shots.append([enemy.p,velocity,2.65])
-					enemy.timer = (0.91-level*0.13 if pattern!=1 else 0.38) if elite else 2.04
-					sound.play_fx("enemy")
+				tick_patrol(enemy,center,dt)
 		enemy.node.position = v3(enemy.p)
 		enemy.node.scale = Vector3.ONE*((0.88+level*0.095 if enemy==boss else 1.0)+maxf(0,enemy.flash))
 		if absf(center.x-enemy.p.x)<enemy.radius+0.21 and absf(center.y-enemy.p.y)<enemy.radius+0.56:
 			hurt()
+	for i in range(mines.size()-1,-1,-1):
+		var mine = mines[i]
+		mine[2] -= dt
+		if mine[2]<=0:
+			var at = Vector2(mine[0],maxf(0,floor_at(mine[0],2.1))+0.43)
+			explode(at)
+			if at.distance_to(center)<2:
+				hurt()
+			mines.remove_at(i)
 	for i in range(shots.size()-1,-1,-1):
 		var shot = shots[i]
 		shot[0] += shot[1]*dt
@@ -530,12 +670,12 @@ func tick_enemies(dt):
 		var offset = shot[0]-center
 		if absf(offset.x)<0.39 and absf(offset.y)<0.82:
 			shots.remove_at(i)
-			hurt()
+			hurt(shot[3])
 		elif shot[2]<0:
 			shots.remove_at(i)
 
 func _physics_process(dt):
-	if mode!=Mode.RUN:
+	if mode!=Mode.RUN or archive:
 		return
 	elapsed += dt
 	hit_stop -= dt
@@ -566,12 +706,7 @@ func _physics_process(dt):
 	tick_enemies(dt)
 	if mode!=Mode.RUN:
 		return
-	for i in range(drops.size()-1,-1,-1):
-		if health<6 and (position2+Vector2(0,0.64)).distance_to(drops[i][0])<1.17:
-			health = mini(6,health+2)
-			drops[i][1].queue_free()
-			drops.remove_at(i)
-			sound.play_fx("save")
+	tick_pickups(dt)
 	if not checkpoint and position2.x>=CHECKS[level]:
 		checkpoint = true
 		saved_score = score
