@@ -1,8 +1,8 @@
 set -eo pipefail
-timeout 110 xvfb-run -a -s '-screen 0 1280x720x24 -screen 1 1280x720x24' godot --screen 1 --audio-driver Dummy --fixed-fps 60 --disable-vsync -s res://tests/run.gd 2>&1 | tee test.log
+timeout 110 xvfb-run -a -s '-screen 0 1280x720x24 -screen 1 1280x720x24' godot --verbose --screen 1 --audio-driver Dummy --fixed-fps 60 --disable-vsync -s res://tests/run.gd 2>&1 | tee test.log
 ! grep -E 'ERROR:|SCRIPT ERROR' test.log || exit 1
 test -s build/combat.png
-timeout 125 xvfb-run -a -s '-screen 0 1280x720x24 -screen 1 1280x720x24' godot --screen 1 --write-movie /tmp/run.avi --fixed-fps 30 --resolution 960x540 -s res://tests/footage.gd 2>&1 | tee footage.log
+timeout 125 xvfb-run -a -s '-screen 0 1280x720x24 -screen 1 1280x720x24' godot --verbose --screen 1 --write-movie /tmp/run.avi --fixed-fps 30 --resolution 960x540 -s res://tests/footage.gd 2>&1 | tee footage.log
 ! grep -E 'ERROR:|SCRIPT ERROR' footage.log || exit 1
 ffmpeg -v error -i /tmp/run.avi -threads 3 -c:v libx264 -preset veryfast -crf 18 -pix_fmt yuv420p -c:a aac -movflags faststart build/run.mp4
 ffmpeg -hide_banner -i build/run.mp4 -af volumedetect -vn -f null - 2>&1 | tee audio.log

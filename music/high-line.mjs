@@ -114,5 +114,5 @@ for (const [beats,gain] of [[3,0.7],[6,0.39],[9,0.22],[0.41,0.23],[0.78,0.17]]) 
   const offset=Math.round(step*beats*rate)*2
   for (let i=0;i<mix.length;i++) mix[(i+offset)%mix.length] += send[i^1]*gain
 }
-for (let i=0;i<mix.length;i++) mix[i]=0.86*tanh(1.27*mix[i])
+for (let i=0;i<mix.length;i++) mix[i]=0.53*tanh(1.21*mix[i])
 writeFileSync(1,new Uint8Array(mix.buffer))
