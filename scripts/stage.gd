@@ -28,6 +28,7 @@ var mesa
 var decks = []
 var district = 0
 var yaw = 0.0
+var push_in = 0.0
 var track_z = 0.0
 var key_light = DirectionalLight3D.new()
 
@@ -301,12 +302,21 @@ func follow(dt, pos, dir, finish, shake):
 	focus = focus.lerp(target,1-exp(-dt*8.6))
 	var jitter = Vector2.from_angle(randf()*TAU)*shake
 	var angle = 0.0
+	var sweep = 0.0
 	if mesa:
 		angle = atan2(mesa.depth(pos.x+5,mesa.high)-mesa.depth(pos.x-5,mesa.high),10)*0.77
+		if mesa.rising and mesa.lift<8:
+			sweep = sin(PI*mesa.lift/8.0)
+			angle -= 0.68*sweep
+		elif mesa.aboard and mesa.train<53:
+			angle += sin(mesa.train*TAU/53)*0.20
+		elif pos.x>finish-26:
+			angle = 0.28*sin(PI*clampf((pos.x-finish+26)/25,0,1))
 		track_z = lerpf(track_z,mesa.depth(pos.x,mesa.high),1-exp(-dt*7))
 	yaw = lerpf(yaw,angle,1-exp(-dt*5))
-	camera.rotation = Vector3(-0.13,yaw,0)
-	camera.position = Vector3(focus.x+jitter.x,focus.y+jitter.y,track_z)+Vector3(0,2.25,17.1).rotated(Vector3.UP,yaw)/ZOOM
+	push_in = lerpf(push_in,sweep,1-exp(-dt*5))
+	camera.rotation = Vector3(-0.13,yaw,0.036*push_in)
+	camera.position = Vector3(focus.x+jitter.x,focus.y+jitter.y,track_z)+Vector3(0,2.25,17.1).rotated(Vector3.UP,yaw)*(1.0-0.16*push_in)/ZOOM
 	var t = focus.x/finish
 	sky.position.x = (0.5-clampf(t*1.78,0,1))*26.0
 	skyline.position.x = (0.5-clampf((t-0.44)*1.78,0,1))*26.0

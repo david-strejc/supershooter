@@ -1,0 +1,69 @@
+# Film the normal game with only keyboard events, including the upper fork.
+extends SceneTree
+
+var game
+var tick = -120
+var jump = 0
+var finished = 0
+var held = {}
+const JUMPS = [17.6,26.4,33.5,42.4,52.4,63.4,75.4,92.6,108.6,138.6,212.6,227.6]
+
+func _initialize():
+	game = load("res://main.tscn").instantiate()
+	root.add_child(game)
+	physics_frame.connect(play)
+
+func key(code, down):
+	if held.get(code,false)==down:
+		return
+	held[code] = down
+	var event = InputEventKey.new()
+	event.keycode = code
+	event.pressed = down
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+func tap(code):
+	key(code,true)
+	key(code,false)
+
+func play():
+	tick += 1
+	if tick<0:
+		return
+	if tick==0:
+		tap(KEY_ENTER)
+		key(KEY_J,true)
+	if game.mode!=game.Mode.RUN:
+		if finished==0:
+			print("End mode ",game.mode," HP ",game.health," score ",game.score," seconds ",game.elapsed)
+			print("Upper ",game.scene.mesa.split_taken," cage ",game.scene.mesa.lift," train ",game.scene.mesa.train)
+		finished += 1
+		if finished>120:
+			game.sound.silence()
+		if finished>168:
+			quit(0 if game.mode==game.Mode.TRANSIT else 1)
+		return
+	if tick>6000:
+		push_error("Route timeout at "+str(game.position2))
+		quit(1)
+		return
+	var x = game.position2.x
+	var mesa = game.scene.mesa
+	var arena = x>=game.finish-13 and not game.defeated
+	key(KEY_D,not arena and not (mesa.rising and mesa.lift<8 and x>=103.75))
+	if tick%24==0:
+		tap(KEY_1+(tick/24)%5)
+	if game.speed.y<0:
+		key(KEY_SPACE,false)
+	if game.grounded:
+		if jump<JUMPS.size() and x>=JUMPS[jump]:
+			key(KEY_SPACE,true)
+			jump += 1
+		elif arena and game.boss.timer>0 and game.boss.timer<0.24:
+			key(KEY_SPACE,true)
+		elif mesa.aboard and mesa.train<53:
+			for gate in mesa.alarms:
+				var gap = gate.position.x-x
+				if gap>1.5 and gap<3:
+					key(KEY_SPACE,true)

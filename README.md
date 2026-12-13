@@ -50,3 +50,5 @@ High Line is an original 64-bar stereo drum and bass composition at 174 BPM. The
 ## Verification
 
 GitLab CI imports the assets, drives live inputs, advances the campaign at 120 Hz, captures game frames, records an audiovisual sample, exports the embedded Linux build and launches it in a virtual display. Godot is required for editing and CI, with Mesa, Xvfb and FFmpeg for automated video capture. The Linux export template is in the private project package registry.
+
+For uninterrupted footage, the Red Mesa recording job plays the upper route with keyboard events. It uses the same camera as the game, including the sweep around the rising cage.
