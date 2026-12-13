@@ -166,7 +166,12 @@ func high_line():
 	game.start_level(false)
 
 func campaign():
-	for level in 3:
+	var previous = 0.0
+	for section_index in 7:
+		var level = maxi(0,section_index-4)
+		var opening = section_index==0
+		var continuing = section_index<4
+		var boost = false
 		key(KEY_D)
 		key(KEY_J)
 		var visited = false
@@ -175,20 +180,26 @@ func campaign():
 		var next_gap = 0
 		var high_chain = 0
 		for i in 7200:
-			if game.mode!=game.Mode.RUN:
+			if game.mode!=game.Mode.RUN or (continuing and game.sector!=section_index):
 				break
 			if i%28==0:
 				tap(KEY_1+(i/28)%5)
 			if next_gap<game.lane_count-1:
 				var edge = game.platforms[next_gap].y
-				if level==0 and next_gap in [2,3] and game.grounded and game.position2.x>game.platforms[next_gap].x+1.4 and game.position2.x<edge-7 and game.dash_lock<=0:
+				if opening and next_gap in [2,3] and game.grounded and game.position2.x>game.platforms[next_gap].x+1.4 and game.position2.x<edge-7 and game.dash_lock<=0:
 					tap(KEY_SHIFT)
 				if game.position2.x>=edge-0.4 and game.grounded:
+					var next = game.platforms[next_gap+1]
+					boost = next.x-edge>6 or next.z-game.position2.y>2.1
 					key(KEY_SPACE)
 					next_gap += 1
+			if boost and game.speed.y<2 and not game.grounded:
+				key(KEY_SPACE,false)
+				key(KEY_SPACE)
+				boost = false
 			if game.speed.y<0:
 				key(KEY_SPACE,false)
-			if level==0 and game.scene.mesa.aboard and game.scene.mesa.train<53:
+			if opening and game.scene.mesa.aboard and game.scene.mesa.train<53:
 				for gate in game.scene.mesa.alarms:
 					var gap = gate.position.x-game.position2.x
 					if gap>1.5 and gap<3 and game.grounded:
@@ -198,11 +209,11 @@ func campaign():
 				if game.grounded and game.boss.timer>0 and game.boss.timer<0.24:
 					key(KEY_SPACE)
 				if not captured and game.boss.hp < game.boss.max*0.78:
-					await capture("boss"+str(level))
+					await capture("boss"+str(section_index))
 					captured = true
 			if game.defeated:
 				key(KEY_D)
-			if level==0:
+			if opening:
 				var section = game.scene.mesa
 				if section.rising and section.lift>4 and not "lift" in landmarks:
 					landmarks.append("lift")
@@ -212,20 +223,27 @@ func campaign():
 					await capture("freight")
 			if game.checkpoint and not visited:
 				visited = true
-				await capture("district"+str(level))
+				await capture("district"+str(section_index))
 			ticks(1)
 			high_chain = maxi(high_chain,game.chain)
 		key(KEY_SPACE,false)
 		key(KEY_D,false)
 		key(KEY_J,false)
-		print("Route ",level," X ",game.position2.x," HP ",game.health," boss ",game.boss.hp," chain ",high_chain," time ",game.elapsed)
-		if level==0:
+		print("Section ",section_index," duration ",game.elapsed-previous," X ",game.position2.x," HP ",game.health," boss ",game.boss.hp," chain ",high_chain," time ",game.elapsed)
+		previous = game.elapsed
+		if opening:
 			check(landmarks.size()==2,"Vertical and freight encounters")
 		check(visited and high_chain>=3,"Checkpoint and weapon combo")
+		if continuing:
+			check(game.sector==section_index+1 and game.mode==game.Mode.RUN,"Next sector "+str(section_index))
+			if failed:
+				return
+			continue
 		check(game.defeated and game.mode==(game.Mode.TRANSIT if level<2 else game.Mode.END),"Route "+str(level)+" complete")
 		if failed:
 			return
 		if level==0:
+			check(game.elapsed>150 and game.elapsed<220,"Red Mesa clean-run pacing")
 			await capture("perks")
 			tap(KEY_1)
 			check(game.power>1.2,"Damage perk")

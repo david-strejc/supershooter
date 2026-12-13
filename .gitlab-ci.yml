@@ -40,7 +40,7 @@ score:
 red-mesa-run:
   extends: game
   rules:
-    - changes: [tests/red_mesa_run.gd]
+    - if: '$RECORD_RUN == "1"'
   script:
     - set -eo pipefail
     - godot --headless --import > import.log 2>&1

@@ -116,6 +116,12 @@ func atmosphere():
 	var t = game.clock
 	var distance = game.scene.focus.x
 	var storm = game.level==2
+	if game.sector==3:
+		var edge = project(Vector2(game.canyon.storm_edge,game.position2.y)).x
+		draw_rect(Rect2(0,0,maxf(0,edge),720),Color(0.52,0.14,0.035,0.76))
+		for i in 32:
+			draw_circle(Vector2(edge+17*sin(i*8+t*4),i*24),39,Color(1,0.48,0.09,0.34))
+		words("FRONT   %02d m" % maxi(0,int(game.position2.x-game.canyon.storm_edge)),1052,148,19,GOLD,true,5)
 	if storm and fmod(t,9.3)<0.18:
 		draw_rect(Rect2(0,0,1280,720),Color(0.7,0.89,1,0.09))
 	# Three depths of blown grit, sparks or rain tracked against camera travel.
@@ -206,9 +212,9 @@ func _draw():
 	words("DASH",113,96,14)
 	panel(981,19,259,56,DARK)
 	words("0%d" % (g.level+1),1005,55,26,GOLD)
-	words("/  "+g.ROUTES[g.level],1054,55,25)
+	words("/  "+(g.Canyon.TITLES[g.sector] if g.canyon else g.ROUTES[g.level]),1054,55,22)
 	panel(996,64,222,5,Color("424054"))
-	panel(996,64,222*g.position2.x/g.finish,5,BLUE)
+	panel(996,64,222*((g.sector+g.position2.x/g.finish)/5 if g.level==0 else g.position2.x/g.finish),5,BLUE)
 	panel(1062,79,172,33,DARK)
 	words("SCORE",1079,103,17,Color("d4ba91"))
 	words("%06d" % g.score,1146,103,20)
@@ -236,18 +242,20 @@ func _draw():
 			panel(176+i*41,680,35*g.locks[i]/g.DELAY[i],3,g.COLORS[i])
 	if not g.defeated and g.position2.x>g.finish-16:
 		panel(410,22,457,62)
-		center(g.BOSSES[g.level],54,23,GOLD)
+		center(g.boss_name,54,23,GOLD)
+		if g.sector==4 and g.canyon.seals:
+			center("SWAP GUNS   /   %d SEALS" % g.canyon.seals,117,21,BLUE)
 		panel(427,64,419,10,Color("383444"))
 		panel(427,64,419.0*g.boss.hp/g.boss.max,10,RED)
-	elif g.banner_time>0 and g.clock>1.6:
+	elif g.banner_time>0 and (g.clock>1.6 or g.canyon):
 		center(g.banner,124,32,GOLD)
 	elif g.position2.x<8 and g.level==0 and g.clock>1.75:
 		panel(402,636,476,44)
 		words("CHAIN GUN SWAPS FOR EXTRA DAMAGE",437,665,19,GOLD)
 	if g.mode==g.Mode.RUN:
-		if g.clock>2 and g.clock<5.4 and g.position2.x>=8:
+		if g.clock>1.7 and g.clock<5.4 and g.position2.x>=8:
 			panel(424,634,802,45,Color(0.06,0.05,0.12,0.86))
-			words("KITE   /   "+D.QUOTES[g.level],444,664,18,CREAM,false)
+			words("KITE   /   "+(g.Canyon.GOALS[g.sector] if g.canyon else D.QUOTES[g.level]),444,664,18,CREAM,false)
 		return
 	draw_rect(Rect2(0,0,1280,720),Color(0.04,0.03,0.13,0.83))
 	if g.mode==g.Mode.TRANSIT:

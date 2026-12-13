@@ -25,6 +25,7 @@ var gate
 var beacon
 var meshes = {}
 var mesa
+var passage
 var decks = []
 var district = 0
 var yaw = 0.0
@@ -33,6 +34,8 @@ var track_z = 0.0
 var key_light = DirectionalLight3D.new()
 
 func world(p):
+	if passage:
+		return Vector3(p.x,p.y,passage.depth(p.x))
 	return Vector3(p.x,p.y,mesa.depth(p.x,p.y>=2.1) if mesa else 0.0)
 
 func _ready():
@@ -226,14 +229,15 @@ func platform(left, right, y, catwalk, accent, panel):
 	if not catwalk and int(left)%3!=0 and not (mesa and int(left) in [97,145]):
 		box(base,Vector3(0,-11.6,-0.5),Vector3(w-0.15,22.6,2.4),Color("222239"),true)
 
-func route(index, platforms, checkpoint, finish, saved):
+func route(index, platforms, checkpoint, finish, saved, canyon):
+	passage = canyon
 	stage.free()
 	district = index
 	decks.clear()
 	inks.clear()
 	yaw = 0.0
 	track_z = 0.0
-	mesa = preload("red_mesa.gd").new() if index==0 else null
+	mesa = preload("red_mesa.gd").new() if index==0 and not canyon else null
 	key_light.light_color = [Color("ffe7bf"),Color("ffd4ad"),Color("b6daff")][index]
 	key_light.light_energy = 1.65
 	camera.environment = Environment.new()
@@ -242,9 +246,11 @@ func route(index, platforms, checkpoint, finish, saved):
 	camera.environment.ambient_light_energy = 0.68
 	stage = Node3D.new()
 	add_child(stage)
-	sky.texture = load("res://art/"+SKY[index]+".jpg")
+	var horizon = canyon.BACKS[canyon.index] if canyon else SKY[index]
+	sky.texture = load("res://art/"+horizon+".jpg")
 	sky.pixel_size = 37.0 / sky.texture.get_height()
-	skyline.texture = load("res://art/"+["ore","foundry","tower"][index]+".jpg")
+	skyline.visible = not canyon
+	skyline.texture = sky.texture if canyon else load("res://art/"+["ore","foundry","tower"][index]+".jpg")
 	skyline.pixel_size = 37.0 / skyline.texture.get_height()
 	var accent = [Color("ed5227"),Color("fa3760"),Color("03c9ea")][index]
 	for p in platforms:
@@ -263,11 +269,13 @@ func route(index, platforms, checkpoint, finish, saved):
 			rock.rotation.y = i*1.72
 			box(rock,Vector3(0,-9,0),Vector3(5,9,2.91),Color("8b4232"))
 		model(stage,"pipe",Vector3(-2.39,6.27,5.1)).rotation.x = PI
+	if canyon and canyon.index==4:
+		district = 2
 	skyline_models(finish)
 	for i in range(-1,int(finish/9)+2):
 		var x = i*9.0
 		var h = [-0.5,1.67,-1.25,2.46][posmod(i+index,4)]
-		if x>finish-16 or absf(x-checkpoint)<6 or (mesa and x>29 and x<228):
+		if canyon or x>finish-16 or absf(x-checkpoint)<6 or (mesa and x>29 and x<228):
 			continue
 		if (i+index)%5 == 0:
 			model(stage,"tank",Vector3(x-0.5,h+0.7,-5.5)).scale = Vector3.ONE*1.61
@@ -303,6 +311,8 @@ func follow(dt, pos, dir, finish, shake):
 		altitude = mesa.lift*smoothstep(93,100,pos.x)*(1.0-smoothstep(223,237,pos.x))
 		if pos.x>145:
 			altitude = 7.3*(1.0-smoothstep(218,237,pos.x))
+	if passage:
+		altitude = maxf(0,pos.y-2)*0.63
 	var target = Vector2(clampf(pos.x+dir*2.34,5,finish-6.0),2.73+altitude+maxf(0,pos.y-altitude-0.74)*0.65)
 	focus = focus.lerp(target,1-exp(-dt*8.6))
 	var jitter = Vector2.from_angle(randf()*TAU)*shake
@@ -318,12 +328,15 @@ func follow(dt, pos, dir, finish, shake):
 		elif pos.x>finish-26:
 			angle = 0.28*sin(PI*clampf((pos.x-finish+26)/25,0,1))
 		track_z = lerpf(track_z,mesa.depth(pos.x,mesa.high),1-exp(-dt*7))
+	if passage:
+		angle = atan2(passage.depth(pos.x+5)-passage.depth(pos.x-5),10)*0.94
+		track_z = lerpf(track_z,passage.depth(pos.x),1-exp(-dt*7))
 	yaw = lerpf(yaw,angle,1-exp(-dt*5))
 	push_in = lerpf(push_in,sweep,1-exp(-dt*5))
 	camera.rotation = Vector3(-0.13,yaw,0.036*push_in)
 	camera.position = Vector3(focus.x+jitter.x,focus.y+jitter.y,track_z)+Vector3(0,2.25,17.1).rotated(Vector3.UP,yaw)*(1.0-0.16*push_in)/ZOOM
 	var t = focus.x/finish
-	sky.position.x = (0.5-clampf(t*1.78,0,1))*26.0
+	sky.position.x = (0.5-clampf(t*(1 if passage else 1.78),0,1))*26.0
 	skyline.position.x = (0.5-clampf((t-0.44)*1.78,0,1))*26.0
 	skyline.modulate.a = smoothstep(0.50,0.535,t)
 	sky.position.y = clampf(0.6 - focus.y*0.22,-1.96,1.9)

@@ -1,0 +1,150 @@
+extends RefCounted
+
+# A continuous delivery. Each relay streams the next area and banks the run.
+const TITLES = ["RED MESA","SALT GORGE","PUMP WORKS","DUST FRONT","THE SPIRE"]
+const BACKS = ["golden","gorge","furnace","storm","spire"]
+const KEEPERS = ["THE SORTER","DEEP FREEZE","THE FOREMAN","REDLINE","THE REGISTRAR"]
+const SKINS = ["sorter","frost","bastion","lancer","warden"]
+const GOALS = [
+	"Eight towns went silent. I can still hear them in the pipes.",
+	"Deep water. Jump twice, then hold jump to fire flight boots.",
+	"Destroy the violet control dishes. Dash through steam jets.",
+	"That wall of dust eats steel. Don't let it catch you.",
+	"Three seals guard the tower. Change guns to break each one."
+]
+const CHECKS = [122,119,128,134,132]
+const EXITS = [258,254,263,273,268]
+const GROUND = [
+	[],
+	[
+		[-6,14,0],[22,36,1],[42,55,2],[63,73,4],[79,95,2],[104,128,0],
+		[136,148,2],[155,167,4],[173,186,6],[193,202,4],[211,226,2],[232,259,0]
+	],
+	[
+		[-6,19,0],[22,45,1],[49,62,2],[67,77,5],[81,96,7],[102,114,4],[120,140,0],
+		[143,156,2],[160,180,4],[184,198,2],[202,222,1],[227,236,2],[242,268,0]
+	],
+	[
+		[-6,23,0],[27,44,0],[48,61,1],[68,80,2],[85,103,0],[108,119,1],[124,146,0],
+		[151,161,1],[165,183,0],[190,205,1],[211,222,0],[227,241,1],[247,278,0]
+	],
+	[
+		[-6,13,0],[19,31,2],[35,43,5],[49,60,8],[66,79,6],[85,97,5],
+		[104,117,2],[123,141,0],[149,162,2],[167,177,4],[182,198,7],[206,218,5],
+		[224,236,2],[242,273,0]
+	]
+]
+const UPPER = [
+	[],
+	[
+		[7,13,2.4],[20,26,4.2],[32,37,4.8],[39,46,6],[56,60,5.4],[66,71,7.2],
+		[77,83,5.6],[89,95,4.6],[102,108,5],[110,114,2.5],[121,126,3],
+		[132,138,4.8],[152,159,7],[168,173,8],[178,185,8.5],[195,200,7.6],
+		[206,214,6.6],[220,227,4.5],[235,241,2.8],[249,253,2.4]
+	],
+	[
+		[5,10,2.3],[15,23,3.8],[28,34,4],[37,44,5.6],[48,53,4.5],[58,63,5.1],
+		[73,81,8],[87,93,9.5],[98,105,7.7],[112,119,6.3],[127,133,2.6],[138,143,4.5],
+		[151,159,5],[167,174,6.5],[183,191,5.4],[198,204,5.8],[211,218,4.3],
+		[223,230,5.6],[235,242,5.1],[244,249,2.6],[258,263,3.0]
+	],
+	[
+		[10,17,2.4],[21,27,4.5],[32,39,2.6],[45,52,4.7],[59,66,3.6],[73,80,5.3],
+		[85,92,3.7],[96,102,2.5],[107,112,3.4],[119,125,5.4],[131,138,2.4],
+		[147,154,4.5],[162,168,3.2],[174,181,2.9],[185,191,5.3],[196,200,3.5],
+		[209,214,4.4],[220,227,3.5],[236,242,4.2],[246,253,3.2],[265,271,2.5]
+	],
+	[
+		[7,12,2.4],[15,20,4.4],[25,32,5.8],[39,46,8.3],[51,57,11.3],[64,72,9.7],
+		[79,86,8.1],[91,98,8.4],[102,110,6.2],[114,119,5],[125,129,2.5],[137,143,4.7],
+		[152,159,4.8],[162,169,6.7],[176,182,7.6],[191,198,10.2],[204,210,8],
+		[218,226,7.2],[234,241,5],[246,252,3],[262,267,3.2]
+	]
+]
+var index
+var vents = []
+var locks = []
+var storm_edge = -14.0
+var seals = 3
+var key_slot = -1
+var next_call = 0.0
+
+func _init(number):
+	index = number
+
+func depth(x):
+	# A broad S-bend at each turn of the aqueduct.
+	var wavelength = [0,21,28,32,18][index]
+	return sin(x/wavelength)*5.75
+
+func setup(g):
+	var s = g.scene
+	storm_edge = g.position2.x-13
+	for i in g.platforms.size():
+		var p = g.platforms[i]
+		var deck = s.decks[i]
+		var a = depth(p.x)
+		var b = depth(p.y)
+		deck.position.z = (a+b)/2.0-(1.14 if p.w else 0.0)
+		deck.rotation.y = -atan2(b-a,p.y-p.x)
+		deck.scale.x = Vector2(p.y-p.x,b-a).length()/(p.y-p.x)
+		if p.w or p.y>g.finish-15:
+			continue
+		var x = (p.x+p.y)/2
+		if index==1:
+			var water = s.box(s.stage,Vector3(x,-3.15,-3),Vector3(p.y-p.x+10,1,24),Color("138493"))
+			water.rotation.z = 0.012
+			s.model(s.stage,"viaduct",Vector3(x,p.z-1.6,depth(x)-6))
+		if index==2 or index==4:
+			var pos = g.v3(Vector2(x,p.z))
+			var jet = s.joint(s.stage,pos)
+			s.box(jet,Vector3(0,0.04,0),Vector3(1.46,0.089,1.58),g.GOLD,true)
+			var column = s.box(jet,Vector3(0,1.32,0),Vector3(0.61,2.62,0.62),Color("ff7824"))
+			var warn = s.label3(jet,"!",Vector3(0,3.4,0),0.56,g.GOLD)
+			vents.append([pos,column,warn])
+	if index==2:
+		for x in [36,89,167,213]:
+			if x<g.position2.x:
+				continue
+			var y = g.floor_at(x,14)
+			var unit = g.spawn("jammer",Vector2(x,y+0.69),x-1,x+1)
+			unit.max = 289
+			unit.hp = unit.max
+			var notice = s.label3(s.stage,"BREAK",g.v3(unit.p)+Vector3.UP*1.6,0.41,g.GOLD)
+			var shutter = s.model(s.stage,"gantry",g.v3(Vector2(x+8,y-2))+Vector3(0,0,-1.92))
+			locks.append([unit,notice,shutter])
+	if index==3:
+		s.label3(s.stage,"RUN  >>",g.v3(Vector2(9,3.6)),0.5,g.GOLD)
+
+func tick(g,dt):
+	var pos = g.position2
+	for trap in vents:
+		var cycle = fmod(g.clock+trap[0].x,2.32)
+		trap[1].visible = cycle>1.74
+		trap[2].visible = cycle>1.05
+		if not trap[1].visible:
+			continue
+		if absf(pos.x-trap[0].x)<0.6:
+			if pos.y<trap[0].y+2.55 and pos.y>=trap[0].y-0.1:
+				g.hurt()
+			if int(g.clock*60)%4==0:
+				g.burst(Vector2(trap[0].x,trap[0].y+2.4),g.GOLD,3)
+	for lock in locks:
+		var unit = lock[0]
+		if unit.hp<=0:
+			lock[1].hide()
+			lock[2].position.y = move_toward(lock[2].position.y,-13,dt*11)
+		elif pos.x>unit.home.x-2:
+			g.position2.x = unit.home.x-2
+			break
+	if index==3:
+		storm_edge = minf(g.finish-22,maxf(storm_edge+dt*6.38,pos.x-21))
+		if pos.x<storm_edge:
+			g.hurt()
+			storm_edge = pos.x-6
+		if g.checkpoint:
+			storm_edge = maxf(storm_edge,125)
+	if index==4 and not g.defeated and g.position2.x>g.finish-17:
+		if g.clock>next_call:
+			next_call = g.clock+3.4
+			g.spawn("wasp",Vector2(g.finish-14,4.4),g.finish-16,g.finish)

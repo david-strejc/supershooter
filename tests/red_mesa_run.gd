@@ -38,15 +38,15 @@ func play():
 	if tick==0:
 		tap(KEY_ENTER)
 		key(KEY_J,true)
-	if game.mode!=game.Mode.RUN:
+	if game.mode!=game.Mode.RUN or game.sector>0:
 		if finished==0:
 			print("End mode ",game.mode," HP ",game.health," score ",game.score," seconds ",game.elapsed)
-			print("Upper ",game.scene.mesa.split_taken," cage ",game.scene.mesa.lift," train ",game.scene.mesa.train)
+			print("Next sector ",game.sector)
 		finished += 1
 		if finished>120:
 			game.sound.silence()
 		if finished>168:
-			quit(0 if game.mode==game.Mode.TRANSIT else 1)
+			quit(0 if game.sector==1 else 1)
 		return
 	if tick>6000:
 		push_error("Route timeout at "+str(game.position2))

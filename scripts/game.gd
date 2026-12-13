@@ -14,6 +14,7 @@ const REACH = [12.5,6.6,17.0,12.0,8.5]
 const RED = Color("ff3053")
 const GOLD = Color("ffbf24")
 const CYAN = Color("39efff")
+const Canyon = preload("canyon.gd")
 const Routes = preload("routes.gd")
 const CHECKS = Routes.CHECKS
 const EXITS = Routes.EXITS
@@ -24,6 +25,10 @@ var hud = Overlay.new()
 var sound = Sound.new()
 var mode = Mode.TITLE
 var level = 0
+var sector = 0
+var check_x = 0
+var canyon
+var boss_name = ""
 var finish = 0
 var platforms = []
 var foes = []
@@ -164,6 +169,7 @@ func _input(e):
 				dash_delay *= 0.72
 			if perk == 2:
 				armor += 2
+			sector = 0
 			level += 1
 			saved_score = score
 			start_level(false)
@@ -175,6 +181,7 @@ func _input(e):
 			start_level(checkpoint)
 		else:
 			level = 0
+			sector = 0
 			saved_score = 0
 			elapsed = 0
 			slot = 0
@@ -199,17 +206,21 @@ func start_level(saved):
 	score = saved_score
 	health = 6+armor
 	clock = 0
-	finish = EXITS[level]
+	canyon = Canyon.new(sector) if level==0 and sector>0 else null
+	check_x = Canyon.CHECKS[sector] if canyon else CHECKS[level]
+	finish = Canyon.EXITS[sector] if canyon else EXITS[level]
+	boss_name = Canyon.KEEPERS[sector] if canyon else BOSSES[level]
 	platforms.clear()
-	lane_count = Routes.GROUND[level].size()
-	var spans = Routes.GROUND[level]+Routes.UPPER[level]
+	var ground = Canyon.GROUND[sector] if canyon else Routes.GROUND[level]
+	lane_count = ground.size()
+	var spans = ground+(Canyon.UPPER[sector] if canyon else Routes.UPPER[level])
 	for i in spans.size():
 		var p = spans[i]
 		platforms.append(Vector4(p[0],p[1],p[2],int(i>=lane_count)))
-	if saved and level==0:
+	if saved and level==0 and not canyon:
 		platforms[5].z = 10
-	scene.route(level,platforms,CHECKS[level],finish,saved)
-	position2 = Vector2(CHECKS[level] if saved else 2,10 if saved and level==0 else 0)
+	scene.route(level,platforms,check_x,finish,saved,canyon)
+	position2 = Vector2(check_x if saved else 2,10 if saved and scene.mesa else 0)
 	speed = Vector2.ZERO
 	grounded = true
 	double_jump = true
@@ -241,10 +252,10 @@ func start_level(saved):
 		var p = platforms[i]
 		var left = maxf(p.x+1,9.5)
 		var right = minf(p.y-1,finish-12)
-		if level==0 and i in [5,7]:
+		if scene.mesa and i in [5,7]:
 			continue
 		if right-left > 2 and right > position2.x:
-			var kind = D.GROUND[(i+level)%5]
+			var kind = D.GROUND[(i+level+sector*2)%5]
 			spawn(kind,Vector2(right-1,p.z+(0.52 if kind=="wheel" else 0.67)),left,right)
 		if i%2==1 and left>position2.x and right>left+2:
 			var spot = Vector2(left+1.05,p.z+0.68)
@@ -253,27 +264,36 @@ func start_level(saved):
 	for i in range(lane_count,platforms.size()):
 		var p = platforms[i]
 		if p.x<finish-14 and p.y>position2.x:
-			spawn(D.AIR[(i-lane_count+level)%5],Vector2((p.x+p.y)/2,p.z+0.94),p.x,p.y)
+			spawn(D.AIR[(i-lane_count+level+sector)%5],Vector2((p.x+p.y)/2,p.z+0.94),p.x,p.y)
 		if i%3 == 0 and p.x>position2.x:
 			var spot = Vector2(p.x+0.78,p.z+0.58)
 			drops.append([spot,scene.model(scene.stage,"medkit",v3(spot)),"medkit"])
-	if level==0:
+	if scene.mesa:
 		for i in 5:
 			spawn(["frost","wasp","bomber","medic","lancer"][i],Vector2(154+12*i,11.8),150,215)
-	for i in 2:
+	for i in (0 if canyon else 2):
 		var index = 2*level+i
 		var x = D.FRAGMENTS[level][i]
 		var spot = Vector2(x,floor_at(x,14)+0.87)
 		if not letters.has(index):
 			drops.append([spot,scene.model(scene.stage,"letter",v3(spot)),index])
-	boss = spawn(["sorter","express","warden"][level],Vector2(finish-5,2.9),finish-11,finish-2)
-	boss.node.scale = Vector3.ONE*(0.88+level*0.095)
+	if canyon:
+		canyon.setup(self)
+	var guardian = Canyon.SKINS[sector] if canyon else ["sorter","express","warden"][level]
+	boss = spawn(guardian,Vector2(finish-5,2.9),finish-11,finish-2)
+	if canyon:
+		boss.max = [0,1275,1780,1540,2750][sector]
+		boss.hp = boss.max
+	boss.node.scale = Vector3.ONE*boss_scale()
 	scene.beacon.text = "SAVED" if saved else "SAVE"
 	scene.hero.show()
 	scene.follow(1,position2,1,finish,0)
 	scene.pose(0,position2,speed,0,true,1,0,slot,0,0,0)
 	announce("0%d    /    %s" % [level+1,ROUTES[level]])
 	sound.play_fx("save")
+
+func boss_scale():
+	return (1.87 if sector<4 else 1.07) if canyon else 0.88+level*0.095
 
 func announce(words):
 	banner = words
@@ -358,7 +378,7 @@ func move_player(dt, axis, held, down):
 			var p = platforms[i]
 			if p.y<position2.x:
 				safe_x = p.y-1
-		if level==0:
+		if scene.mesa:
 			for i in [2,3]:
 				scene.mesa.reset_span(self,i)
 		position2 = Vector2(safe_x,floor_at(safe_x,14))
@@ -411,8 +431,16 @@ func damage(enemy, amount, color):
 		if chain>1:
 			dash_lock = maxf(0,dash_lock-0.14)
 	chain_time = 1.42
+	if enemy==boss and sector==4 and canyon.seals>0:
+		if canyon.key_slot!=slot:
+			canyon.key_slot = slot
+			canyon.seals -= 1
+			sound.play_fx("swap")
+			burst(enemy.p,CYAN,7)
+		if canyon.seals:
+			return
 	var boost = 1.4 if effects_active.has("OVERDRIVE") else 1.0
-	if enemy.type=="bastion" and enemy.dir*(position2.x-enemy.p.x)>0 and slot!=2 and enemy.stun<=0:
+	if enemy!=boss and enemy.type=="bastion" and enemy.dir*(position2.x-enemy.p.x)>0 and slot!=2 and enemy.stun<=0:
 		boost *= 0.3
 	if slot==2:
 		enemy.tag = 1.7
@@ -605,11 +633,16 @@ func tick_patrol(enemy, center, dt):
 func tick_boss(enemy, center, dt):
 	if enemy.timer>=0.32 and enemy.timer-dt<0.32:
 		sound.play_fx("alarm",-16)
-	var phase = clock*(1.49+level*0.32)+enemy.home.x
+	var phase = clock*(1.49+level*0.32+sector*0.13)+enemy.home.x
 	enemy.p = enemy.home+Vector2(sin(phase)*3.72,cos(clock*2.7+enemy.home.x)*1.36)
 	if level==0:
 		enemy.p.y = 1.33+absf(sin(clock*2.5))*2.2
-	if level==1:
+	if sector==1:
+		enemy.p.y = 3.04+sin(clock*3.1)*1.76
+	if sector==2:
+		enemy.p.y = 1.4
+		enemy.p.x -= 2.45
+	if level==1 or sector==3:
 		enemy.p.x = enemy.home.x-2+6.0*tanh(2.4*sin(clock*1.7))
 		enemy.p.y = 1.4+absf(sin(clock*1.7))*2.55
 	enemy.node.rotation.y = PI if enemy.p.x>center.x else 0
@@ -618,12 +651,15 @@ func tick_boss(enemy, center, dt):
 		enemy.pattern += 1
 		var pattern = enemy.pattern%3
 		var rays = [3,5,14][level] if pattern==0 else 1+level
+		if canyon:
+			rays = [0,5,7,3,14][sector] if pattern==0 else 2
 		var dir = enemy.p.direction_to(center)
 		for i in rays:
 			var offset = (i-(rays-1)*0.5)*(0.29 if pattern==0 else 0.15)
 			if rays==14:
 				offset = i*TAU/14
-			shots.append([enemy.p,dir.rotated(offset)*(6.1+level*0.78),2.65,""])
+			var status = ["","CHILL","CORROSION","JAM",""][sector] if pattern==0 else ""
+			shots.append([enemy.p,dir.rotated(offset)*(6.1+level*0.78+sector*0.44),2.65,status])
 		enemy.timer = 0.91-level*0.13 if pattern!=1 else 0.38
 		sound.play_fx("enemy")
 
@@ -677,7 +713,7 @@ func tick_enemies(dt):
 			else:
 				tick_patrol(enemy,center,dt)
 		enemy.node.position = v3(enemy.p)
-		enemy.node.scale = Vector3.ONE*((0.88+level*0.095 if enemy==boss else 1.0)+maxf(0,enemy.flash))
+		enemy.node.scale = Vector3.ONE*((boss_scale() if enemy==boss else 1.0)+maxf(0,enemy.flash))
 		if absf(center.x-enemy.p.x)<enemy.radius+0.21 and absf(center.y-enemy.p.y)<enemy.radius+0.56:
 			hurt()
 	for i in range(mines.size()-1,-1,-1):
@@ -731,12 +767,14 @@ func _physics_process(dt):
 	move_player(dt,axis,held,Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN) or Input.get_joy_axis(0,JOY_AXIS_LEFT_Y)>0.5)
 	if scene.mesa:
 		scene.mesa.tick(self,dt)
+	elif canyon:
+		canyon.tick(self,dt)
 	combat(dt)
 	tick_enemies(dt)
 	if mode!=Mode.RUN:
 		return
 	tick_pickups(dt)
-	if not checkpoint and position2.x>=CHECKS[level]:
+	if not checkpoint and position2.x>=check_x:
 		checkpoint = true
 		saved_score = score
 		health = 6+armor
@@ -744,6 +782,14 @@ func _physics_process(dt):
 		scene.beacon.text = "SAVED"
 		sound.play_fx("save")
 	if defeated and absf(position2.x-finish)<1.17 and position2.y<2:
+		if level==0 and sector<4:
+			print("Sector ",sector," clear in ",clock,"s, run ",elapsed,"s")
+			saved_score = score
+			sector += 1
+			var manual = shooting
+			start_level(false)
+			shooting = manual
+			return
 		mode = Mode.TRANSIT if level<2 else Mode.END
 		sound.play_fx("save")
 	scene.pose(dt,position2,speed,floor_at(position2.x,position2.y),grounded,facing,angle,slot,recoil,dash,immune)
