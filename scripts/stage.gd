@@ -390,19 +390,20 @@ func follow(dt, pos, dir, finish, shake):
 func skyline_models(length):
 	for i in range(-1,int(length/12)+2):
 		var x = i*12.0
+		var drift = passage.scenery[i+1] if passage else 0.0
 		if district==2:
 			if i%3!=0:
-				var tower = model(stage,"tower",Vector3(x,-4.8+2.7*sin(i*1.77),-16-(i%3)*3.1))
+				var tower = model(stage,"tower",Vector3(x+drift,-4.8+drift+2.7*sin(i*1.77),-16-(i%3)*3.1))
 				tower.rotation.y = 0.32*cos(i)
 				tower.scale.y = 0.68+0.23*sin(i*2.7)
 		else:
 			if i%8 in [1,2,3,4]:
 				model(stage,"viaduct",Vector3(x,2.2 if district==0 else 0.9,-21.6))
 			if i%5==2:
-				var crane = model(stage,"crane",Vector3(x,-0.98 if i<9 else 2.2,-17.8))
+				var crane = model(stage,"crane",Vector3(x+drift,-0.98 if i<9 else 2.2,-17.8+drift))
 				crane.rotation.y = 0.34 if i%2 else 2.79
 			if i%4==3:
-				var depot = model(stage,"depot",Vector3(x,-1.7,-13.1))
+				var depot = model(stage,"depot",Vector3(x+drift,-1.7+drift,-13.1))
 				depot.rotation.y = sin(i)*0.34
 				box(depot,Vector3(0,-9.12,0),Vector3(13.71,14.1,5.68),Color("654042"))
 	# Pipe elbows, horizontal mains and brackets share a datum so the runs

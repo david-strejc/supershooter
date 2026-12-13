@@ -93,6 +93,10 @@ func archive():
 			entry[1] += effect+"   "+D.EFFECTS[effect]+"\n"
 		entry[1] += "\nEvery cell removes all negative effects. Medical bags restore two health cells."
 		draw_texture_rect(preload("res://art/loot.png"),Rect2(786,135,360,360),false)
+	elif index==D.RECORDS.size()+D.LETTERS.size()+D.FIELD.size()+1:
+		section = "FIELD GUIDE   /   GRENADES"
+		entry = ["PRIME AND FINISH","C selects a grenade. F throws it while you keep firing. You have 3.2 seconds to finish the combo.\n\nRime + Buckshot shatters frozen targets. Arc + Volt conducts further. Cinder + Zipline ignites burning foes. Gravity + Comet draws enemies together for an implosion. Shatter and Implosion return a second of cooldown."]
+		draw_texture_rect(preload("res://art/cores.png"),Rect2(786,135,360,360),false)
 	else:
 		section = "FIELD GUIDE   /   COMBAT"
 		entry = ["SWAP CHAINS","Hit with a different gun within 1.42 seconds. Each switch adds 18% damage and returns 0.14 seconds of dash recovery, up to chain five.\n\nZipline fires rapidly. Buckshot hits six times up close. Needle pierces and marks targets for 25% bonus damage from other guns. Comet bursts on contact. Volt chains between enemies and briefly stuns patrols."]
@@ -100,7 +104,7 @@ func archive():
 	words(section,79,112,23,DARK)
 	words(entry[0],64,217,38,CREAM)
 	paragraph(entry[1],281)
-	words("%02d  /  %02d" % [index+1,D.RECORDS.size()+D.LETTERS.size()+D.FIELD.size()+2],70,595,22,BLUE)
+	words("%02d  /  %02d" % [index+1,D.RECORDS.size()+D.LETTERS.size()+D.FIELD.size()+3],70,595,22,BLUE)
 	words("A  /  D    TURN PAGE             I    CLOSE ARCHIVE",70,650,19,GOLD)
 
 func status_strip():
@@ -298,6 +302,7 @@ func _draw():
 			words(["+22% damage","28% faster dash recovery","+2 shield on spawn"][index],x+25,458,18,CREAM,false)
 	else:
 		var down = g.mode==g.Mode.DOWN
+		center("ROUTE   %05d     /     %s     /     %02d OF 10" % [g.route_seed,g.ROUTES[g.level],g.sector+1],234,19,BLUE)
 		center("RETURN TO SENDER" if down else "PAUSED",324,63,GOLD)
 		center("SPACE   /   RETRY CHECKPOINT" if down and g.checkpoint else "SPACE   /   RETRY" if down else "SPACE   /   RESUME       Q   /   TITLE",397,26)
 		center("ESC   /   TITLE" if down else "A D   MOVE     SPACE   JUMP     SHIFT   DASH     J   FIRE     Q E   SWAP",472,18,BLUE)

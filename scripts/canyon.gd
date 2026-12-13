@@ -171,7 +171,11 @@ var upper = []
 var check_x
 var finish
 var district
-var challenge = ""
+var rng = RandomNumberGenerator.new()
+var patrols = []
+var flyers = []
+var cells = []
+var scenery = []
 var lane = 0
 var lane_z = 0.0
 var switches = []
@@ -179,8 +183,9 @@ var swept = []
 var hazard_clock = 0.0
 var warning_x = 0.0
 
-func layout(zone):
+func layout(zone,run_seed):
 	district = zone
+	rng.seed = run_seed+index*7919+zone*193
 	var extra = [0,4,9][zone]
 	if index<=4:
 		for i in GROUND[index].size():
@@ -216,8 +221,26 @@ func layout(zone):
 			if i%3==zone:
 				p[0] += 1
 				p[1] += 2
-	challenge = ["","CROSS THE FALLS","CUT POWER","OUTRUN DUST","SWAP TO BREAK",
-		"TUNE RELAYS","SHIFT LANES","DODGE SWEEPS","CHARGE GATE","FINAL SEALS"][index]
+	# Randomize only side routes. The main path and required relay positions
+	# remain traversable without any specific pair of boots.
+	for i in ground.size():
+		var p = ground[i]
+		var choice = (i+district+index*2)%5
+		patrols.append(rng.randi_range(0,4) if i%3==1 else choice)
+		cells.append(rng.randi_range(0,3))
+		if i<ground.size()-1 and i%3==1 and rng.randf()<0.65:
+			var next = ground[i+1]
+			var mid = (p[1]+next[0])*0.5
+			upper.append([mid-1.6,mid+1.6,maxf(p[2],next[2])+1.65])
+	for i in upper.size():
+		var p = upper[i]
+		var shift = rng.randf_range(-1.05,1.05)
+		p[0] += shift
+		p[1] += shift+rng.randf_range(-0.74,0.82)
+		p[2] += rng.randf_range(-0.19,0.41)
+		flyers.append(rng.randi_range(0,4) if i%4==0 else (i+district+index)%5)
+	for i in range(-1,int(finish/12)+2):
+		scenery.append(rng.randf_range(-1.7,1.85))
 
 func shift(g):
 	if not lane_enabled(g.position2.x):

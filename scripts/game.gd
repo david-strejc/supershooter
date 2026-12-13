@@ -28,6 +28,7 @@ var sound = Sound.new()
 var mode = Mode.TITLE
 var level = 0
 var sector = 0
+var route_seed = 0
 var check_x = 0
 var canyon
 var boss_name = ""
@@ -128,7 +129,7 @@ func _input(e):
 		shooting = false
 		return
 	if archive:
-		var count = D.RECORDS.size()+D.LETTERS.size()+D.FIELD.size()+2
+		var count = D.RECORDS.size()+D.LETTERS.size()+D.FIELD.size()+3
 		if key in [KEY_LEFT,KEY_A] or pad==JOY_BUTTON_LEFT_SHOULDER:
 			page = posmod(page-1,count)
 		if key in [KEY_RIGHT,KEY_D] or accept or pad==JOY_BUTTON_RIGHT_SHOULDER:
@@ -195,6 +196,7 @@ func _input(e):
 			start_level(checkpoint)
 		else:
 			level = 0
+			route_seed = randi_range(10000,99999)
 			sector = 0
 			saved_score = 0
 			elapsed = 0
@@ -224,7 +226,7 @@ func start_level(saved):
 	clock = 0
 	canyon = Canyon.new(sector) if sector>0 else null
 	if canyon:
-		canyon.layout(level)
+		canyon.layout(level,route_seed)
 	check_x = canyon.check_x if canyon else CHECKS[level]
 	finish = canyon.finish if canyon else EXITS[level]
 	boss_name = Canyon.KEEPERS[sector] if canyon else BOSSES[level]
@@ -277,16 +279,16 @@ func start_level(saved):
 		if scene.mesa and i in [5,7]:
 			continue
 		if right-left > 2 and right > position2.x:
-			var kind = D.GROUND[(i+level+sector*2)%5]
+			var kind = D.GROUND[canyon.patrols[i] if canyon else (i+level)%5]
 			spawn(kind,Vector2(right-1,p.z+(0.52 if kind=="wheel" else 0.67)),left,right)
 		if i%2==1 and left>position2.x and right>left+2:
 			var spot = Vector2(left+1.05,p.z+0.68)
-			var item = D.POWER[(i/2+level)%4]
+			var item = D.POWER[canyon.cells[i] if canyon else (i/2+level)%4]
 			drops.append([spot,scene.model(scene.stage,item,v3(spot)),item])
 	for i in range(lane_count,platforms.size()):
 		var p = platforms[i]
 		if p.x<finish-14 and p.y>position2.x:
-			spawn(D.AIR[(i-lane_count+level+sector)%5],Vector2((p.x+p.y)/2,p.z+0.94),p.x,p.y)
+			spawn(D.AIR[canyon.flyers[i-lane_count] if canyon else (i-lane_count+level)%5],Vector2((p.x+p.y)/2,p.z+0.94),p.x,p.y)
 		if i%4 == 0 and p.x>position2.x:
 			var spot = Vector2(p.x+0.78,p.z+0.58)
 			drops.append([spot,scene.model(scene.stage,"medkit",v3(spot)),"medkit"])

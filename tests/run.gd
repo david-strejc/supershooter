@@ -136,6 +136,77 @@ func encounters():
 	game.slot = 0
 	game.start_level(false)
 
+func builds():
+	var a = game.Canyon.new(6)
+	var b = game.Canyon.new(6)
+	var c = game.Canyon.new(6)
+	a.layout(0,177)
+	b.layout(0,177)
+	c.layout(0,178)
+	check(a.upper==b.upper and a.cells==b.cells and a.patrols==b.patrols,"Checkpoint reproduces route")
+	check(a.upper!=c.upper and a.cells!=c.cells and a.patrols!=c.patrols and a.ground==c.ground,"Run variation with safe main route")
+	for zone in 3:
+		var distance = game.EXITS[zone]
+		for index in range(1,10):
+			var layout = game.Canyon.new(index)
+			layout.layout(zone,177)
+			distance += layout.finish
+			for i in range(1,layout.ground.size()):
+				var span = layout.ground[i]
+				var prev = layout.ground[i-1]
+				check(span[0]-prev[1]<=9 and span[2]-prev[2]<=3,"Jump envelope")
+		print("District ",zone," total ",distance,"m, baseline ",game.EXITS[zone],"m")
+		check(distance>=game.EXITS[zone]*10,"Tenfold route length")
+	key(KEY_SPACE)
+	ticks(40)
+	key(KEY_SPACE,false)
+	key(KEY_SPACE)
+	ticks(54)
+	check(game.kit.flying and game.kit.fuel<0.98,"Jet boots")
+	await capture("flight")
+	key(KEY_SPACE,false)
+	ticks(130)
+	check(game.grounded and game.kit.fuel==1,"Landing refuels")
+	tap(KEY_G)
+	tap(KEY_2)
+	tap(KEY_G)
+	tap(KEY_SHIFT)
+	ticks(1)
+	check(game.dash_lock<0.33,"Flash recovery")
+	ticks(46)
+	tap(KEY_G)
+	tap(KEY_3)
+	tap(KEY_G)
+	tap(KEY_SPACE)
+	ticks(18)
+	key(KEY_S)
+	ticks(10)
+	check(game.grounded and not game.blasts.is_empty(),"Impact boot landing")
+	key(KEY_S,false)
+	tap(KEY_G)
+	tap(KEY_4)
+	tap(KEY_G)
+	for i in 3:
+		tap(KEY_SPACE)
+		ticks(17)
+	check(not game.kit.third and game.speed.y>0,"Third jump")
+	tap(KEY_G)
+	tap(KEY_1)
+	tap(KEY_G)
+	game.start_level(false)
+	for i in 4:
+		var robot = game.foes[0]
+		robot.hp = 600
+		robot.p = Vector2(6,1)
+		game.charges.detonate(game,i,robot.p)
+		check(robot.effect==i and robot.remaining>3,"Grenade status "+str(i))
+		game.equip([1,4,0,3][i])
+		var before = robot.hp
+		game.damage(robot,10,Color.RED)
+		check(before-robot.hp>=20 and game.charges.callout==game.charges.FINISH[i],"Combo "+str(i))
+	game.equip(0)
+	game.start_level(false)
+
 func high_line():
 	key(KEY_D)
 	key(KEY_J)
@@ -307,6 +378,8 @@ func run():
 	game.start_level(false)
 	handling()
 	encounters()
+	await builds()
+	game.route_seed = 50167
 	await high_line()
 	await campaign()
 	if not failed:
