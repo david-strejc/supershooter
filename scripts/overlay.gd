@@ -263,5 +263,5 @@ func _draw():
 	else:
 		var down = g.mode==g.Mode.DOWN
 		center("RETURN TO SENDER" if down else "PAUSED",324,63,GOLD)
-		center("SPACE   /   RETRY CHECKPOINT" if down and g.checkpoint else "SPACE   /   RETRY" if down else "SPACE   /   RESUME",397,26)
+		center("SPACE   /   RETRY CHECKPOINT" if down and g.checkpoint else "SPACE   /   RETRY" if down else "SPACE   /   RESUME       SHIFT + ESC   /   TITLE",397,26)
 		center("ESC   /   TITLE" if down else "A D   MOVE     SPACE   JUMP     SHIFT   DASH     J   FIRE     Q E   SWAP",472,18,BLUE)

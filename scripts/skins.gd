@@ -23,6 +23,12 @@ static func gun_region(index):
 
 static func bind(mat, id, part):
 	var data = MAPS.get(id)
+	if id=="tower" and part=="stack":
+		data = [preload("res://art/windows.jpg"),Vector4(0,0,5.08,14.4)]
+	if id=="depot" and part=="hall":
+		data = [preload("res://art/plant.jpg"),Vector4(0,0,13.71,4.35)]
+	if id in ["main","pipe"] and part in ["elbow","pipe"]:
+		data = [preload("res://art/steel.jpg"),Vector4(-1.5 if id=="pipe" else 0,0,6,0.665)]
 	const D = preload("dispatch.gd")
 	if id in D.GROUND and id!="wheel":
 		data = tile(preload("res://art/ground.png"),D.GROUND.find(id)-1,1.56)

@@ -35,4 +35,6 @@ void fragment() {
     vec3 sun = night ? vec3(0.25,0.81,1.0) : vec3(1.0,0.66,0.24);
     float edge = smoothstep(0.39,0.93,dot(n, normalize(vec3(0.91,0.6,0.07))));
     ALBEDO = ALBEDO * (night ? vec3(0.82,0.91,1.05) : vec3(1.0,0.96,0.96)) + sun*edge*0.28;
+    float haze = smoothstep(30.0, 54.0, -VERTEX.z);
+    ALBEDO = mix(ALBEDO, night ? vec3(0.16,0.37,0.5) : vec3(1.0,0.72,0.49),haze*0.68);
 }

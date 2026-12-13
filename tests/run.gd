@@ -136,6 +136,35 @@ func encounters():
 	game.slot = 0
 	game.start_level(false)
 
+func high_line():
+	key(KEY_D)
+	key(KEY_J)
+	var jumps = [17.6,26.4,33.5,42.4,52.4,63.4,75.4]
+	var count = 0
+	var seen = false
+	for i in 1500:
+		if i%24==0:
+			tap(KEY_1+(i/24)%5)
+		if count<jumps.size() and game.position2.x>=jumps[count] and game.grounded:
+			key(KEY_SPACE)
+			count += 1
+		if game.speed.y<0:
+			key(KEY_SPACE,false)
+		ticks(1)
+		if not seen and game.position2.x>=50:
+			check(game.scene.mesa.high and game.scene.hero.position.z< -6,"High Line is seven metres behind the falling bridge")
+			await capture("upper")
+			seen = true
+		if game.position2.x>87:
+			break
+	check(seen and game.position2.x>87 and game.scene.mesa.broken.is_empty(),"Clear the upper fork")
+	key(KEY_J,false)
+	key(KEY_D,false)
+	key(KEY_SPACE,false)
+	game.slot = 0
+	game.elapsed = 0
+	game.start_level(false)
+
 func campaign():
 	for level in 3:
 		key(KEY_D)
@@ -235,6 +264,7 @@ func run():
 	game.start_level(false)
 	handling()
 	encounters()
+	await high_line()
 	await campaign()
 	if not failed:
 		tap(KEY_SPACE)

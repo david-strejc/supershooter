@@ -77,7 +77,7 @@ func model(parent, id, pos = Vector3.ZERO):
 	node.position = pos
 	for part in node.find_children("*", "MeshInstance3D", true, false):
 		var source = part.get_active_material(0)
-		part.material_override = paint(source.albedo_color,true,id,part.name)
+		part.material_override = paint(source.albedo_color,id not in ["viaduct","crane","tower","depot"],id,part.name)
 	return node
 
 func box(parent, pos, size, color, edge = false):
@@ -250,14 +250,14 @@ func route(index, platforms, checkpoint, finish, saved):
 		mesa.prepare(self,saved)
 		for i in 21:
 			var x = 14.0*i-6
-			var rock = model(stage,"mesa",Vector3(x,-4+(i%4)*1.59,-12.5-(i%3)*3.9))
-			rock.scale = Vector3(1.55,1.1,1.06+sin(i*2.7)*0.43)
+			var height = -4.4+sin(i*1.71)*1.49
+			if x>89 and x<225:
+				height += 4.1
+			var rock = model(stage,"mesa",Vector3(x,height,-12.2-(i%3)*3.6))
+			rock.scale = Vector3(1.65,1.1,1.05+sin(i*2.7)*0.35)
 			rock.rotation.y = i*1.72
-		for i in 11:
-			var pipe = model(stage,"pipe",Vector3(10.98+i*24,-1.34,6.6))
-			pipe.rotation.y = PI
-			pipe.scale = Vector3.ONE*1.28
 		model(stage,"pipe",Vector3(-2.39,6.27,5.1)).rotation.x = PI
+	skyline_models(finish)
 	for i in range(-1,int(finish/9)+2):
 		var x = i*9.0
 		var h = [-0.5,1.67,-1.25,2.46][posmod(i+index,4)]
@@ -310,6 +310,36 @@ func follow(dt, pos, dir, finish, shake):
 	var t = focus.x/finish
 	sky.position.x = (0.5-clampf(t*1.78,0,1))*26.0
 	skyline.position.x = (0.5-clampf((t-0.44)*1.78,0,1))*26.0
-	skyline.modulate.a = smoothstep(0.42,0.56,t)
+	skyline.modulate.a = smoothstep(0.50,0.535,t)
 	sky.position.y = clampf(0.6 - focus.y*0.22,-1.96,1.9)
 	skyline.position.y = sky.position.y
+
+func skyline_models(length):
+	for i in range(-1,int(length/12)+2):
+		var x = i*12.0
+		if district==2:
+			if i%3!=0:
+				var tower = model(stage,"tower",Vector3(x,-4.8+2.7*sin(i*1.77),-16-(i%3)*3.1))
+				tower.rotation.y = 0.32*cos(i)
+				tower.scale.y = 0.68+0.23*sin(i*2.7)
+		else:
+			if i%8 in [1,2,3,4]:
+				model(stage,"viaduct",Vector3(x,2.2 if district==0 else 0.9,-21.6))
+			if i%5==2:
+				var crane = model(stage,"crane",Vector3(x,-0.98 if i<9 else 2.2,-17.8))
+				crane.rotation.y = 0.34 if i%2 else 2.79
+			if i%4==3:
+				var depot = model(stage,"depot",Vector3(x,-1.7,-13.1))
+				depot.rotation.y = sin(i)*0.34
+	# Pipe elbows, horizontal mains and brackets share a datum so the runs
+	# stay continuous even when seen from the lift.
+	for i in range(0,int(length/28)+1):
+		var x = 10.77+i*28
+		var h = -1.02 if not mesa or x<100 or x>222 else 1.53
+		var run = joint(stage,Vector3(x,h,6.1))
+		model(run,"pipe").rotation.y = PI
+		model(run,"main",Vector3(6,0,0))
+		model(run,"pipe",Vector3(12,0,0))
+		for dx in [0,6,12]:
+			box(run,Vector3(dx,-4.6,0),Vector3(0.315,7.77,0.44),Color("35242d"),true)
+			box(run,Vector3(dx,-1.67,-1.39),Vector3(0.334,0.266,2.96),Color("472e2c"),true)

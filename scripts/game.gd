@@ -125,6 +125,10 @@ func _input(e):
 		var window = get_window()
 		window.mode = Window.MODE_WINDOWED if window.mode==Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
 	if key == KEY_ESCAPE or pad == JOY_BUTTON_START:
+		if mode==Mode.PAUSE and key==KEY_ESCAPE and e.shift_pressed:
+			mode = Mode.TITLE
+			sound.silence()
+			return
 		if mode in [Mode.RUN,Mode.PAUSE]:
 			mode = Mode.PAUSE if mode==Mode.RUN else Mode.RUN
 			shooting = false
