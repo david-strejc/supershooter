@@ -78,9 +78,10 @@ campaign-run:
     - grep -q 'nb_frames=3600' playback.log
     - ffmpeg -hide_banner -i Dead-Letter.mp4 -af ebur128=peak=true -vn -f null - 2>&1 | tail -15 | tee -a playback.log
     - ffmpeg -v error -i Dead-Letter.mp4 -vf "fps=1/5,scale=384:-1,tile=4x6" -frames:v 1 stills.jpg
+    - bash tests/preview.sh
   artifacts:
     when: always
-    paths: [Dead-Letter.mp4, stills.jpg, capture.log, playback.log]
+    paths: [Dead-Letter.mp4, Dead-Letter-mobile.mp4, Dead-Letter-browser.webm, stills.jpg, capture.log, playback.log]
 
 mobile:
   image: debian:bookworm-slim
@@ -90,4 +91,4 @@ mobile:
     - apt-get update -qq && apt-get install -y --no-install-recommends curl ca-certificates ffmpeg > /dev/null
     - bash tests/preview.sh "$CAPTURE_JOB"
   artifacts:
-    paths: [Red-Mesa-mobile.mp4, preview.jpg]
+    paths: [Red-Mesa-mobile.mp4, preview.jpg, Dead-Letter-mobile.mp4, Dead-Letter-browser.webm]
