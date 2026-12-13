@@ -47,6 +47,8 @@ score:
 red-mesa-run:
   extends: game
   rules:
+    - if: '$RECORD_RUN == "campaign"'
+      when: never
     - if: '$RECORD_RUN'
   script:
     - set -eo pipefail
@@ -60,6 +62,25 @@ red-mesa-run:
   artifacts:
     when: always
     paths: [Red-Mesa.mp4, Red-Mesa-mobile.mp4, stills.jpg, capture.log]
+
+campaign-run:
+  extends: game
+  rules:
+    - if: '$RECORD_RUN == "campaign"'
+  script:
+    - set -eo pipefail
+    - godot --headless --import > import.log 2>&1
+    - "! grep -E 'ERROR:|SCRIPT ERROR' import.log || exit 1"
+    - timeout 600 xvfb-run -a -s '-screen 0 960x540x24 -screen 1 960x540x24' godot --screen 1 --resolution 960x540 --write-movie /tmp/run.avi --fixed-fps 30 -s res://tests/run.gd -- --record 2>&1 | tee capture.log
+    - "! grep -E 'ERROR:|SCRIPT ERROR' capture.log || exit 1"
+    - ffmpeg -v error -i /tmp/run.avi -t 120 -threads 3 -c:v libx264 -preset veryfast -crf 24 -maxrate 1540k -bufsize 2800k -pix_fmt yuv420p -c:a aac -b:a 128k -movflags faststart Dead-Letter.mp4
+    - ffprobe -v error -show_entries stream=codec_name,width,height,duration,nb_frames -of compact Dead-Letter.mp4 | tee playback.log
+    - grep -q 'nb_frames=3600' playback.log
+    - ffmpeg -hide_banner -i Dead-Letter.mp4 -af ebur128=peak=true -vn -f null - 2>&1 | tail -15 | tee -a playback.log
+    - ffmpeg -v error -i Dead-Letter.mp4 -vf "fps=1/5,scale=384:-1,tile=4x6" -frames:v 1 stills.jpg
+  artifacts:
+    when: always
+    paths: [Dead-Letter.mp4, stills.jpg, capture.log, playback.log]
 
 mobile:
   image: debian:bookworm-slim

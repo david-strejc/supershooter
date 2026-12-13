@@ -40,6 +40,14 @@ godot --screen 1 --path .
 
 Each gun has its own recovery clock. Switch on a hit to build a five-link chain. Read the archive for counters, power cells and the six lost letters. Letters stay unlocked while the game is open. Checkpoints apply to retries within a run.
 
+A dash that passes through an enemy shot restores your dash, air jump and fuel. Use the extra jump to change direction over gaps.
+
+### Breaking a keeper's guard
+
+The segmented ring stops damage until you evade the attack. Watch the line under the warning. When it fills, a sweep hits the floor, a strike hits the marked column, or a ring detonates. Clear a sweep by jumping or climbing. Leave the red area before a strike or blast. For an eye, move into the clear strip around the keeper.
+
+The blue pulse starts moving when the line fills. Dash through it as it reaches you. Every successful counter stuns the keeper, restores your dash and permanently breaks one layer. Later districts combine these attacks in different orders.
+
 ## Routes and builds
 
 Each run generates a seed for optional paths, patrols, supplies and scenery. Checkpoint retries reuse it. Every portal saves the next sector as the current start. Exit to the title for a fresh run. The opening path takes a high fork or a collapsing bridge before a lift and a freight crossing. Later paths test double jumps, steam timing, depth relays and crowd control. Watch for red sight lines, match the marked relay lane and switch weapons between three hits to open the final seals.
@@ -69,4 +77,4 @@ High Line is an original 64-bar stereo drum and bass composition at 174 BPM. The
 
 GitLab CI imports the assets, drives live inputs, advances the campaign at 120 Hz, captures game frames, records an audiovisual sample, exports the embedded Linux build and launches it in a virtual display. Godot is required for editing and CI, with Mesa, Xvfb and FFmpeg for automated video capture. The Linux export template is in the private project package registry.
 
-Set the GitLab pipeline variable `RECORD_RUN` to `upper` or `lower` for desktop and phone recordings through the first gate. It uses the same camera as the game, including the sweep around the rising cage.
+Set the GitLab pipeline variable `RECORD_RUN` to `upper` or `lower` for desktop and phone recordings through the first gate. Set it to `campaign` for a continuous two-minute H.264 recording with stereo AAC. The campaign recording uses the same inputs as the automated playthrough, advancing four physics ticks per video frame.

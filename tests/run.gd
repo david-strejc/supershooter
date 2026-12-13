@@ -2,6 +2,8 @@ extends SceneTree
 
 var game
 var failed = false
+var recording = "--record" in OS.get_cmdline_user_args()
+var recorded_ticks = 0
 
 func _initialize():
 	call_deferred("run")
@@ -12,6 +14,8 @@ func check(condition, message):
 		push_error(message)
 
 func capture(title):
+	if recording:
+		return
 	await process_frame
 	await RenderingServer.frame_post_draw
 	var image = root.get_texture().get_image()
@@ -146,11 +150,14 @@ func builds():
 	ticks(200)
 	key(KEY_J,false)
 	check(game.duel.active() and game.duel.failures==1 and game.boss.hp==guard_hp,"Unanswered sweep holds against sustained fire")
-	ticks(114)
+	for i in 200:
+		if game.duel.remaining<0.42:
+			break
+		ticks(1)
 	key(KEY_SPACE)
-	ticks(61)
+	ticks(80)
 	key(KEY_SPACE,false)
-	check(game.duel.cleared==1,"Jump clears a sweep")
+	check(game.duel.cleared==1,"Jump clears a sweep "+str([game.position2,game.duel.remaining,game.duel.failures,game.mode,game.health]))
 	# A dash can cross the portal in the air and land against the end stop.
 	game.damage(game.boss,9999,Color.RED)
 	game.position2 = Vector2(game.finish+1.25,2.1)
@@ -238,7 +245,7 @@ func moving_platforms():
 	game.shots.append([game.position2+Vector2(0.2,1),Vector2(-6,0),1.0,""])
 	tap(KEY_SHIFT)
 	ticks(1)
-	check(game.score>=100 and game.dash_lock==0 and game.health==game.max_hp(),"Dash through a live shot resets recovery")
+	check(game.score>=100 and game.dash_lock==0 and game.health==game.max_hp(),"Dash through a live shot resets recovery "+str([game.score,game.dash,game.dash_lock,game.health,game.shots]))
 	game.start_level(false)
 	var mesa = game.scene.mesa
 	game.position2 = Vector2(62,0)
@@ -392,6 +399,12 @@ func campaign():
 					await capture("district"+str(section_index))
 			ticks(1)
 			high_chain = maxi(high_chain,game.chain)
+			if recording:
+				recorded_ticks += 1
+				if recorded_ticks%4==0:
+					await process_frame
+				if recorded_ticks>=120*121:
+					return
 		key(KEY_SPACE,false)
 		key(KEY_A,false)
 		key(KEY_D,false)
@@ -427,6 +440,19 @@ func campaign():
 func run():
 	game = load("res://main.tscn").instantiate()
 	root.add_child(game)
+	if recording:
+		game.set_physics_process(false)
+		tap(KEY_ENTER)
+		game.route_seed = 50167
+		await campaign()
+		check(recorded_ticks>=120*120 and game.sector>=3 and game.mode==game.Mode.RUN,"Two minutes of active play across four sectors")
+		print("Recorded ",recorded_ticks," ticks through sector ",game.sector+1)
+		game.sound.silence()
+		await process_frame
+		game.queue_free()
+		await process_frame
+		quit(1 if failed else 0)
+		return
 	await capture("title")
 	tap(KEY_G)
 	await capture("gear")
