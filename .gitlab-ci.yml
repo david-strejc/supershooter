@@ -25,3 +25,14 @@ game:
   artifacts:
     when: always
     paths: [build/*.png, build/*.mp4, build/*.x86_64, "*.log"]
+
+score:
+  image: node:22-bookworm-slim
+  rules:
+    - changes: [music/high-line.mjs]
+  script:
+    - apt-get update -qq && apt-get install -y --no-install-recommends ffmpeg > /dev/null
+    - node music/high-line.mjs | ffmpeg -v error -f f32le -ar 44100 -ac 2 -i - -c:a libvorbis -q:a 6 -metadata title="High Line" -metadata artist="Dead Letter" high-line.ogg
+    - ffmpeg -i high-line.ogg -af ebur128=peak=true -f null - 2>&1 | tail -15
+  artifacts:
+    paths: [high-line.ogg]
