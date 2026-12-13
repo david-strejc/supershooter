@@ -16,7 +16,7 @@ var music = AudioStreamPlayer.new()
 func _ready():
 	music.stream = preload("res://music/high-line.ogg")
 	music.stream.loop = true
-	music.volume_db = -8.0
+	music.volume_db = -6.0
 	add_child(music)
 	for id in VOICES:
 		var v = VOICES[id]
@@ -49,7 +49,7 @@ func play_fx(id, db = -9.0, pitch = 1.0):
 	cursor = (cursor+1)%pool.size()
 	channel.stream = sounds[id]
 	channel.pitch_scale = pitch
-	channel.volume_db = db
+	channel.volume_db = db-4.0
 	channel.play()
 
 func silence():

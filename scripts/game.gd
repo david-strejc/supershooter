@@ -69,6 +69,7 @@ var saved_score = 0
 var checkpoint = false
 var defeated = false
 var boss
+var duel
 var clock = 0.0
 var elapsed = 0.0
 var shake = 0.0
@@ -304,6 +305,7 @@ func start_level(saved):
 	if canyon:
 		canyon.setup(self)
 	var guardian = Canyon.SKINS[sector] if canyon else ["sorter","express","warden"][level]
+	duel = preload("duel.gd").new(level,sector)
 	boss = spawn(guardian,Vector2(finish-5,2.9),finish-11,finish-2)
 	if canyon:
 		boss.max = [0,1275,1780,1540,1940,1580,1730,1880,1950,2370][sector]+170*level
@@ -473,7 +475,7 @@ func tick_blasts(dt):
 			blasts.remove_at(i)
 
 func damage(enemy, amount, color, from_gun = true):
-	if enemy.hp<=0:
+	if enemy.hp<=0 or (enemy==boss and duel.active()):
 		return
 	if from_gun and last_slot != slot:
 		chain = mini(5,chain+1)
@@ -501,6 +503,8 @@ func damage(enemy, amount, color, from_gun = true):
 	elif enemy.tag>0:
 		boost *= 1.25
 	enemy.hp -= roundi(amount*power*boost*(1+0.18*(chain-1)))
+	if enemy==boss:
+		duel.guard(self)
 	enemy.flash = 0.085
 	var hit = enemy.p.move_toward(position2+Vector2.UP,enemy.radius*0.77)
 	line(hit,hit,color,0.091,-78 if enemy.hp>0 else -144)
@@ -759,8 +763,10 @@ func tick_pickups(dt):
 
 func tick_enemies(dt):
 	var center = position2+Vector2.UP
+	if duel.active():
+		duel.tick(self,dt)
 	for enemy in foes:
-		if enemy.hp<=0 or absf(center.x-enemy.p.x)>14:
+		if enemy.hp<=0 or absf(center.x-enemy.p.x)>14 or (enemy==boss and duel.active()):
 			continue
 		enemy.flash -= dt
 		enemy.stun -= dt
@@ -781,7 +787,7 @@ func tick_enemies(dt):
 				tick_patrol(enemy,center,dt)
 		enemy.node.position = v3(enemy.p)
 		enemy.node.scale = Vector3.ONE*((boss_scale() if enemy==boss else 1.0)+maxf(0,enemy.flash))
-		if canyon and canyon.lane and enemy.type in D.GROUND and enemy!=boss:
+		if enemy.stun>0 or (canyon and canyon.lane and enemy.type in D.GROUND and enemy!=boss):
 			continue
 		if absf(center.x-enemy.p.x)<enemy.radius+0.21 and absf(center.y-enemy.p.y)<enemy.radius+0.56:
 			hurt()
@@ -801,7 +807,16 @@ func tick_enemies(dt):
 		var offset = shot[0]-center
 		if absf(offset.x)<0.39 and absf(offset.y)<0.82:
 			shots.remove_at(i)
-			hurt(shot[3])
+			if dash>0:
+				dash_lock = 0
+				double_jump = true
+				kit.fuel = 1
+				score += 100
+				burst(shot[0],CYAN,9)
+				sound.play_fx("swap")
+				announce("PERFECT DASH   /   REFUELED")
+			else:
+				hurt(shot[3])
 		elif shot[2]<0:
 			shots.remove_at(i)
 

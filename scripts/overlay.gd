@@ -156,6 +156,8 @@ func _draw():
 		splash(g.mode==g.Mode.END)
 		return
 	atmosphere()
+	if g.duel.active():
+		g.duel.draw(self)
 	for f in g.effects:
 		var ratio = f[3]/f[4]
 		var a = project(f[0])
@@ -270,7 +272,7 @@ func _draw():
 		words(str(i+1),190+i*41,671,17,DARK if slot==i else CREAM)
 		if g.locks[i]>0:
 			panel(176+i*41,680,35*g.locks[i]/g.DELAY[i],3,g.COLORS[i])
-	if not g.defeated and g.position2.x>g.finish-16:
+	if not g.defeated and (g.duel.active() or g.position2.x>g.finish-16):
 		panel(410,22,457,62)
 		center(g.boss_name,54,23,GOLD)
 		if g.sector in [4,9] and g.canyon.seals:

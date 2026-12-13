@@ -92,7 +92,9 @@ func play():
 		if jump<jumps.size() and x>=jumps[jump]:
 			key(KEY_SPACE,true)
 			jump += 1
-		elif arena and game.boss.timer>0 and game.boss.timer<0.24:
+		elif game.duel.active() and game.duel.remaining<0.44:
+			key(KEY_SPACE,true)
+		elif arena and not game.duel.active() and game.boss.timer>0 and game.boss.timer<0.24:
 			key(KEY_SPACE,true)
 		elif mesa.aboard and mesa.train<53:
 			for gate in mesa.alarms:

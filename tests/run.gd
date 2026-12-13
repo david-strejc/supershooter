@@ -137,8 +137,21 @@ func encounters():
 	game.start_level(false)
 
 func builds():
-	# A dash can cross the portal in the air and land against the end stop.
+	# Holding fire cannot skip a sweep. A missed read never opens the guard.
 	game.start_level(true)
+	game.position2 = Vector2(game.finish-12,0)
+	game.damage(game.boss,9999,Color.RED)
+	var guard_hp = game.boss.hp
+	key(KEY_J)
+	ticks(200)
+	key(KEY_J,false)
+	check(game.duel.active() and game.duel.failures==1 and game.boss.hp==guard_hp,"Unanswered sweep holds against sustained fire")
+	ticks(114)
+	key(KEY_SPACE)
+	ticks(61)
+	key(KEY_SPACE,false)
+	check(game.duel.cleared==1,"Jump clears a sweep")
+	# A dash can cross the portal in the air and land against the end stop.
 	game.damage(game.boss,9999,Color.RED)
 	game.position2 = Vector2(game.finish+1.25,2.1)
 	game.speed.y = -7
@@ -219,6 +232,14 @@ func builds():
 
 func moving_platforms():
 	game.start_level(false)
+	game.sound.play_fx("swap",-10)
+	check(game.sound.music.volume_db==-6 and game.sound.pool[game.sound.cursor-1].volume_db==-14,"Music and effect gain")
+	game.kit.fuel = 0.1
+	game.shots.append([game.position2+Vector2(0.2,1),Vector2(-6,0),1.0,""])
+	tap(KEY_SHIFT)
+	ticks(1)
+	check(game.score>=100 and game.dash_lock==0 and game.health==game.max_hp(),"Dash through a live shot resets recovery")
+	game.start_level(false)
 	var mesa = game.scene.mesa
 	game.position2 = Vector2(62,0)
 	var drop = game.drops.filter(func(d): return d[0].x>59 and d[0].x<77 and d[0].y<1).front()
@@ -268,6 +289,26 @@ func high_line():
 	game.slot = 0
 	game.elapsed = 0
 	game.start_level(false)
+
+func counter():
+	var duel = game.duel
+	var x = game.position2.x
+	var goal = game.finish-11.0
+	match duel.attack:
+		duel.SWEEP:
+			goal = x
+			if game.grounded and duel.remaining<0.44:
+				key(KEY_SPACE)
+		duel.EYE:
+			goal = duel.anchor
+		duel.RETURN:
+			goal = x
+			if duel.remaining<=0 and absf(duel.wall-x)<2:
+				tap(KEY_SHIFT)
+		duel.MARK,duel.BLAST:
+			goal = duel.anchor+(6 if duel.anchor<game.finish-7 else -6)
+	key(KEY_D,x<goal-0.42)
+	key(KEY_A,x>goal+0.42)
 
 func campaign():
 	var previous = 0.0
@@ -323,15 +364,19 @@ func campaign():
 					var gap = gate.position.x-game.position2.x
 					if gap>1.5 and gap<3 and game.grounded:
 						key(KEY_SPACE)
-			if game.position2.x>=game.finish-13 and not game.defeated:
-				key(KEY_D,false)
-				if game.grounded and game.boss.timer>0 and game.boss.timer<0.24:
+			if game.duel.active() or (game.position2.x>=game.finish-13 and not game.defeated):
+				counter()
+				if not game.duel.active() and game.grounded and game.boss.timer>0 and game.boss.timer<0.24:
 					key(KEY_SPACE)
-				if not captured and game.boss.hp < game.boss.max*0.78:
+				if not captured and game.duel.active() and game.duel.remaining<0.63:
 					if section in [0,9]:
 						await capture("boss"+str(section_index))
 					captured = true
+			elif game.position2.x>game.finish-21 and next_gap==game.lane_count-1:
+				key(KEY_A,false)
+				key(KEY_D)
 			if game.defeated:
+				key(KEY_A,false)
 				key(KEY_D)
 			if opening:
 				var mesa = game.scene.mesa
@@ -348,6 +393,7 @@ func campaign():
 			ticks(1)
 			high_chain = maxi(high_chain,game.chain)
 		key(KEY_SPACE,false)
+		key(KEY_A,false)
 		key(KEY_D,false)
 		key(KEY_J,false)
 		print("Section ",section_index," duration ",game.elapsed-previous," X ",game.position2.x," HP ",game.health," boss ",game.boss.hp," chain ",high_chain," time ",game.elapsed)
