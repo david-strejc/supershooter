@@ -138,6 +138,7 @@ func encounters():
 
 func builds():
 	# A dash can cross the portal in the air and land against the end stop.
+	game.start_level(true)
 	game.damage(game.boss,9999,Color.RED)
 	game.position2 = Vector2(game.finish+1.25,2.1)
 	game.speed.y = -7
