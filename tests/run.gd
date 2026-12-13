@@ -217,6 +217,28 @@ func builds():
 	game.equip(0)
 	game.start_level(false)
 
+func moving_platforms():
+	game.start_level(false)
+	var mesa = game.scene.mesa
+	game.position2 = Vector2(62,0)
+	var drop = game.drops.filter(func(d): return d[0].x>59 and d[0].x<77 and d[0].y<1).front()
+	var patrol = game.foes.filter(func(e): return e.home.x>59 and e.home.x<77 and e.type in game.D.GROUND).front()
+	mesa.tick(game,1.8)
+	check(game.floor_at(62,1)<-4 and not drop in game.drops and patrol.hp==0,"Falling span removes contacts")
+	check(drop[1].global_position.y<0 and patrol.node.global_position.y<0,"Cargo and patrol fall with the deck")
+	game.start_level(true)
+	mesa = game.scene.mesa
+	check(not mesa.lift_label.visible,"Raised lift cannot invite a second ride")
+	game.position2 = Vector2(159.55,8)
+	key(KEY_D)
+	ticks(12)
+	check(mesa.train>0 and absf(game.position2.x-mesa.train-159.55)<0.001,"Train carries the courier at the front stop")
+	check(game.grounded and game.speed.x==0 and not game.scene.dust.visible,"No running in place on the roof")
+	ticks(110)
+	check(mesa.passed.has(0) and mesa.alarms[0].rotation.x< -1.5,"Signal swings up clear of the carriage")
+	key(KEY_D,false)
+	game.start_level(false)
+
 func high_line():
 	key(KEY_D)
 	key(KEY_J)
@@ -389,6 +411,7 @@ func run():
 	handling()
 	encounters()
 	await builds()
+	moving_platforms()
 	game.route_seed = 50167
 	await high_line()
 	await campaign()

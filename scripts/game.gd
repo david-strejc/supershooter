@@ -313,7 +313,7 @@ func start_level(saved):
 	scene.beacon.text = "SAVED" if saved else "SAVE"
 	scene.hero.show()
 	scene.follow(1,position2,1,finish,0)
-	scene.pose(0,position2,speed,0,true,1,0,slot,0,0,0)
+	scene.pose(0,position2,speed,position2.y,true,1,0,slot,0,0,0)
 	announce("%02d   /   %s" % [sector+1,Canyon.TITLES[sector] if canyon else ROUTES[level]])
 	sound.play_fx("save")
 
@@ -339,7 +339,7 @@ func spawn(kind, p, left, right):
 func floor_at(x, y):
 	var floor_y = -100.0
 	for p in platforms:
-		if scene.mesa and not scene.mesa.high and x>34 and x<80 and p.w>0:
+		if scene.mesa and not scene.mesa.high and x>34.2 and x<89 and p.w>0:
 			continue
 		if x >= p.x-0.18 and x <= p.y+0.18 and y >= p.z-0.01 and (drop_time<=0 or p.w==0):
 			floor_y = maxf(floor_y,p.z)
@@ -517,7 +517,7 @@ func damage(enemy, amount, color, from_gun = true):
 			scene.open_gate(sector<9)
 			scene.gate.modulate = CYAN
 			shots.clear()
-			announce("ROUTE CLEAR    /    DELIVER  >>")
+			announce("GATE OPEN    /    NEXT SECTOR  >>" if sector<9 else "DISTRICT CLEAR    >>")
 
 func target(origin, direction, radius, ignore = []):
 	var nearest = null
@@ -811,9 +811,6 @@ func _physics_process(dt):
 	clock += dt
 	tick_blasts(dt)
 	step_timer -= dt
-	if grounded and absf(speed.x)>4 and step_timer<=0:
-		sound.play_fx("step",-19,randf_range(0.82,1.12))
-		step_timer = 0.165
 	if not sound.music.playing:
 		sound.music.play()
 	banner_time -= dt
@@ -829,11 +826,21 @@ func _physics_process(dt):
 	var stick = Input.get_joy_axis(0,JOY_AXIS_LEFT_X)
 	var axis = int(Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D) or stick>0.22) - int(Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A) or stick< -0.22)
 	var held = Input.is_key_pressed(KEY_UP) or Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_SPACE) or Input.is_joy_button_pressed(0,JOY_BUTTON_A)
+	var previous_x = position2.x
+	var previous_train = scene.mesa.train if scene.mesa else 0.0
 	move_player(dt,axis,held,Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN) or Input.get_joy_axis(0,JOY_AXIS_LEFT_Y)>0.5)
 	if scene.mesa:
 		scene.mesa.tick(self,dt)
 	elif canyon:
 		canyon.tick(self,dt)
+	# Resolve motion in the platform's frame after gates and carriers constrain it.
+	var carried = scene.mesa.train-previous_train if scene.mesa else 0.0
+	if absf(position2.x-previous_x-carried)<0.0001:
+		speed.x = 0
+		dash = 0
+	if grounded and absf(speed.x)>4 and step_timer<=0:
+		sound.play_fx("step",-19,randf_range(0.82,1.12))
+		step_timer = 0.165
 	charges.tick(self,dt)
 	combat(dt)
 	tick_enemies(dt)

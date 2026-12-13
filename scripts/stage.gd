@@ -188,7 +188,7 @@ func pose(dt, pos, velocity, floor_y, grounded, facing, angle, slot, recoil, das
 	if passage:
 		hero.position.z += passage.lane_z
 	if mesa:
-		hero.position.z = mesa.depth(pos.x,mesa.high)
+		hero.position.z = mesa.depth(pos.x,false)+mesa.fork_z
 	hero.rotation.y = 0 if facing > 0 else PI
 	hero.visible = invincible < 0.01 or dash > 0 or int(invincible*18)%3 != 1
 	shadow.visible = floor_y > -5
@@ -380,7 +380,7 @@ func follow(dt, pos, dir, finish, shake):
 			angle += sin(mesa.train*TAU/53)*0.20
 		elif pos.x>finish-26:
 			angle = 0.28*sin(PI*clampf((pos.x-finish+26)/25,0,1))
-		track_z = lerpf(track_z,mesa.depth(pos.x,mesa.high),1-exp(-dt*7))
+		track_z = lerpf(track_z,mesa.depth(pos.x,false)+mesa.fork_z,1-exp(-dt*7))
 	if passage:
 		angle = -0.07*passage.lane_z+atan2(passage.depth(pos.x+5)-passage.depth(pos.x-5),10)*0.94
 		track_z = lerpf(track_z,passage.depth(pos.x)+passage.lane_z*0.71,1-exp(-dt*7))
