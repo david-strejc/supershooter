@@ -230,11 +230,11 @@ func campaign():
 			if game.defeated:
 				key(KEY_D)
 			if opening:
-				var section = game.scene.mesa
-				if section.rising and section.lift>4 and not "lift" in landmarks:
+				var mesa = game.scene.mesa
+				if mesa.rising and mesa.lift>4 and not "lift" in landmarks:
 					landmarks.append("lift")
 					await capture("lift")
-				if section.train>12 and not "freight" in landmarks:
+				if mesa.train>12 and not "freight" in landmarks:
 					landmarks.append("freight")
 					await capture("freight")
 			if game.checkpoint and not visited:
