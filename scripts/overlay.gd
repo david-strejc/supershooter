@@ -1,6 +1,6 @@
 extends Control
 
-const DARK = Color("101524")
+const DARK = Color("0d0b10")
 const CREAM = Color("fff1cd")
 const GOLD = Color("ffbf24")
 const BLUE = Color("40f6fb")
@@ -64,9 +64,13 @@ func _draw():
 		var ratio = f[3]/f[4]
 		var a = project(f[0].lerp(f[1],1-ratio))
 		var b = project(f[1])
-		draw_line(a,b,DARK,f[5]*ratio+2,true)
+		if f[5]<0:
+			var width = -f[5]*(0.7+ratio*0.3)
+			draw_texture_rect(preload("res://art/impact.png"),Rect2(b-Vector2.ONE*width/2,Vector2.ONE*width),false,Color(1,1,1,minf(1,ratio*2)))
+			continue
+		draw_line(a,b,Color(f[2],0.26),f[5]*ratio+5,true)
 		draw_line(a,b,f[2],f[5]*ratio+0.9,true)
-		if f[5]>4:
+		if f[5]>=3:
 			draw_line(a,b,CREAM,ratio*1.6,true)
 	for shot in g.shots:
 		var p = project(shot[0])
@@ -77,43 +81,64 @@ func _draw():
 	for enemy in g.foes:
 		if enemy.hp<=0:
 			continue
-		var point = project(enemy.p)+Vector2(0,-62)
+		var point = project(enemy.p)+Vector2(0,-71)
 		if enemy.type!="wheel" and enemy.timer<0.38:
 			words("!",point.x-6,point.y-9,28,RED,true,6)
 		if enemy!=g.boss and enemy.hp<enemy.max:
 			draw_rect(Rect2(point.x-27,point.y,54,8),DARK)
 			draw_rect(Rect2(point.x-25,point.y+2,50.0*enemy.hp/enemy.max,4),RED)
-	panel(23,21,266,72)
-	for i in maxi(8,6+g.armor):
-		panel(41+i*int(232.0/maxi(8,6+g.armor)),35,19,22,(RED if i<6 else GOLD) if g.health>i else Color("423646"))
-	words("DASH",40,81,15)
-	panel(103,69,159,9,Color("3c3748"))
-	panel(103,69,159*clampf(1-g.dash_lock/g.dash_delay,0,1),9,BLUE)
-	panel(996,21,250,57)
-	words("0%d  /  %s" % [g.level+1,g.ROUTES[g.level]],1023,52,22,GOLD)
-	panel(1011,65,215,5,Color("424054"))
-	panel(1011,65,215*g.position2.x/g.finish,5,BLUE)
-	words("%06d" % g.score,1148,105,22,CREAM,true,5)
+	panel(38,26,302,43,DARK)
+	panel(37,54,277,35,DARK)
+	panel(48,72,112,30,DARK)
+	draw_texture_rect(preload("res://art/portrait.png"),Rect2(10,0,124,119),false)
+	var cells = 6+g.armor
+	var step = 202.0/cells
+	for i in cells:
+		panel(130+i*step,35,step-5,23,(Color("ff263c") if i<6 else GOLD) if g.health>i else Color("45252b"))
+	words("HP",281,81,16)
+	panel(119,68,149,10,Color("3c3748"))
+	var fill = clampf(1-g.dash_lock/g.dash_delay,0,1)
+	if fill>0:
+		panel(119,68,149*fill,10,BLUE)
+		panel(121,69,147*fill,3,Color("aaffff"))
+	words("DASH",113,96,14)
+	panel(981,19,259,56,DARK)
+	words("0%d" % (g.level+1),1005,55,26,GOLD)
+	words("/  "+g.ROUTES[g.level],1054,55,25)
+	panel(996,64,222,5,Color("424054"))
+	panel(996,64,222*g.position2.x/g.finish,5,BLUE)
+	panel(1062,79,172,33,DARK)
+	words("SCORE",1079,103,17,Color("d4ba91"))
+	words("%06d" % g.score,1146,103,20)
 	if g.chain>=2:
-		words("SWAP  x%d" % g.chain,36,133,26,GOLD,true,6)
-		panel(33,141,124*g.chain_time/1.42,5,GOLD)
+		words("SWAP  x%d" % g.chain,36,141,25,GOLD,true,6)
+		panel(33,150,124*g.chain_time/1.42,5,GOLD)
 	var slot = g.slot
 	var tint = g.COLORS[slot]
-	panel(23,601,265,89)
-	words(g.TITLES[slot],44,640,31,tint)
+	panel(72,612,248,45,DARK)
+	panel(71,646,320,40,DARK)
+	panel(18,601,162,94,DARK)
+	panel(23,606,151,84,GOLD)
+	for row in 13:
+		for col in 24:
+			draw_circle(Vector2(36+col*5.7-row*0.6,610+row*6),0.9,Color("c4841b"))
+	draw_set_transform(Vector2(104,649),-0.18)
+	draw_texture_rect_region(preload("res://art/blasters.png"),Rect2(-75,-28,150,56),g.scene.gun_region(slot))
+	draw_set_transform(Vector2.ZERO)
+	words(g.TITLES[slot],193,642,27,tint)
 	for i in 5:
-		panel(43+i*44,652,35,25,g.COLORS[i] if slot==i else Color("39384d"))
-		words(str(i+1),56+i*44,671,17,DARK if slot==i else CREAM)
+		panel(176+i*41,652,35,25,tint if slot==i else Color("393842"))
+		words(str(i+1),190+i*41,671,17,DARK if slot==i else CREAM)
 		if g.locks[i]>0:
-			panel(43+i*44,680,35*g.locks[i]/g.DELAY[i],3,g.COLORS[i])
+			panel(176+i*41,680,35*g.locks[i]/g.DELAY[i],3,g.COLORS[i])
 	if not g.defeated and g.position2.x>g.finish-16:
 		panel(410,22,457,62)
 		center(g.BOSSES[g.level],54,23,GOLD)
 		panel(427,64,419,10,Color("383444"))
 		panel(427,64,419.0*g.boss.hp/g.boss.max,10,RED)
-	elif g.banner_time>0:
+	elif g.banner_time>0 and g.clock>1.6:
 		center(g.banner,124,32,GOLD)
-	elif g.position2.x<8 and g.level==0:
+	elif g.position2.x<8 and g.level==0 and g.clock>1.75:
 		panel(402,636,476,44)
 		words("CHAIN GUN SWAPS FOR EXTRA DAMAGE",437,665,19,GOLD)
 	if g.mode==g.Mode.RUN:

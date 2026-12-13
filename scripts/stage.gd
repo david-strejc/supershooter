@@ -1,11 +1,10 @@
 extends Node3D
 
 const GUNS = ["zip", "buck", "needle", "comet", "volt"]
-const SKY = ["mesa", "switchyard", "hub"]
+const SKY = ["valley", "switchyard", "hub"]
 const INK = Color("181528")
 const GOLD = Color("ffbc27")
 const ICE = Color("49faff")
-const STEEL = Color("425068")
 
 var inks = {}
 var outline = ShaderMaterial.new()
@@ -16,9 +15,7 @@ var stage = Node3D.new()
 var hero = Node3D.new()
 var body
 var aim
-var guns = []
 var legs = []
-var ribbons = []
 var shadow
 var stride = 0.0
 var focus = Vector2.ZERO
@@ -48,12 +45,18 @@ func paint(color: Color, edged = true):
 		var mat = ShaderMaterial.new()
 		mat.shader = preload("paint.gdshader")
 		mat.set_shader_parameter("pigment", color)
+		mat.set_shader_parameter("patina",preload("res://art/patina.jpg"))
 		if edged:
 			mat.next_pass = outline
 		inks[key] = mat
 	return inks[key]
 
 func model(parent, id, pos = Vector3.ZERO):
+	if id=="wasp":
+		var drone = joint(parent,pos)
+		var art = sprite(drone,preload("res://art/hornet.png"),Vector3.ZERO,2.67,0)
+		art.flip_h = true
+		return drone
 	var node = load("res://models/" + id + ".glb").instantiate()
 	parent.add_child(node)
 	node.position = pos
@@ -86,31 +89,67 @@ func label3(parent, words, pos, height, color):
 	sign.position = pos
 	return sign
 
+const LIMBS = preload("res://art/limbs.png")
+const BLASTERS = preload("res://art/blasters.png")
+const ROWS = [15,240,475,681,913,1151]
+const ZOOM = 0.70
+var scarf
+var dust
+var weapon
+var shoulder
+
+static func gun_region(index):
+	return Rect2(30,ROWS[index],804,ROWS[index+1]-ROWS[index])
+
+func sprite(parent, texture, pos, width, order = 0, region = Rect2()):
+	var node = Sprite3D.new()
+	node.texture = texture
+	node.render_priority = order
+	node.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	if region.has_area():
+		node.region_enabled = true
+		node.region_rect = region
+	node.pixel_size = width / (region.size.x if region.has_area() else texture.get_width())
+	parent.add_child(node)
+	node.position = pos
+	return node
+
+func joint(parent, pos = Vector3.ZERO):
+	var node = Node3D.new()
+	parent.add_child(node)
+	node.position = pos
+	return node
+
 func make_hero():
-	body = model(hero, "courier")
-	for side in [-1, 1]:
-		var upper = Node3D.new()
-		hero.add_child(upper)
-		upper.position = Vector3(0,0.845,0.131*side)
-		box(upper, Vector3(0,-0.202,0), Vector3(0.222,0.445,0.203), Color("343042"),true)
-		box(upper, Vector3(0,-0.26,0), Vector3(0.229,0.092,0.21), Color("aa6339"))
-		legs.append([upper, model(upper,"boot",Vector3(0,-0.4,0))])
-		var tail = Node3D.new()
-		body.add_child(tail)
-		tail.position = Vector3(-0.135,1.458,0.108*side)
-		for index in 5:
-			var segment = box(tail,Vector3(-0.14 if index == 0 else -0.26,0,0),
-					Vector3(0.29,0.102-index*0.01,0.05),ICE if side > 0 else Color("0977a4"))
-			ribbons.append(segment)
-			tail = segment
-	aim = Node3D.new()
-	body.add_child(aim)
-	model(aim,"arm",Vector3(0,0,-0.236)).rotation.z = 0.12
-	for id in GUNS:
-		var gun = model(aim,id,Vector3(0.86,0,0.125))
-		guns.append(gun)
-	model(aim,"arm",Vector3(0,0,0.253))
-	shadow = box(self,Vector3.ZERO,Vector3(1.02,0.016,0.52),INK)
+	# Paint is bound to rigid joints. Pixel widths and pivots match the source atlases.
+	body = joint(hero)
+	sprite(body,preload("res://art/runner.png"),Vector3(0.055,1.43,0),1.16,7)
+	scarf = joint(body,Vector3(0.022,1.57,0))
+	sprite(scarf,LIMBS,Vector3(-0.67,0.085,0),1.86,2,Rect2(512,512,512,512))
+	for side in 2:
+		var upper = joint(hero,Vector3(0,0.86,0))
+		var thigh = sprite(upper,LIMBS,Vector3(-0.035,-0.189,0),0.825,3+side*2,Rect2(0,0,512,512))
+		var shin = joint(upper,Vector3(-0.055,-0.392,0))
+		var boot = sprite(shin,LIMBS,Vector3(0.048,-0.144,0),0.762,4+side*2,Rect2(512,0,512,512))
+		if not side:
+			thigh.modulate = Color("a79da7")
+			boot.modulate = thigh.modulate
+		legs.append([upper,shin])
+	aim = joint(body,Vector3(-0.041,1.33,0))
+	weapon = sprite(aim,BLASTERS,Vector3(0.878,0.083,0),1.58,8,gun_region(0))
+	shoulder = sprite(aim,LIMBS,Vector3(0.272,-0.053,0),0.995,9,Rect2(0,512,512,512))
+	var support = sprite(aim,LIMBS,Vector3(0.48,-0.018,0),1.23,1,Rect2(0,512,512,512))
+	support.modulate = Color("a28b81")
+	dust = sprite(hero,preload("res://art/dust.png"),Vector3(-0.88,0.22,0),1.88,1)
+	shadow = MeshInstance3D.new()
+	var disc = CylinderMesh.new()
+	disc.height = 0.013
+	disc.top_radius = 0.63
+	disc.bottom_radius = 0.63
+	shadow.mesh = disc
+	shadow.material_override = paint(INK,false)
+	shadow.scale.z = 0.46
+	add_child(shadow)
 
 func pose(dt, pos, velocity, floor_y, grounded, facing, angle, slot, recoil, dash, invincible):
 	var run = minf(1,absf(velocity.x)/8.0)
@@ -120,58 +159,63 @@ func pose(dt, pos, velocity, floor_y, grounded, facing, angle, slot, recoil, das
 	hero.visible = invincible < 0.01 or dash > 0 or int(invincible*18)%3 != 1
 	shadow.visible = floor_y > -5
 	shadow.position = Vector3(pos.x,floor_y+0.017,0)
-	body.position.y = -0.058*absf(sin(stride))*run if grounded else -0.08
-	body.rotation.z = -0.095*run
+	dust.visible = grounded and run>0.38
+	dust.modulate.a = 0.49+0.28*cos(stride*2)
+	dust.position.x = -1.03+0.13*sin(stride*2)
+	scarf.rotation.z = 0.11*sin(stride)-0.07+0.8*(1-run)
+	body.position.y = -0.052*absf(sin(stride))*run if grounded else -0.08
+	body.rotation.z = -0.065*run
 	if dash > 0:
-		body.position.y -= 0.29
-		body.rotation.z = -0.33
+		body.position.y -= 0.27
+		body.rotation.z = -0.31
 	for i in 2:
 		var beat = sin(stride + i*PI)*run
 		var thigh = legs[i][0]
 		var shin = legs[i][1]
-		thigh.rotation.z = 0.22 + beat*0.94 + (0.18 if i else -0.18)*(1-run)
-		shin.rotation.z = -0.32 - maxf(0,-cos(stride+i*PI))*1.18*run
+		thigh.rotation.z = 0.305 + beat*1.04 + (0.25 if i else -0.25)*(1-run)
+		shin.rotation.z = -0.33 - maxf(0,-cos(stride+i*PI))*1.21*run
 		if not grounded or dash > 0:
 			thigh.rotation.z = 1.23 if i else -0.32
 			shin.rotation.z = -1.32 if i else -0.86
-	for i in ribbons.size():
-		var wave = 0.185*sin(stride*0.83 - i%5*0.93 + i/5)
-		ribbons[i].rotation.z = wave + (0.89-run*0.97 if i%5==0 else 0.0)
-	aim.position = Vector3(-recoil*0.075,1.302,0)
-	aim.rotation.z = angle - body.rotation.z + recoil*0.115
-	for i in guns.size():
-		guns[i].visible = i == slot
+	aim.rotation.z = angle - body.rotation.z + recoil*0.05
+	weapon.position.x = 0.878 - recoil*0.065
+	weapon.region_rect = gun_region(slot)
+	shoulder.rotation.z = -0.12 + recoil*0.092
 
 func platform(left, right, y, catwalk, accent, panel):
 	var w = right-left
-	var x = (left+right)*0.5
-	var base = Node3D.new()
-	stage.add_child(base)
-	base.position = Vector3(x,y,-1.23 if catwalk else 0.0)
-	box(base,Vector3(0,-0.17,0),Vector3(w,0.34,2),STEEL,true)
-	box(base,Vector3(0,-0.093,1.031),Vector3(w,0.137,0.077),GOLD if not catwalk else ICE)
-	box(base,Vector3(0,-0.28,1.03),Vector3(w,0.124,0.11),INK)
-	if not catwalk:
-		box(base,Vector3(0,-3.6,-0.5),Vector3(w-0.15,6.6,2.4),Color("222239"),true)
-		var count = maxi(1,roundi(w/9.0))
-		for i in count:
-			var face = Sprite3D.new()
-			face.texture = panel
-			face.pixel_size = w/count/panel.get_width()
-			face.scale.y = 2.71 / (panel.get_height()*face.pixel_size)
-			face.position = Vector3((i+0.5)*w/count-w/2,-1.665,0.86)
-			face.transparent = false
-			face.flip_h = i%2==1
-			base.add_child(face)
-	for i in int(w/2):
-		var px = -w/2 + i*2 + 1
-		box(base,Vector3(px,-0.017,0),Vector3(0.044,0.052,1.99),INK)
-		box(base,Vector3(px,-0.24,1.083),Vector3(0.4,0.078,0.077),accent)
+	var base = joint(stage,Vector3((left+right)*0.5,y,-1.23 if catwalk else 0.0))
+	var depth = 1.58 if catwalk else 2.64
+	box(base,Vector3(0,-0.127,0),Vector3(w,0.246,depth),Color("50382d"),true)
+	var panels = maxi(1,roundi(w/8.0))
+	for i in panels:
+		var face = sprite(base,preload("res://art/deck.jpg"),Vector3((i+0.5)*w/panels-w/2,0,0),w/panels)
+		face.rotation.x = -PI/2
+		face.scale.y = depth*4*panels/w
+		face.modulate = Color("c9b9ac")
+		face.transparent = false
+	var count = maxi(1,roundi(w/4.0))
+	for i in count:
+		var x = (i+0.5)*w/count-w/2
+		var unit = joint(base,Vector3(x,0,0))
+		unit.scale.x = w/count/4.0
 		if not catwalk:
-			box(base,Vector3(px,-0.012,0.63),Vector3(1.38,0.029,0.07),Color("eac99b"))
-	for side in [-1,1]:
-		for i in 4:
-			box(base,Vector3(side*(w/2-0.2-0.22*i),-0.1,1.085),Vector3(0.105,0.161,0.03),INK).rotation.z = -0.43
+			if i%2==0:
+				model(unit,"railing",Vector3(0,0,-1.22))
+			if int(left)%3==0:
+				model(unit,"truss",Vector3(0,-0.256,0.35))
+			elif i%2==0:
+				var skin = sprite(unit,panel,Vector3(2 if i+1<count else 0,-1.57,0.83),8.0 if i+1<count else 4.0)
+				skin.scale.y = 1.35 if i+1<count else 2.7
+				skin.transparent = false
+		var z = depth*0.5+0.01
+		box(unit,Vector3(0,-0.119,z),Vector3(3.88,0.192,0.047),Color("755144"),true)
+		box(unit,Vector3(-1.22,-0.121,z+0.036),Vector3(1.33,0.15,0.047),ICE if catwalk else GOLD)
+		for j in 5:
+			box(unit,Vector3(-1.73+0.26*j,-0.12,z+0.068),Vector3(0.124,0.185,0.038),INK).rotation.z = -0.5
+		box(unit,Vector3(1.76,-0.115,z+0.05),Vector3(0.16,0.099,0.041),accent)
+	if not catwalk and int(left)%3!=0:
+		box(base,Vector3(0,-3.6,-0.5),Vector3(w-0.15,6.6,2.4),Color("222239"),true)
 
 func route(index, platforms, checkpoint, finish):
 	stage.free()
@@ -190,8 +234,8 @@ func route(index, platforms, checkpoint, finish):
 		if x>finish-16 or absf(x-checkpoint)<6:
 			continue
 		if (i+index)%5 == 0:
-			model(stage,"tank",Vector3(x-2,h-0.28,-7)).scale = Vector3.ONE*1.26
-		elif (i+index)%5 == 1:
+			model(stage,"tank",Vector3(x-0.5,h+0.7,-5.5)).scale = Vector3.ONE*1.61
+		elif (i+index)%5 == 1 and i>1:
 			var ad = Sprite3D.new()
 			ad.texture = preload("res://art/billboard.jpg") if i%2 else preload("res://art/express.jpg")
 			ad.modulate = Color("d2c2b9")
@@ -214,13 +258,13 @@ func route(index, platforms, checkpoint, finish):
 	beacon = label3(stage,"SAVE",Vector3(checkpoint,2.56,0),0.38,ICE)
 	mailbox = model(stage,"relay",Vector3(finish,0,-0.53))
 	gate = label3(stage,"LOCKED",Vector3(finish,2.67,0),0.45,GOLD)
-	focus = Vector2(5,2.15)
+	focus = Vector2(5,2.85)
 
 func follow(dt, pos, dir, finish, shake):
-	var target = Vector2(clampf(pos.x+dir*2.02,5,finish-4.62),2.04+maxf(0,pos.y-0.74)*0.52)
+	var target = Vector2(clampf(pos.x+dir*2.34,5,finish-6.0),2.73+maxf(0,pos.y-0.74)*0.61)
 	focus = focus.lerp(target,1-exp(-dt*8.6))
 	var jitter = Vector2.from_angle(randf()*TAU)*shake
-	camera.position = Vector3(focus.x+jitter.x,focus.y+2.25+jitter.y,17.1)
+	camera.position = Vector3(focus.x+jitter.x,focus.y+2.25/ZOOM+jitter.y,17.1/ZOOM)
 	var t = focus.x/finish
 	sky.position.x = (0.5-clampf(t*1.78,0,1))*26.0
 	skyline.position.x = (0.5-clampf((t-0.44)*1.78,0,1))*26.0

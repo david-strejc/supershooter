@@ -20,17 +20,17 @@ func capture(title):
 		# A foreground canvas once covered every mesh while leaving the HUD intact.
 		var scarf = 0
 		var rail = 0
-		for x in range(310,445):
-			for y in range(352,497):
+		for x in range(375,543):
+			for y in range(381,496):
 				var color = image.get_pixel(x,y)
-				if color.g>0.64 and color.b>0.68 and color.r<0.44:
+				if color.g>0.52 and color.b>0.6 and color.r<0.32:
 					scarf += 1
 		for x in range(320,901):
-			for y in range(530,558):
+			for y in range(507,570):
 				var color = image.get_pixel(x,y)
 				if color.r>0.85 and color.g>0.48 and color.b<0.32:
 					rail += 1
-		check(scarf>50 and rail>600,"Missing courier or platform")
+		check(scarf>18 and rail>180,"Missing courier or platform")
 
 func key(code,pressed=true):
 	var event = InputEventKey.new()
@@ -97,8 +97,10 @@ func campaign():
 					next_gap += 1
 			if game.speed.y<0:
 				key(KEY_SPACE,false)
-			if game.position2.x>=game.finish-11 and not game.defeated:
+			if game.position2.x>=game.finish-13 and not game.defeated:
 				key(KEY_D,false)
+				if game.grounded and game.boss.timer>0 and game.boss.timer<0.24:
+					key(KEY_SPACE)
 				if not captured and game.boss.hp < game.boss.max*0.78:
 					await capture("boss"+str(level))
 					captured = true

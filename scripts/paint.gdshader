@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode unshaded;
 uniform vec4 pigment : source_color;
+uniform sampler2D patina : source_color, filter_linear_mipmap, repeat_enable;
 varying vec3 local;
 void vertex() { local = VERTEX; }
 void fragment() {
@@ -13,5 +14,6 @@ void fragment() {
     float hatch = step(0.77,fract(dot(p,vec2(16.0,10.0)))) * (1.0-step(0.32,light));
     vec3 col = pigment.rgb * tone * (1.0-0.31*hatch-0.45*step(0.986,scuff));
     if (dot(n,VIEW)<0.20) col *= 0.25;
-    ALBEDO = col;
+    float rust = texture(patina, p*0.29).r;
+    ALBEDO = col * (0.69 + rust*0.55);
 }

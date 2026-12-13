@@ -206,7 +206,7 @@ func start_level(saved):
 			spawn("wasp",Vector2((p.x+p.y)/2,p.z+0.94),p.x,p.y)
 		if i%3 == 0 and p.x>position2.x:
 			var spot = Vector2(p.x+0.78,p.z+0.58)
-			drops.append([spot,scene.label3(scene.stage,"+",v3(spot),0.81,CYAN)])
+			drops.append([spot,scene.sprite(scene.stage,preload("res://art/salvage.png"),v3(spot),0.81)])
 	boss = spawn(["sorter","express","warden"][level],Vector2(finish-5,2.9),finish-11,finish-2)
 	boss.node.scale = Vector3.ONE*(0.88+level*0.095)
 	scene.beacon.text = "SAVED" if saved else "SAVE"
@@ -319,7 +319,9 @@ func damage(enemy, amount, color):
 	chain_time = 1.42
 	enemy.hp -= roundi(amount*power*(1+0.18*(chain-1)))
 	enemy.flash = 0.085
-	burst(enemy.p,color,4)
+	var hit = enemy.p.move_toward(position2+Vector2.UP,enemy.radius*0.77)
+	line(hit,hit,color,0.091,-78 if enemy.hp>0 else -144)
+	burst(hit,color,3)
 	if enemy.hp<=0:
 		enemy.node.hide()
 		score += (500 if enemy==boss else 50)*chain
@@ -365,9 +367,11 @@ func combat(dt):
 		if absf(aim_dir.x)>0.01:
 			facing = signi(aim_dir.x)
 	else:
-		var victim = target(origin,facing,REACH[slot]+0.5)
+		var victim = target(origin,0 if absf(speed.x)<0.2 else facing,REACH[slot])
 		if victim:
 			aim_dir = origin.direction_to(victim.p)
+			if absf(aim_dir.x)>0.01:
+				facing = signi(aim_dir.x)
 	angle = atan2(aim_dir.y,absf(aim_dir.x))
 	var fire = shooting or Input.is_key_pressed(KEY_J) or Input.is_key_pressed(KEY_Z) or Input.is_joy_button_pressed(0,JOY_BUTTON_X) or Input.get_joy_axis(0,JOY_AXIS_TRIGGER_RIGHT)>0.2
 	if not fire or locks[slot]>0 or dash>0:
@@ -376,7 +380,8 @@ func combat(dt):
 	recoil = 1
 	sound.play_fx(Stage.GUNS[slot])
 	shake = maxf(shake,0.034 if slot==0 else 0.067)
-	burst(origin+aim_dir*1.52,COLORS[slot],5)
+	var muzzle = origin+aim_dir*1.68
+	line(muzzle,muzzle,COLORS[slot],0.077,-56 if slot==0 else -79)
 	for pellet in (6 if slot==1 else 1):
 		var dir = aim_dir.rotated((pellet-2.5)*0.085 if slot==1 else 0.0)
 		var length = REACH[slot]
@@ -395,13 +400,18 @@ func combat(dt):
 				contact = enemy
 		var end = origin+dir*length
 		var tint = COLORS[slot]
-		line(origin+dir*minf(1.38,length),end,tint,0.125 if slot==2 else 0.08,7 if slot>=2 else 3)
+		var start = origin+dir*minf(1.56,length)
+		line(start,end,tint,0.145 if slot==2 else 0.093,7 if slot>=2 else 4)
+		if slot in [0,4]:
+			var corner = start.lerp(end,0.42)+dir.orthogonal()*0.128
+			line(start.lerp(end,0.28),corner,tint,0.072,2)
+			line(corner,start.lerp(end,0.65),tint,0.072,2)
 		if slot==3:
 			for enemy in foes:
 				if enemy.p.distance_to(end)<2.64:
 					damage(enemy,DAMAGE[slot],tint)
-			for i in 16:
-				line(end,end+Vector2.from_angle(i*TAU/16)*2.6,tint,0.175,5)
+			line(end,end,tint,0.22,-169)
+			burst(end,tint,14)
 		elif contact:
 			damage(contact,DAMAGE[slot],tint)
 			if slot==4:
@@ -530,4 +540,4 @@ func _physics_process(dt):
 		mode = Mode.TRANSIT if level<2 else Mode.END
 		sound.play_fx("save")
 	scene.pose(dt,position2,speed,floor_at(position2.x,position2.y),grounded,facing,angle,slot,recoil,dash,immune)
-	scene.follow(dt,position2,axis if axis else facing,finish,shake)
+	scene.follow(dt,position2,axis if axis else 1,finish,shake)
