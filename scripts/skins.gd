@@ -1,0 +1,44 @@
+# Side projection on authored Sculta solids. The vector maps the illustrated
+# rectangle to model-local XY (centre and full width/height in metres).
+const MAPS = {
+	"courier": [preload("res://art/runner.png"), Vector4(0.055,1.43,1.16,1.547)],
+	"thigh": [preload("res://art/limbs.png"),Vector4(-0.035,-0.189,0.825,0.825),Rect2(0,0,512,512)],
+	"boot": [preload("res://art/limbs.png"),Vector4(0.038,-0.148,0.762,0.762),Rect2(512,0,512,512)],
+	"arm": [preload("res://art/limbs.png"),Vector4(0.272,-0.068,0.995,0.995),Rect2(0,512,512,512)],
+	"scarf": [preload("res://art/limbs.png"),Vector4(-0.67,0.085,1.86,1.86),Rect2(512,512,512,512)],
+	"wasp": [preload("res://art/hornet.png"),Vector4(0.0,0,-2.61,2.61)],
+	"wheel": [preload("res://art/wheel.png"),Vector4(0,0,1.14,1.14)],
+	"express": [preload("res://art/express.png"),Vector4(-0.423,0.225,4.22,2.38)],
+	"warden": [preload("res://art/warden.png"),Vector4(0,0.025,3.8,3.01)],
+	"sorter": [preload("res://art/sorter.png"),Vector4(0,0.19,-3.94,2.64)],
+	"medkit": [preload("res://art/salvage.png"),Vector4(0,0.015,0.68,0.63)]
+}
+const GUNS = ["zip","buck","needle","comet","volt"]
+const ROWS = [15,240,475,681,913,1151]
+
+static func gun_region(index):
+	return Rect2(30,ROWS[index],804,ROWS[index+1]-ROWS[index])
+
+static func bind(mat, id, part):
+	var data = MAPS.get(id)
+	if id in GUNS:
+		var region = gun_region(GUNS.find(id))
+		data = [preload("res://art/blasters.png"),Vector4(0.153,-0.038,1.58,0.49),region]
+	if not data:
+		return
+	var plane = data[1]
+	if id=="sorter":
+		if part in ["visor","pupils","teeth","jaw"]:
+			plane = Vector4(2.27,-0.067,8.0,5.15)
+		elif part in ["gear","other","caps"]:
+			plane = Vector4(0.37,-0.06,3.17,2.12)
+	var image = data[0]
+	var bounds = Vector4(0,0,1,1)
+	if data.size()>2:
+		var pixels = image.get_size()
+		var a = data[2].position/pixels
+		var b = data[2].size/pixels
+		bounds = Vector4(a.x,a.y,b.x,b.y)
+	mat.set_shader_parameter("map_rect",plane)
+	mat.set_shader_parameter("crop",bounds)
+	mat.set_shader_parameter("illustration",image)

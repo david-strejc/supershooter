@@ -206,7 +206,7 @@ func start_level(saved):
 			spawn("wasp",Vector2((p.x+p.y)/2,p.z+0.94),p.x,p.y)
 		if i%3 == 0 and p.x>position2.x:
 			var spot = Vector2(p.x+0.78,p.z+0.58)
-			drops.append([spot,scene.sprite(scene.stage,preload("res://art/salvage.png"),v3(spot),0.81)])
+			drops.append([spot,scene.model(scene.stage,"medkit",v3(spot))])
 	boss = spawn(["sorter","express","warden"][level],Vector2(finish-5,2.9),finish-11,finish-2)
 	boss.node.scale = Vector3.ONE*(0.88+level*0.095)
 	scene.beacon.text = "SAVED" if saved else "SAVE"
@@ -365,13 +365,13 @@ func combat(dt):
 		var destination = start-ray*(start.z/ray.z)
 		aim_dir = (Vector2(destination.x,destination.y)-origin).normalized()
 		if absf(aim_dir.x)>0.01:
-			facing = signi(aim_dir.x)
+			facing = signf(aim_dir.x)
 	else:
 		var victim = target(origin,0 if absf(speed.x)<0.2 else facing,REACH[slot])
 		if victim:
 			aim_dir = origin.direction_to(victim.p)
 			if absf(aim_dir.x)>0.01:
-				facing = signi(aim_dir.x)
+				facing = signf(aim_dir.x)
 	angle = atan2(aim_dir.y,absf(aim_dir.x))
 	var fire = shooting or Input.is_key_pressed(KEY_J) or Input.is_key_pressed(KEY_Z) or Input.is_joy_button_pressed(0,JOY_BUTTON_X) or Input.get_joy_axis(0,JOY_AXIS_TRIGGER_RIGHT)>0.2
 	if not fire or locks[slot]>0 or dash>0:

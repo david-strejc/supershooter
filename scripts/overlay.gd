@@ -123,7 +123,7 @@ func _draw():
 		for col in 24:
 			draw_circle(Vector2(36+col*5.7-row*0.6,610+row*6),0.9,Color("c4841b"))
 	draw_set_transform(Vector2(104,649),-0.18)
-	draw_texture_rect_region(preload("res://art/blasters.png"),Rect2(-75,-28,150,56),g.scene.gun_region(slot))
+	draw_texture_rect_region(preload("res://art/blasters.png"),Rect2(-75,-28,150,56),g.scene.Skins.gun_region(slot))
 	draw_set_transform(Vector2.ZERO)
 	words(g.TITLES[slot],193,642,27,tint)
 	for i in 5:

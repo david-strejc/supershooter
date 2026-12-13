@@ -2,6 +2,9 @@ shader_type spatial;
 render_mode unshaded;
 uniform vec4 pigment : source_color;
 uniform sampler2D patina : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D illustration : source_color, filter_linear_mipmap, repeat_disable;
+uniform vec4 map_rect;
+uniform vec4 crop;
 varying vec3 local;
 void vertex() { local = VERTEX; }
 void fragment() {
@@ -16,4 +19,10 @@ void fragment() {
     if (dot(n,VIEW)<0.20) col *= 0.25;
     float rust = texture(patina, p*0.29).r;
     ALBEDO = col * (0.69 + rust*0.55);
+    if (map_rect.z != 0.0) {
+        vec2 st = (local.xy - map_rect.xy) * vec2(1.0, -1.0) / map_rect.zw + 0.5;
+        vec4 paint = texture(illustration, crop.xy + clamp(st, 0.0, 1.0)*crop.zw);
+        float opacity = smoothstep(0.06,0.50,paint.a);
+        ALBEDO = mix(ALBEDO, paint.rgb*(0.68 + 0.39*tone), opacity);
+    }
 }

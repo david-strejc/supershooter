@@ -50,6 +50,7 @@ func ticks(count):
 func handling():
 	key(KEY_D)
 	ticks(14)
+	check(game.scene.body.find_children("*","MeshInstance3D",true,false).size()>=14,"Full 3D courier")
 	check(game.speed.x>9,"Accelerate within 117ms")
 	tap(KEY_SHIFT)
 	ticks(6)
@@ -141,8 +142,17 @@ func run():
 	await capture("combat")
 	key(KEY_J,false)
 	key(KEY_D,false)
-	check(game.position2.x>3 and game.foes.any(func(e): return e.hp<e.max),"Live movement and damage")
+	check(game.facing==1,"Forward auto-aim keeps hero facing right")
+	var camera = game.scene.camera
+	var old = camera.transform
+	camera.position = Vector3(6.6,2.77,4.05)
+	camera.look_at(Vector3(game.position2.x,1.15,0))
+	game.hud.hide()
 	game.set_physics_process(false)
+	await capture("detail")
+	game.hud.show()
+	camera.transform = old
+	check(game.position2.x>3 and game.foes.any(func(e): return e.hp<e.max),"Live movement and damage")
 	game.start_level(false)
 	handling()
 	await campaign()

@@ -1,6 +1,7 @@
 extends Node3D
 
-const GUNS = ["zip", "buck", "needle", "comet", "volt"]
+const Skins = preload("skins.gd")
+const GUNS = Skins.GUNS
 const SKY = ["valley", "switchyard", "hub"]
 const INK = Color("181528")
 const GOLD = Color("ffbc27")
@@ -39,30 +40,26 @@ func _ready():
 	add_child(hero)
 	make_hero()
 
-func paint(color: Color, edged = true):
-	var key = color.to_html() + str(edged)
+func paint(color: Color, edged = true, id = "", part = ""):
+	var key = color.to_html() + str(edged) + id + part
 	if not inks.has(key):
 		var mat = ShaderMaterial.new()
 		mat.shader = preload("paint.gdshader")
 		mat.set_shader_parameter("pigment", color)
 		mat.set_shader_parameter("patina",preload("res://art/patina.jpg"))
+		Skins.bind(mat,id,part)
 		if edged:
 			mat.next_pass = outline
 		inks[key] = mat
 	return inks[key]
 
 func model(parent, id, pos = Vector3.ZERO):
-	if id=="wasp":
-		var drone = joint(parent,pos)
-		var art = sprite(drone,preload("res://art/hornet.png"),Vector3.ZERO,2.67,0)
-		art.flip_h = true
-		return drone
 	var node = load("res://models/" + id + ".glb").instantiate()
 	parent.add_child(node)
 	node.position = pos
 	for part in node.find_children("*", "MeshInstance3D", true, false):
 		var source = part.get_active_material(0)
-		part.material_override = paint(source.albedo_color)
+		part.material_override = paint(source.albedo_color,true,id,part.name)
 	return node
 
 func box(parent, pos, size, color, edge = false):
@@ -89,27 +86,17 @@ func label3(parent, words, pos, height, color):
 	sign.position = pos
 	return sign
 
-const LIMBS = preload("res://art/limbs.png")
-const BLASTERS = preload("res://art/blasters.png")
-const ROWS = [15,240,475,681,913,1151]
 const ZOOM = 0.70
 var scarf
 var dust
-var weapon
-var shoulder
+var guns = []
 
-static func gun_region(index):
-	return Rect2(30,ROWS[index],804,ROWS[index+1]-ROWS[index])
-
-func sprite(parent, texture, pos, width, order = 0, region = Rect2()):
+func sprite(parent, texture, pos, width, order = 0):
 	var node = Sprite3D.new()
 	node.texture = texture
 	node.render_priority = order
 	node.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	if region.has_area():
-		node.region_enabled = true
-		node.region_rect = region
-	node.pixel_size = width / (region.size.x if region.has_area() else texture.get_width())
+	node.pixel_size = width/texture.get_width()
 	parent.add_child(node)
 	node.position = pos
 	return node
@@ -121,25 +108,19 @@ func joint(parent, pos = Vector3.ZERO):
 	return node
 
 func make_hero():
-	# Paint is bound to rigid joints. Pixel widths and pivots match the source atlases.
-	body = joint(hero)
-	sprite(body,preload("res://art/runner.png"),Vector3(0.055,1.43,0),1.16,7)
-	scarf = joint(body,Vector3(0.022,1.57,0))
-	sprite(scarf,LIMBS,Vector3(-0.67,0.085,0),1.86,2,Rect2(512,512,512,512))
-	for side in 2:
-		var upper = joint(hero,Vector3(0,0.86,0))
-		var thigh = sprite(upper,LIMBS,Vector3(-0.035,-0.189,0),0.825,3+side*2,Rect2(0,0,512,512))
-		var shin = joint(upper,Vector3(-0.055,-0.392,0))
-		var boot = sprite(shin,LIMBS,Vector3(0.048,-0.144,0),0.762,4+side*2,Rect2(512,0,512,512))
-		if not side:
-			thigh.modulate = Color("a79da7")
-			boot.modulate = thigh.modulate
-		legs.append([upper,shin])
+	body = model(hero,"courier")
+	scarf = model(body,"scarf",Vector3(0,1.49,0))
+	for side in [-1,1]:
+		var upper = model(hero,"thigh",Vector3(0,0.86,0.147*side))
+		var boot = model(upper,"boot",Vector3(-0.055,-0.392,0))
+		legs.append([upper,boot])
 	aim = joint(body,Vector3(-0.041,1.33,0))
-	weapon = sprite(aim,BLASTERS,Vector3(0.878,0.083,0),1.58,8,gun_region(0))
-	shoulder = sprite(aim,LIMBS,Vector3(0.272,-0.053,0),0.995,9,Rect2(0,512,512,512))
-	var support = sprite(aim,LIMBS,Vector3(0.48,-0.018,0),1.23,1,Rect2(0,512,512,512))
-	support.modulate = Color("a28b81")
+	for side in [-1,1]:
+		var arm = model(aim,"arm",Vector3(0,0,0.279*side))
+		if side<0:
+			arm.scale.x = 1.53
+	for id in GUNS:
+		guns.append(model(aim,id,Vector3(0.752,0.043,0)))
 	dust = sprite(hero,preload("res://art/dust.png"),Vector3(-0.88,0.22,0),1.88,1)
 	shadow = MeshInstance3D.new()
 	var disc = CylinderMesh.new()
@@ -178,9 +159,9 @@ func pose(dt, pos, velocity, floor_y, grounded, facing, angle, slot, recoil, das
 			thigh.rotation.z = 1.23 if i else -0.32
 			shin.rotation.z = -1.32 if i else -0.86
 	aim.rotation.z = angle - body.rotation.z + recoil*0.05
-	weapon.position.x = 0.878 - recoil*0.065
-	weapon.region_rect = gun_region(slot)
-	shoulder.rotation.z = -0.12 + recoil*0.092
+	for i in guns.size():
+		guns[i].visible = i==slot
+		guns[i].position.x = 0.752-recoil*0.055
 
 func platform(left, right, y, catwalk, accent, panel):
 	var w = right-left
