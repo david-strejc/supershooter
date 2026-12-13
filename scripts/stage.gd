@@ -10,8 +10,9 @@ const ICE = Color("49faff")
 var inks = {}
 var outline = ShaderMaterial.new()
 var camera = Camera3D.new()
-var sky = Sprite3D.new()
-var skyline = Sprite3D.new()
+var sky = preload("relief.gd").new()
+var skyline = preload("relief.gd").new()
+var metal = ShaderMaterial.new()
 var stage = Node3D.new()
 var hero = Node3D.new()
 var body
@@ -42,11 +43,8 @@ func world(p):
 func _ready():
 	outline.shader = preload("ink.gdshader")
 	camera.add_child(sky)
-	sky.position.z = -60
-	sky.shaded = false
-	sky.transparent = false
 	camera.add_child(skyline)
-	skyline.position.z = -59.9
+	metal.shader = preload("metal.gdshader")
 	camera.fov = 30
 	camera.rotation.x = -0.13
 	add_child(camera)
@@ -229,6 +227,7 @@ func platform(left, right, y, catwalk, accent, panel):
 		face.shaded = true
 		face.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 		face.transparent = false
+		face.material_override = metal
 	var count = maxi(1,roundi(w/4.0))
 	for i in count:
 		var x = (i+0.5)*w/count-w/2
@@ -277,11 +276,12 @@ func route(index, platforms, checkpoint, finish, saved, canyon):
 	if canyon:
 		var cycle = ["switchyard","foundry","hub","tower","crown","spire","storm","ore","cistern"]
 		horizon = canyon.BACKS[canyon.index] if index==0 else cycle[(canyon.index-1+3*(index-1))%9]
-	sky.texture = load("res://art/"+horizon+".jpg")
-	sky.pixel_size = 37.0 / sky.texture.get_height()
+	sky.build(horizon,false)
 	skyline.visible = not canyon
-	skyline.texture = sky.texture if canyon else load("res://art/"+["ore","foundry","tower"][index]+".jpg")
-	skyline.pixel_size = 37.0 / skyline.texture.get_height()
+	if not canyon:
+		skyline.build(["ore","foundry","tower"][index],true)
+	metal.set_shader_parameter("plates",preload("res://art/wet.jpg") if index==2 or horizon=="cistern" else preload("res://art/deck.jpg"))
+	metal.set_shader_parameter("wetness",0.57 if index==2 or horizon=="cistern" else 0.31)
 	var accent = [Color("ed5227"),Color("fa3760"),Color("03c9ea")][index]
 	for p in platforms:
 		platform(p.x,p.y,p.z,p.w>0,accent,preload("res://art/nightwall.jpg") if index==2 else preload("res://art/bulkhead.jpg"))
@@ -381,7 +381,9 @@ func follow(dt, pos, dir, finish, shake):
 	var t = focus.x/finish
 	sky.position.x = (0.5-clampf(t*(1 if passage else 1.78),0,1))*26.0
 	skyline.position.x = (0.5-clampf((t-0.44)*1.78,0,1))*26.0
-	skyline.modulate.a = smoothstep(0.50,0.535,t)
+	skyline.surface.albedo_color.a = smoothstep(0.50,0.535,t)
+	sky.rotation.y = -0.18*yaw
+	skyline.rotation.y = sky.rotation.y
 	sky.position.y = clampf(0.6 - focus.y*0.22,-1.96,1.9)
 	skyline.position.y = sky.position.y
 

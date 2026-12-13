@@ -180,7 +180,7 @@ func campaign():
 		var captured = false
 		var next_gap = 0
 		var high_chain = 0
-		for i in 7200:
+		for i in 9000:
 			if game.mode!=game.Mode.RUN or (continuing and game.sector!=section):
 				break
 			if game.canyon:
@@ -267,6 +267,11 @@ func campaign():
 		elif level==1:
 			tap(KEY_2)
 			check(game.dash_delay<0.4,"Mobility perk")
+			tap(KEY_G)
+			tap(KEY_S)
+			tap(KEY_2)
+			tap(KEY_G)
+			check(game.kit.selected[1]==1,"Bastion armor for night patrols")
 	await capture("ending")
 
 func run():
