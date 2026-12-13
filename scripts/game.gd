@@ -1,6 +1,8 @@
 extends Node3D
 
 const D = preload("dispatch.gd")
+# Simulation coordinates use the 3D world's positive Y for elevation.
+const CHEST = Vector2(0,1)
 const Stage = preload("stage.gd")
 const Overlay = preload("overlay.gd")
 const Sound = preload("sound.gd")
@@ -506,7 +508,7 @@ func damage(enemy, amount, color, from_gun = true):
 	if enemy==boss:
 		duel.guard(self)
 	enemy.flash = 0.085
-	var hit = enemy.p.move_toward(position2+Vector2.UP,enemy.radius*0.77)
+	var hit = enemy.p.move_toward(position2+CHEST,enemy.radius*0.77)
 	line(hit,hit,color,0.091,-78 if enemy.hp>0 else -144)
 	burst(hit,color,3)
 	if enemy.hp<=0:
@@ -631,9 +633,9 @@ func hurt(status = ""):
 	sound.play_fx("hurt")
 	if kit.selected[1]==2 and health>0:
 		for enemy in foes:
-			if enemy.p.distance_to(position2+Vector2.UP)<4.4:
+			if enemy.p.distance_to(position2+CHEST)<4.4:
 				damage(enemy,65,RED)
-	burst(position2+Vector2.UP,RED,14)
+	burst(position2+CHEST,RED,14)
 	if health<=0:
 		mode = Mode.DOWN
 		shooting = false
@@ -762,7 +764,7 @@ func tick_pickups(dt):
 		drops.remove_at(i)
 
 func tick_enemies(dt):
-	var center = position2+Vector2.UP
+	var center = position2+CHEST
 	if duel.active():
 		duel.tick(self,dt)
 	for enemy in foes:

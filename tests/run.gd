@@ -97,7 +97,7 @@ func encounters():
 	check(shield.hp<shield.max-13 and shield.tag>0,"Piercing tag")
 	var medic = units.medic
 	medic.timer = 0
-	medic.home = shield.p+Vector2.UP
+	medic.home = shield.p+game.CHEST
 	game.tick_patrol(medic,shield.p,0.01)
 	check(shield.hp==shield.max,"Repair pulse")
 	var old = units.hopper.home.y
@@ -242,6 +242,14 @@ func moving_platforms():
 	game.sound.play_fx("swap",-10)
 	check(game.sound.music.volume_db==-6 and game.sound.pool[game.sound.cursor-1].volume_db==-14,"Music and effect gain")
 	game.kit.fuel = 0.1
+	game.shots.append([game.position2+Vector2(0,-1),Vector2(-6,0),1.0,""])
+	ticks(1)
+	check(game.health==game.max_hp() and game.shots.size()==1,"A shot below the floor misses")
+	game.shots.clear()
+	game.charges.requested = true
+	ticks(22)
+	var grenade = game.charges.orbs.front()
+	check(grenade[2].position.y>maxf(grenade[0].y,grenade[1].y),"A thrown grenade arcs above its endpoints")
 	game.shots.append([game.position2+Vector2(0.2,1),Vector2(-6,0),1.0,""])
 	tap(KEY_SHIFT)
 	ticks(1)

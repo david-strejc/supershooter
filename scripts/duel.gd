@@ -79,7 +79,7 @@ func tick(g,dt):
 		cleared += 1
 		var reflected = attack==RETURN
 		attack = -1
-		g.line(g.position2+Vector2.UP,g.boss.p,g.CYAN,0.29,11)
+		g.line(g.position2+g.CHEST,g.boss.p,g.CYAN,0.29,11)
 		g.burst(g.boss.p,g.CYAN,18)
 		g.boss.stun = 1.08
 		g.boss.timer = 0.66
@@ -89,7 +89,7 @@ func tick(g,dt):
 		g.sound.play_fx("save")
 	else:
 		failures += 1
-		g.explode(g.position2+Vector2.UP)
+		g.explode(g.position2+g.CHEST)
 		g.hurt()
 		warn(g)
 

@@ -25,7 +25,7 @@ func tick(g,dt):
 	for i in range(orbs.size()-1,-1,-1):
 		var orb = orbs[i]
 		orb[3] = minf(1,orb[3]+dt*2.7)
-		var path = orb[0].lerp(orb[1],orb[3])+Vector2.UP*sin(PI*orb[3])*1.9
+		var path = orb[0].lerp(orb[1],orb[3])+Vector2(0,sin(PI*orb[3])*1.9)
 		orb[2].position = g.v3(path)
 		orb[2].rotate_z(dt*12)
 		if orb[3]>=1:

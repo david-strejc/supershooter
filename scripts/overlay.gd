@@ -202,6 +202,8 @@ func _draw():
 	for enemy in g.foes:
 		if enemy.hp<=0 or absf(enemy.p.x-g.position2.x)>19:
 			continue
+		if enemy==g.boss and g.duel.active():
+			continue
 		var point = project(enemy.p)+Vector2(0,-71)
 		if enemy.lock!=Vector2.ZERO:
 			draw_line(project(enemy.p),project(enemy.p+enemy.lock*18),RED,2,true)
