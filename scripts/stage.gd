@@ -346,7 +346,7 @@ func skyline_models(length):
 			if i%4==3:
 				var depot = model(stage,"depot",Vector3(x,-1.7,-13.1))
 				depot.rotation.y = sin(i)*0.34
-			box(depot,Vector3(0,-9.12,0),Vector3(13.71,14.1,5.68),Color("654042"))
+				box(depot,Vector3(0,-9.12,0),Vector3(13.71,14.1,5.68),Color("654042"))
 	# Pipe elbows, horizontal mains and brackets share a datum so the runs
 	# stay continuous even when seen from the lift.
 	for i in range(0,int(length/28)+1):

@@ -29,6 +29,8 @@ func tap(code):
 
 func play():
 	tick += 1
+	if tick%600==0:
+		print("Stage progress ",tick/120,"s at ",game.position2)
 	if tick<0:
 		return
 	if tick==0:
