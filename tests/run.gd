@@ -181,10 +181,11 @@ func builds():
 			var layout = game.Canyon.new(index)
 			layout.layout(zone,177)
 			distance += layout.finish
+			check(layout.ground.any(func(p): return p[0]<=layout.check_x and p[1]>=layout.check_x and p[2]==0),"Checkpoint on level ground")
 			for i in range(1,layout.ground.size()):
 				var span = layout.ground[i]
 				var prev = layout.ground[i-1]
-				check(span[0]-prev[1]<=9 and span[2]-prev[2]<=3,"Jump envelope")
+				check(span[0]-prev[1]<=9 and span[2]-prev[2]<=3,"Jump envelope "+str([zone,index,prev,span]))
 		print("District ",zone," total ",distance,"m, baseline ",game.EXITS[zone],"m")
 		check(distance>=game.EXITS[zone]*10,"Tenfold route length")
 	key(KEY_SPACE)

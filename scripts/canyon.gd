@@ -224,6 +224,9 @@ func layout(zone,run_seed):
 			var steps = mini(mini(i,end-i),absi(i-checkpoint))
 			var rise = 3 if (index+int(i>checkpoint))%2==0 else 2
 			ground[i][2] = before[mirror] if zone==1 else steps*rise
+			if i>0:
+				# Reversing the pump room's four-metre drop makes a steep ascent.
+				ground[i][2] = mini(ground[i][2],ground[i-1][2]+3)
 		for i in upper.size():
 			var p = upper[i]
 			var below = 0
