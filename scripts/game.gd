@@ -90,6 +90,7 @@ func _ready():
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	scene.hero.hide()
 	scene.shadow.hide()
+	get_window().title = "Dead Letter - Dispatch"
 
 func _input(e):
 	if e is InputEventKey and e.echo:
@@ -186,6 +187,7 @@ func equip(next):
 
 func start_level(saved):
 	mode = Mode.RUN
+	get_window().title = "Dead Letter - "+ROUTES[level]
 	checkpoint = saved
 	defeated = false
 	score = saved_score

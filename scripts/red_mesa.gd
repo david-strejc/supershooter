@@ -24,6 +24,8 @@ func prepare(s, saved):
 	if saved:
 		lift = 8.0
 	s.model(s.stage,"gantry",Vector3(103,7,2.4))
+	for support in [-5.87,5.87]:
+		s.box(s.stage,Vector3(103+support,-5,2.4),Vector3(0.296,12.12,0.442),Color("412735"),true)
 	s.label3(s.stage,"HIGH LINE   ↑",Vector3(30,4.14,-1),0.38,Color("38edff"))
 	s.label3(s.stage,"FALLING SPAN",Vector3(38,1.73,-0.75),0.36,Color("ffba3d"))
 	lift_label = s.label3(s.stage,"RIDE  ↑",Vector3(103,4.76,3.8),0.48,Color("ffe145"))
@@ -106,6 +108,7 @@ func tick(g,dt):
 		g.platforms[5].z = 2+lift
 		s.decks[5].position.y = 2+lift
 		lift_label.position.y = 4.76+lift
+		lift_label.position.x = lerpf(103.0,p.x,0.47)
 		if p.x>=96.8 and p.x<110 and p.y<=2+lift:
 			g.position2.y = 2+lift
 			g.speed.y = maxf(0,g.speed.y)

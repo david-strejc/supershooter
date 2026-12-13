@@ -2,13 +2,14 @@ set -eu
 build/DeadLetter.x86_64 --screen 1 --max-fps 30 --audio-driver Dummy &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true' EXIT
-window=$(timeout 20 xdotool search --sync --onlyvisible --pid "$pid" | head -1)
+window=$(timeout 20 xdotool search --sync --onlyvisible --all --pid "$pid" --name "Dead Letter - Dispatch" | head -1)
 xdotool windowfocus "$window"
 # Capture the embedded export, including the first load from the packed assets.
 ffmpeg -v error -f x11grab -framerate 10 -i "$DISPLAY" -frames:v 1 /tmp/window.jpg
 xdotool key Return
+timeout 16 xdotool search --sync --onlyvisible --all --pid "$pid" --name "Dead Letter - RED MESA" >/dev/null
 xdotool keydown d keydown j
-ffmpeg -v error -f x11grab -framerate 10 -i "$DISPLAY" -vf "select=eq(n\,11)" -frames:v 1 build/linux.jpg
+ffmpeg -v error -f x11grab -framerate 10 -i "$DISPLAY" -vf "select=eq(n\,23)" -frames:v 1 build/linux.jpg
 xdotool keyup j keyup d
 xdotool key --delay 250 Escape shift+Escape
 xdotool key --delay 160 Escape || true

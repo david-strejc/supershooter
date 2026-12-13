@@ -209,6 +209,10 @@ func platform(left, right, y, catwalk, accent, panel):
 				model(unit,"railing",Vector3(0,0,-1.22))
 			if int(left)%3==0:
 				model(unit,"truss",Vector3(0,-0.256,0.35))
+				if y>3:
+					box(unit,Vector3(-1.862,-12.1,0.35),Vector3(0.302,12.3,0.433),Color("473038"),true)
+					for n in 2:
+						model(unit,"truss",Vector3(0,-6.2-5.95*n,0.35))
 			elif i%2==0:
 				var skin = sprite(unit,panel,Vector3(2 if i+1<count else 0,-1.57,0.83),8.0 if i+1<count else 4.0)
 				skin.scale.y = 1.35 if i+1<count else 2.7
@@ -220,7 +224,7 @@ func platform(left, right, y, catwalk, accent, panel):
 			box(unit,Vector3(-1.73+0.26*j,-0.12,z+0.068),Vector3(0.124,0.185,0.038),INK).rotation.z = -0.5
 		box(unit,Vector3(1.76,-0.115,z+0.05),Vector3(0.16,0.099,0.041),accent)
 	if not catwalk and int(left)%3!=0 and not (mesa and int(left) in [97,145]):
-		box(base,Vector3(0,-3.6,-0.5),Vector3(w-0.15,6.6,2.4),Color("222239"),true)
+		box(base,Vector3(0,-11.6,-0.5),Vector3(w-0.15,22.6,2.4),Color("222239"),true)
 
 func route(index, platforms, checkpoint, finish, saved):
 	stage.free()
@@ -257,6 +261,7 @@ func route(index, platforms, checkpoint, finish, saved):
 			var rock = model(stage,"mesa",Vector3(x,height,-12.2-(i%3)*3.6))
 			rock.scale = Vector3(1.65,1.1,1.05+sin(i*2.7)*0.35)
 			rock.rotation.y = i*1.72
+			box(rock,Vector3(0,-9,0),Vector3(5,9,2.91),Color("8b4232"))
 		model(stage,"pipe",Vector3(-2.39,6.27,5.1)).rotation.x = PI
 	skyline_models(finish)
 	for i in range(-1,int(finish/9)+2):
@@ -341,6 +346,7 @@ func skyline_models(length):
 			if i%4==3:
 				var depot = model(stage,"depot",Vector3(x,-1.7,-13.1))
 				depot.rotation.y = sin(i)*0.34
+			box(depot,Vector3(0,-9.12,0),Vector3(13.71,14.1,5.68),Color("654042"))
 	# Pipe elbows, horizontal mains and brackets share a datum so the runs
 	# stay continuous even when seen from the lift.
 	for i in range(0,int(length/28)+1):
