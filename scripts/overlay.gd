@@ -158,8 +158,13 @@ func _draw():
 	atmosphere()
 	for f in g.effects:
 		var ratio = f[3]/f[4]
-		var a = project(f[0].lerp(f[1],1-ratio))
+		var a = project(f[0])
 		var b = project(f[1])
+		if f[6]!=null:
+			a = g.scene.camera.unproject_position(Vector3(f[0].x,f[0].y,f[6]+0.28))
+			if f[5]<0:
+				b = a
+		a = a.lerp(b,1-ratio)
 		if f[5]<0:
 			var width = -f[5]*(0.7+ratio*0.3)
 			draw_circle(b,width*0.47,Color(1,0.71,0.23,0.13*ratio))

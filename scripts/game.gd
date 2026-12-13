@@ -431,8 +431,8 @@ func move_player(dt, axis, held, down):
 		speed = Vector2.ZERO
 		dash = 0
 
-func line(a,b,color,life,width):
-	effects.append([a,b,color,life,life,width])
+func line(a,b,color,life,width,source_depth = null):
+	effects.append([a,b,color,life,life,width,source_depth])
 
 func burst(p,color,count):
 	for i in count:
@@ -564,7 +564,7 @@ func combat(dt):
 	sound.play_fx(Stage.GUNS[slot])
 	shake = maxf(shake,0.034 if slot==0 else 0.067)
 	var muzzle = origin+aim_dir*1.68
-	line(muzzle,muzzle,COLORS[slot],0.077,-56 if slot==0 else -79)
+	line(muzzle,muzzle,COLORS[slot],0.077,-56 if slot==0 else -79,scene.hero.position.z)
 	for pellet in (6 if slot==1 else 1):
 		var dir = aim_dir.rotated((pellet-2.5)*0.085 if slot==1 else 0.0)
 		var length = REACH[slot]
@@ -584,8 +584,8 @@ func combat(dt):
 		var end = origin+dir*length
 		var tint = COLORS[slot]
 		var start = origin+dir*minf(1.56,length)
-		line(start,end,tint,0.145 if slot==2 else 0.093,7 if slot>=2 else 4)
-		if slot in [0,4]:
+		line(start,end,tint,0.145 if slot==2 else 0.093,7 if slot>=2 else 4,scene.hero.position.z)
+		if slot in [0,4] and (not canyon or canyon.lane==0):
 			var corner = start.lerp(end,0.42)+dir.orthogonal()*0.128
 			line(start.lerp(end,0.28),corner,tint,0.072,2)
 			line(corner,start.lerp(end,0.65),tint,0.072,2)
@@ -777,6 +777,8 @@ func tick_enemies(dt):
 				tick_patrol(enemy,center,dt)
 		enemy.node.position = v3(enemy.p)
 		enemy.node.scale = Vector3.ONE*((boss_scale() if enemy==boss else 1.0)+maxf(0,enemy.flash))
+		if canyon and canyon.lane and enemy.type in D.GROUND and enemy!=boss:
+			continue
 		if absf(center.x-enemy.p.x)<enemy.radius+0.21 and absf(center.y-enemy.p.y)<enemy.radius+0.56:
 			hurt()
 	for i in range(mines.size()-1,-1,-1):

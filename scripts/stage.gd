@@ -225,7 +225,7 @@ func platform(left, right, y, catwalk, accent, panel):
 		face.scale.y = depth*4*panels/w
 		face.modulate = [Color("fff1dc"),Color("f4c3b4"),Color("b1dcff")][district]
 		face.shaded = true
-		face.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+		face.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		face.transparent = false
 		face.material_override = metal
 	var count = maxi(1,roundi(w/4.0))

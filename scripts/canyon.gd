@@ -243,7 +243,7 @@ func layout(zone,run_seed):
 		scenery.append(rng.randf_range(-1.7,1.85))
 
 func shift(g):
-	if not lane_enabled(g.position2.x):
+	if not lane_enabled(g.position2.x) or absf(lane_z+lane*5.2)>0.05:
 		return
 	lane = 1-lane
 	g.sound.play_fx("dash")

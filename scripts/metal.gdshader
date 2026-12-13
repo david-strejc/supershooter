@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode cull_disabled, depth_draw_never;
 uniform sampler2D screen : hint_screen_texture, filter_linear_mipmap;
 uniform sampler2D depth_map : hint_depth_texture, filter_nearest;
-uniform sampler2D plates : source_color, filter_linear_mipmap_anisotropic;
+uniform sampler2D plates : source_color, filter_linear_mipmap;
 uniform float wetness = 0.21;
 
 // Trace the reflected ray through the opaque depth buffer, with a cubeless

@@ -16,14 +16,18 @@ func build(id, overlay):
 	var depth = load("res://art/depth/"+id+".jpg").get_image()
 	if depth.is_compressed():
 		depth.decompress()
+	depth.resize(W+1,H+1,Image.INTERPOLATE_LANCZOS)
 	var vertices = PackedVector3Array()
 	var coords = PackedVector2Array()
 	var indices = PackedInt32Array()
 	for y in H+1:
 		for x in W+1:
 			var uv = Vector2(float(x)/W,float(y)/H)
-			var sample = depth.get_pixelv(Vector2i(uv*Vector2(depth.get_size()-Vector2i.ONE)))
-			var d = 72.0-16.0*sample.r
+			# Smooth the depth gradient, keeping the colour texture at full resolution.
+			var ridge = 0.0
+			for dx in range(-2,3):
+				ridge += depth.get_pixel(clampi(x+dx,0,W),y).r*(3-abs(dx))
+			var d = 72.0-12.0*ridge/9.0
 			vertices.append(Vector3((uv.x-0.5)*1.48*d,(0.5-uv.y)*0.64*d,72.0-d))
 			coords.append(uv)
 			if x<W and y<H:
