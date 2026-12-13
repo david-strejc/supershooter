@@ -1,0 +1,17 @@
+shader_type spatial;
+render_mode unshaded;
+uniform vec4 pigment : source_color;
+varying vec3 local;
+void vertex() { local = VERTEX; }
+void fragment() {
+    vec3 n = normalize(NORMAL);
+    float light = dot(n, normalize(vec3(-0.49, 0.79, 0.57)));
+    vec3 tone = mix(vec3(0.47, 0.39, 0.58), vec3(0.84,0.77,0.84), step(0.1,light));
+    tone = mix(tone,vec3(1.09,1.04,0.97),step(0.42,light));
+    vec2 p = local.xy + local.z * vec2(0.72,0.42);
+    float scuff = fract(sin(dot(floor(p*vec2(13.0,170.0)),vec2(5.3,18.1))) * 1543.49);
+    float hatch = step(0.77,fract(dot(p,vec2(16.0,10.0)))) * (1.0-step(0.32,light));
+    vec3 col = pigment.rgb * tone * (1.0-0.31*hatch-0.45*step(0.986,scuff));
+    if (dot(n,VIEW)<0.20) col *= 0.25;
+    ALBEDO = col;
+}
