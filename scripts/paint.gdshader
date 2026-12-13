@@ -30,7 +30,7 @@ void fragment() {
     }
     if (rock) {
         ALBEDO = texture(stone, (local.xy+local.z*0.33)*vec2(0.16,-0.15)).rgb * tone;
-        ALBEDO = mix(ALBEDO,vec3(0.93,0.52,0.29),0.16);
+        ALBEDO = mix(ALBEDO,vec3(0.94,0.61,0.47),0.31);
     }
     vec3 sun = night ? vec3(0.25,0.81,1.0) : vec3(1.0,0.66,0.24);
     float edge = smoothstep(0.39,0.93,dot(n, normalize(vec3(0.91,0.6,0.07))));

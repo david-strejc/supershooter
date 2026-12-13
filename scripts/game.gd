@@ -97,6 +97,8 @@ func _input(e):
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 		shooting = e.pressed and mode == Mode.RUN
 		mouse_aim = shooting
+	if archive and e is InputEventMouseButton:
+		shooting = false
 	if not e.is_pressed():
 		return
 	var key = e.keycode if e is InputEventKey else KEY_NONE
@@ -280,6 +282,8 @@ func spawn(kind, p, left, right):
 func floor_at(x, y):
 	var floor_y = -100.0
 	for p in platforms:
+		if scene.mesa and not scene.mesa.high and x>34 and x<80 and p.w>0:
+			continue
 		if x >= p.x-0.18 and x <= p.y+0.18 and y >= p.z-0.01 and (drop_time<=0 or p.w==0):
 			floor_y = maxf(floor_y,p.z)
 	return floor_y

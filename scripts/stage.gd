@@ -230,7 +230,7 @@ func route(index, platforms, checkpoint, finish, saved):
 	track_z = 0.0
 	mesa = preload("red_mesa.gd").new() if index==0 else null
 	key_light.light_color = [Color("ffe7bf"),Color("ffd4ad"),Color("b6daff")][index]
-	key_light.light_energy = 3.8
+	key_light.light_energy = 1.65
 	camera.environment = Environment.new()
 	camera.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	camera.environment.ambient_light_color = [Color("ae89a2"),Color("a67d9c"),Color("6683ba")][index]
@@ -251,13 +251,13 @@ func route(index, platforms, checkpoint, finish, saved):
 		for i in 21:
 			var x = 14.0*i-6
 			var rock = model(stage,"mesa",Vector3(x,-4+(i%4)*1.59,-12.5-(i%3)*3.9))
-			rock.scale = Vector3(1.7,1.1,1.22+sin(i*2.7)*0.43)
+			rock.scale = Vector3(1.55,1.1,1.06+sin(i*2.7)*0.43)
 			rock.rotation.y = i*1.72
 		for i in 11:
-			var pipe = model(stage,"pipe",Vector3(9.8+i*24,-2.36,6.6))
+			var pipe = model(stage,"pipe",Vector3(10.98+i*24,-1.34,6.6))
 			pipe.rotation.y = PI
 			pipe.scale = Vector3.ONE*1.28
-		model(stage,"pipe",Vector3(-3.2,7.53,5.1)).rotation.x = PI
+		model(stage,"pipe",Vector3(-2.39,6.27,5.1)).rotation.x = PI
 	for i in range(-1,int(finish/9)+2):
 		var x = i*9.0
 		var h = [-0.5,1.67,-1.25,2.46][posmod(i+index,4)]
@@ -311,5 +311,5 @@ func follow(dt, pos, dir, finish, shake):
 	sky.position.x = (0.5-clampf(t*1.78,0,1))*26.0
 	skyline.position.x = (0.5-clampf((t-0.44)*1.78,0,1))*26.0
 	skyline.modulate.a = smoothstep(0.42,0.56,t)
-	sky.position.y = clampf(0.84 - focus.y*0.22,-1.96,1.9)
+	sky.position.y = clampf(0.6 - focus.y*0.22,-1.96,1.9)
 	skyline.position.y = sky.position.y

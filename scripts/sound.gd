@@ -52,7 +52,7 @@ func play_fx(id, db = -9.0, pitch = 1.0):
 	channel.volume_db = db
 	channel.play()
 
-func _exit_tree():
+func silence():
 	music.stop()
 	for voice in pool:
 		voice.stop()

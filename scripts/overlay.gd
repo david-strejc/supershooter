@@ -12,6 +12,7 @@ var heavy = FontVariation.new()
 var regular = FontVariation.new()
 
 func _ready():
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	for font in [heavy,regular]:
 		font.base_font = ThemeDB.fallback_font
 		font.variation_embolden = 1.25 if font==heavy else 0.62
@@ -111,6 +112,28 @@ func status_strip():
 		words("%.1fs" % game.effects_active[id],166,y+23,15,CREAM)
 		y += 39
 
+func atmosphere():
+	var t = game.clock
+	var distance = game.scene.focus.x
+	var storm = game.level==2
+	if storm and fmod(t,9.3)<0.18:
+		draw_rect(Rect2(0,0,1280,720),Color(0.7,0.89,1,0.09))
+	# Three depths of blown grit, sparks or rain tracked against camera travel.
+	for i in (145 if storm else 63):
+		var layer = i%3+1
+		var x = fposmod(i*113.8-distance*(12+layer*11)-t*layer*(107 if storm else 20),1310)-15
+		var y = fposmod(i*211.31+t*layer*(393 if storm else -14)+11*sin(i+t),768)-24
+		var point = Vector2(x,y)
+		if storm:
+			draw_line(point,point+Vector2(-3,12)*layer,Color(0.76,0.88,1,0.075+0.026*layer),1,true)
+		else:
+			draw_circle(point,layer*0.49,Color(1,0.8 if game.level==0 else 0.45,0.2,0.28+0.16*sin(t*4+i)))
+	if game.boss.hp>0 and game.boss.flash>0:
+		var p = project(game.boss.p)
+		var radius = 72+game.boss.flash*287
+		draw_arc(p,radius,0,TAU,55,Color(1,0.39,0.11,game.boss.flash*6),3,true)
+		draw_arc(p,radius-3,0,TAU,55,Color(1,0.86,0.44,game.boss.flash*4),1,true)
+
 func _draw():
 	var g = game
 	if g.archive:
@@ -119,12 +142,14 @@ func _draw():
 	if g.mode in [g.Mode.TITLE,g.Mode.END]:
 		splash(g.mode==g.Mode.END)
 		return
+	atmosphere()
 	for f in g.effects:
 		var ratio = f[3]/f[4]
 		var a = project(f[0].lerp(f[1],1-ratio))
 		var b = project(f[1])
 		if f[5]<0:
 			var width = -f[5]*(0.7+ratio*0.3)
+			draw_circle(b,width*0.47,Color(1,0.71,0.23,0.13*ratio))
 			draw_texture_rect(preload("res://art/impact.png"),Rect2(b-Vector2.ONE*width/2,Vector2.ONE*width),false,Color(1,1,1,minf(1,ratio*2)))
 			continue
 		draw_line(a,b,Color(f[2],0.26),f[5]*ratio+5,true)

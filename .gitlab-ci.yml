@@ -24,7 +24,7 @@ game:
     - bash tests/release.sh
   artifacts:
     when: always
-    paths: [build/*.png, build/*.mp4, build/*.x86_64, "*.log"]
+    paths: [build/*.jpg, build/*.mp4, build/*.x86_64, "*.log"]
 
 score:
   image: node:22-bookworm-slim

@@ -15,7 +15,7 @@ func capture(title):
 	await process_frame
 	await RenderingServer.frame_post_draw
 	var image = root.get_texture().get_image()
-	check(image.save_png("res://build/"+title+".png")==OK,"Save "+title)
+	check(image.save_jpg("res://build/"+title+".jpg",0.95)==OK,"Save "+title)
 	if title=="mesa":
 		# A foreground canvas once covered every mesh while leaving the HUD intact.
 		var scarf = 0
@@ -130,6 +130,7 @@ func encounters():
 	check(game.effects_active.size()==4,"Stacking cells")
 	game.tick_pickups(10)
 	check(game.effects_active.is_empty(),"Expiry")
+	game.equip(0)
 	game.start_level(true)
 	check(game.position2==Vector2(122,10),"Raised checkpoint respawn")
 	game.slot = 0
@@ -238,6 +239,9 @@ func run():
 	if not failed:
 		tap(KEY_SPACE)
 		check(game.mode==game.Mode.RUN and game.level==0 and game.score==0,"Replay")
+	game.sound.silence()
+	for frame in 20:
+		await process_frame
 	game.queue_free()
 	await process_frame
 	await process_frame
