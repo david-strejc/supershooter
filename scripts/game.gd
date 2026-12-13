@@ -20,6 +20,7 @@ const CHECKS = Routes.CHECKS
 const EXITS = Routes.EXITS
 enum Mode { TITLE, RUN, PAUSE, DOWN, TRANSIT, END }
 
+var kit = preload("kit.gd").new()
 var scene = Stage.new()
 var hud = Overlay.new()
 var sound = Sound.new()
@@ -102,11 +103,14 @@ func title_screen():
 	get_window().title = "Dead Letter - Dispatch"
 	sound.silence()
 
+func max_hp():
+	return 6+armor+(2 if kit.selected[1]==1 else 0)
+
 func _input(e):
 	if e is InputEventKey and e.echo:
 		return
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
-		shooting = e.pressed and mode == Mode.RUN
+		shooting = e.pressed and mode == Mode.RUN and not kit.active
 		mouse_aim = shooting
 	if archive and e is InputEventMouseButton:
 		shooting = false
@@ -114,6 +118,8 @@ func _input(e):
 		return
 	var key = e.keycode if e is InputEventKey else KEY_NONE
 	var pad = e.button_index if e is InputEventJoypadButton else -1
+	if not archive and kit.handle(self,key,pad):
+		return
 	var click = e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT
 	var accept = key in [KEY_SPACE,KEY_ENTER] or pad == JOY_BUTTON_A or click
 	if key==KEY_I or pad==JOY_BUTTON_BACK:
@@ -204,7 +210,9 @@ func start_level(saved):
 	checkpoint = saved
 	defeated = false
 	score = saved_score
-	health = 6+armor
+	health = max_hp()
+	kit.refill()
+	kit.kills = 0
 	clock = 0
 	canyon = Canyon.new(sector) if level==0 and sector>0 else null
 	check_x = Canyon.CHECKS[sector] if canyon else CHECKS[level]
@@ -333,10 +341,10 @@ func move_player(dt, axis, held, down):
 		dodge_buffer = 0
 		dash_dir = facing
 		dash = 0.147
-		dash_lock = dash_delay*(2.0 if effects_active.has("CHILL") else 1.0)
+		dash_lock = dash_delay*(0.55 if kit.selected[0]==1 else 1.0)*(1.15 if kit.selected[1]==1 else 1.0)*(2.0 if effects_active.has("CHILL") else 1.0)
 		immune = maxf(immune,0.22)
 		sound.play_fx("dash")
-	if jump_buffer>0 and (grace>0 or double_jump):
+	if jump_buffer>0 and (grace>0 or double_jump or (kit.selected[0]==3 and kit.third)):
 		jump_buffer = 0
 		dash = 0
 		if down and grounded and position2.y>1.5:
@@ -344,6 +352,8 @@ func move_player(dt, axis, held, down):
 			speed.y = -4
 		else:
 			if grace<=0:
+				if not double_jump:
+					kit.third = false
 				double_jump = false
 			speed.y = 14.35 if grace>0 else 13.25
 			burst(position2,CYAN,7)
@@ -358,11 +368,30 @@ func move_player(dt, axis, held, down):
 	else:
 		speed.x = move_toward(speed.x,axis*9.15,(126 if grounded else 88)*dt)
 		speed.y = maxf(-23,speed.y-(53 if speed.y>0 and not held else 34 if speed.y>0 else 42)*dt)
+	if not grounded and kit.selected[0]==2 and down and dash<=0:
+		kit.slamming = true
+		speed.y = -31
+	var burn = not double_jump and kit.selected[0]==0 and held and jump_buffer<=0 and speed.y<4.2 and kit.fuel>0 and dash<=0
+	if burn:
+		if not kit.flying:
+			sound.play_fx("dash",-13,1.5)
+		kit.fuel = maxf(0,kit.fuel-dt*1.35)
+		speed.y = move_toward(speed.y,4.0,dt*68)
+		for side in [-1,1]:
+			var foot = position2+Vector2(0.24*side,0.34)
+			line(foot,foot+Vector2(-speed.x*0.026,-randf_range(0.57,1.23)),CYAN,0.084,4)
+	kit.flying = burn
 	position2.x = clampf(position2.x+speed.x*dt,0,finish+1.25)
 	var ground = floor_at(position2.x,position2.y)
 	position2.y += speed.y*dt
 	var landed = position2.y<=ground and speed.y<=0
 	if landed:
+		if kit.slamming:
+			explode(position2)
+			for enemy in foes:
+				if enemy.p.distance_to(position2)<3.5:
+					damage(enemy,92,GOLD)
+		kit.refill()
 		if not grounded and speed.y < -7:
 			sound.play_fx("land",-12)
 			burst(Vector2(position2.x,ground),Color("ffcd86"),5)
@@ -440,6 +469,8 @@ func damage(enemy, amount, color):
 		if canyon.seals:
 			return
 	var boost = 1.4 if effects_active.has("OVERDRIVE") else 1.0
+	if kit.selected[1]==0 and chain>=3:
+		boost *= 1.15
 	if enemy!=boss and enemy.type=="bastion" and enemy.dir*(position2.x-enemy.p.x)>0 and slot!=2 and enemy.stun<=0:
 		boost *= 0.3
 	if slot==2:
@@ -453,7 +484,8 @@ func damage(enemy, amount, color):
 	burst(hit,color,3)
 	if enemy.hp<=0:
 		enemy.node.hide()
-		if effects_active.has("SIPHON"):
+		kit.kills += 1
+		if effects_active.has("SIPHON") or (kit.selected[1]==3 and kit.kills%4==0):
 			health = mini(health+1,6+armor)
 		score += (500 if enemy==boss else 50)*chain
 		explode(enemy.p,enemy==boss)
@@ -570,6 +602,10 @@ func hurt(status = ""):
 	chain = 0
 	last_slot = -1
 	sound.play_fx("hurt")
+	if kit.selected[1]==2 and health>0:
+		for enemy in foes:
+			if enemy.p.distance_to(position2+Vector2.UP)<4.4:
+				damage(enemy,65,RED)
 	burst(position2+Vector2.UP,RED,14)
 	if health<=0:
 		mode = Mode.DOWN
@@ -670,7 +706,7 @@ func grant(kind):
 		page = D.RECORDS.size()+kind
 		score += 250
 	elif kind=="medkit":
-		health = mini(6+armor,health+2)
+		health = mini(max_hp(),health+2)
 	else:
 		for status in ["JAM","CHILL","CORROSION"]:
 			effects_active.erase(status)
@@ -692,7 +728,7 @@ func tick_pickups(dt):
 		drop[1].rotation.y = sin(clock*2)*0.4
 		if (position2+Vector2(0,0.74)).distance_to(drop[0])>1.17:
 			continue
-		if item is String and item=="medkit" and health>=6+armor:
+		if item is String and item=="medkit" and health>=max_hp():
 			continue
 		grant(item)
 		drop[1].queue_free()
@@ -737,7 +773,7 @@ func tick_enemies(dt):
 			shots.remove_at(i)
 
 func _physics_process(dt):
-	if mode!=Mode.RUN or archive:
+	if mode!=Mode.RUN or archive or kit.active:
 		return
 	elapsed += dt
 	hit_stop -= dt
@@ -777,7 +813,7 @@ func _physics_process(dt):
 	if not checkpoint and position2.x>=check_x:
 		checkpoint = true
 		saved_score = score
-		health = 6+armor
+		health = max_hp()
 		announce("CHECKPOINT   /   REPAIRED")
 		scene.beacon.text = "SAVED"
 		sound.play_fx("save")

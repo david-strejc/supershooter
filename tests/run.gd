@@ -190,9 +190,11 @@ func campaign():
 					tap(KEY_SHIFT)
 				if game.position2.x>=edge-0.4 and game.grounded:
 					var next = game.platforms[next_gap+1]
-					boost = next.x-edge>6 or next.z-game.position2.y>2.1
+					boost = next.x-edge>6 or next.z-game.position2.y>2.1 or (next.x-edge>=6 and next.z-game.position2.y>=1.8)
 					key(KEY_SPACE)
 					next_gap += 1
+			if game.kit.flying:
+				key(KEY_SPACE,false)
 			if boost and game.speed.y<2 and not game.grounded:
 				key(KEY_SPACE,false)
 				key(KEY_SPACE)
@@ -256,6 +258,9 @@ func run():
 	game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	await capture("title")
+	tap(KEY_G)
+	await capture("gear")
+	tap(KEY_G)
 	tap(KEY_I)
 	await capture("archive")
 	tap(KEY_I)

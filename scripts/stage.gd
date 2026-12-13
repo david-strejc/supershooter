@@ -112,6 +112,19 @@ const ZOOM = 0.70
 var scarf
 var dust
 var guns = []
+var jets = []
+var wardrobe = {}
+const Kit = preload("kit.gd")
+
+func equip(selection):
+	for i in 2:
+		for material in wardrobe[i]:
+			var tile = Kit.tile(selection[i])
+			material.set_shader_parameter("illustration",Kit.BOOTS if i==0 else Kit.COATS)
+			material.set_shader_parameter("map_rect",Vector4(0.051,-0.165,0.477,0.695) if i==0 else Vector4(-0.028,1.208,0.902,0.768))
+			material.set_shader_parameter("crop",Vector4(tile.position.x/1024,tile.position.y/1024,0.5,0.5))
+	for jet in jets:
+		jet.visible = selection[0]==0
 
 func sprite(parent, texture, pos, width, order = 0):
 	var node = Sprite3D.new()
@@ -131,11 +144,20 @@ func joint(parent, pos = Vector3.ZERO):
 
 func make_hero():
 	body = model(hero,"courier")
+	wardrobe = {0:[],1:[]}
+	for part in body.find_children("*","MeshInstance3D",true,false):
+		if part.name in ["jacket","belt","mail","bag","pouch"]:
+			wardrobe[1].append(part.material_override)
 	scarf = model(body,"scarf",Vector3(0,1.49,0))
 	for side in [-1,1]:
 		var upper = model(hero,"thigh",Vector3(0,0.86,0.147*side))
 		var boot = model(upper,"boot",Vector3(-0.055,-0.392,0))
+		for part in boot.find_children("*","MeshInstance3D",true,false):
+			if part.material_override not in wardrobe[0]:
+				wardrobe[0].append(part.material_override)
+		jets.append(model(boot,"jet",Vector3(-0.149,-0.276,0)))
 		legs.append([upper,boot])
+	equip([0,0])
 	aim = joint(body,Vector3(-0.041,1.33,0))
 	for side in [-1,1]:
 		var arm = model(aim,"arm",Vector3(0,0,0.279*side))

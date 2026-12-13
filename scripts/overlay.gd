@@ -56,7 +56,7 @@ func splash(won):
 	words("[ SPACE ]",313,511,19,DARK)
 	words("A D   MOVE      SPACE   DOUBLE JUMP      SHIFT   DASH",63,599,16,CREAM,false,3)
 	words("J   AUTO AIM      LMB   AIM + FIRE      Q E  /  1–5   SWAP",63,631,16,CREAM,false,3)
-	words("I   ARCHIVE      F11   FULLSCREEN      M   SOUND      ESC   MENU",63,663,15,BLUE,false,3)
+	words("G   GEAR      I   ARCHIVE      F11   FULLSCREEN      M   SOUND",63,663,15,BLUE,false,3)
 
 const D = preload("dispatch.gd")
 
@@ -142,6 +142,9 @@ func atmosphere():
 
 func _draw():
 	var g = game
+	if g.kit.active:
+		g.kit.draw(self)
+		return
 	if g.archive:
 		archive()
 		return
@@ -199,7 +202,7 @@ func _draw():
 	panel(37,54,277,35,DARK)
 	panel(48,72,112,30,DARK)
 	draw_texture_rect(preload("res://art/portrait.png"),Rect2(10,0,124,119),false)
-	var cells = 6+g.armor
+	var cells = g.max_hp()
 	var step = 202.0/cells
 	for i in cells:
 		panel(130+i*step,35,step-5,23,(Color("ff263c") if i<6 else GOLD) if g.health>i else Color("45252b"))
@@ -222,6 +225,12 @@ func _draw():
 		words("SWAP  x%d" % g.chain,36,141,25,GOLD,true,6)
 		panel(33,150,124*g.chain_time/1.42,5,GOLD)
 	status_strip()
+	panel(1008,649,226,40)
+	words("G",1026,675,16,GOLD)
+	words(g.kit.NAMES[0][g.kit.selected[0]],1055,675,16,BLUE)
+	words(g.kit.NAMES[1][g.kit.selected[1]],1151,675,15)
+	if g.kit.selected[0]==0:
+		panel(1017,683,204*g.kit.fuel,4,BLUE)
 	var slot = g.slot
 	var tint = g.COLORS[slot]
 	panel(72,612,248,45,DARK)
@@ -254,8 +263,8 @@ func _draw():
 		words("CHAIN GUN SWAPS FOR EXTRA DAMAGE",437,665,19,GOLD)
 	if g.mode==g.Mode.RUN:
 		if g.clock>1.7 and g.clock<5.4 and g.position2.x>=8:
-			panel(424,634,802,45,Color(0.06,0.05,0.12,0.86))
-			words("KITE   /   "+(g.Canyon.GOALS[g.sector] if g.canyon else D.QUOTES[g.level]),444,664,18,CREAM,false)
+			panel(405,592,809,41,Color(0.06,0.05,0.12,0.86))
+			words("KITE   /   "+(g.Canyon.GOALS[g.sector] if g.canyon else D.QUOTES[g.level]),424,620,18,CREAM,false)
 		return
 	draw_rect(Rect2(0,0,1280,720),Color(0.04,0.03,0.13,0.83))
 	if g.mode==g.Mode.TRANSIT:
