@@ -345,6 +345,10 @@ func floor_at(x, y):
 			floor_y = maxf(floor_y,p.z)
 	return floor_y
 
+func mine_impact(mine):
+	var y = floor_at(mine[0],mine[1].y)
+	return Vector2(mine[0],maxf(-5,y)+0.43)
+
 func move_player(dt, axis, held, down):
 	jump_buffer -= dt
 	dodge_buffer -= dt
@@ -431,8 +435,8 @@ func move_player(dt, axis, held, down):
 		speed = Vector2.ZERO
 		dash = 0
 
-func line(a,b,color,life,width,source_depth = null):
-	effects.append([a,b,color,life,life,width,source_depth])
+func line(a,b,color,life,width,from_gun = false):
+	effects.append([a,b,color,life,life,width,slot if from_gun else -1])
 
 func burst(p,color,count):
 	for i in count:
@@ -564,7 +568,7 @@ func combat(dt):
 	sound.play_fx(Stage.GUNS[slot])
 	shake = maxf(shake,0.034 if slot==0 else 0.067)
 	var muzzle = origin+aim_dir*1.68
-	line(muzzle,muzzle,COLORS[slot],0.077,-56 if slot==0 else -79,scene.hero.position.z)
+	line(muzzle,muzzle,COLORS[slot],0.077,-56 if slot==0 else -79,true)
 	for pellet in (6 if slot==1 else 1):
 		var dir = aim_dir.rotated((pellet-2.5)*0.085 if slot==1 else 0.0)
 		var length = REACH[slot]
@@ -584,7 +588,7 @@ func combat(dt):
 		var end = origin+dir*length
 		var tint = COLORS[slot]
 		var start = origin+dir*minf(1.56,length)
-		line(start,end,tint,0.145 if slot==2 else 0.093,7 if slot>=2 else 4,scene.hero.position.z)
+		line(start,end,tint,0.145 if slot==2 else 0.093,7 if slot>=2 else 4,true)
 		if slot in [0,4] and (not canyon or canyon.lane==0):
 			var corner = start.lerp(end,0.42)+dir.orthogonal()*0.128
 			line(start.lerp(end,0.28),corner,tint,0.072,2)
@@ -785,7 +789,7 @@ func tick_enemies(dt):
 		var mine = mines[i]
 		mine[2] -= dt
 		if mine[2]<=0:
-			var at = Vector2(mine[0],maxf(0,floor_at(mine[0],2.1))+0.43)
+			var at = mine_impact(mine)
 			explode(at)
 			if at.distance_to(center)<2:
 				hurt()

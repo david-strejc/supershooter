@@ -30,7 +30,9 @@ func prepare(s, saved):
 		s.box(s.stage,Vector3(103+support,-5,3.8),Vector3(0.296,12.12,0.442),Color("412735"),true)
 	s.label3(s.stage,"HIGH LINE   ↑",Vector3(30,4.14,-1),0.38,Color("38edff"))
 	s.label3(s.stage,"FALLING SPAN",Vector3(38,1.73,-0.75),0.36,Color("ffba3d"))
-	lift_label = s.label3(s.stage,"RIDE  ↑",Vector3(103,5.55,3.8),0.48,Color("ffe145"))
+	lift_label = s.label3(s.stage,"RIDE  ↑",Vector3(103,5.55,5.1),0.48,Color("ffe145"))
+	lift_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lift_label.no_depth_test = true
 	if saved:
 		lift_label.hide()
 	tram_label = s.label3(s.stage,"BOARD   >>",Vector3(152.5,10.94,depth(152.5,false)),0.53,Color("ffcc3b"))
@@ -170,7 +172,7 @@ func tick(g,dt):
 				else:
 					g.score += 125
 					g.sound.play_fx("swap")
-			if passed.has(i):
+			if gap< -0.75 and passed.has(i):
 				alarms[i].rotation.x = move_toward(alarms[i].rotation.x,-PI/2,dt*6)
 	if aboard and train>=53:
 		g.position2.x = maxf(g.position2.x,198.42)

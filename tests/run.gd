@@ -234,6 +234,7 @@ func moving_platforms():
 	ticks(12)
 	check(mesa.train>0 and absf(game.position2.x-mesa.train-159.55)<0.001,"Train carries the courier at the front stop")
 	check(game.grounded and game.speed.x==0 and not game.scene.dust.visible,"No running in place on the roof")
+	check(is_equal_approx(game.mine_impact([game.position2.x,Vector2(154,11.8),0.0]).y,8.43),"Mine telegraph follows the passing roof")
 	ticks(110)
 	check(mesa.passed.has(0) and mesa.alarms[0].rotation.x< -1.5,"Signal swings up clear of the carriage")
 	key(KEY_D,false)

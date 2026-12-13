@@ -160,11 +160,14 @@ func _draw():
 		var ratio = f[3]/f[4]
 		var a = project(f[0])
 		var b = project(f[1])
-		if f[6]!=null:
-			a = g.scene.camera.unproject_position(Vector3(f[0].x,f[0].y,f[6]+0.28))
+		if f[6]>=0:
+			if f[6]!=g.slot:
+				continue
+			var tip = g.scene.guns[g.slot].to_global(Vector3(0.99 if g.slot==2 else 0.82,0,0))
+			a = g.scene.camera.unproject_position(tip)
 			if f[5]<0:
 				b = a
-		a = a.lerp(b,1-ratio)
+		a = a.lerp(b,1-smoothstep(0.0,0.4,ratio) if f[6]>=0 else 1-ratio)
 		if f[5]<0:
 			var width = -f[5]*(0.7+ratio*0.3)
 			draw_circle(b,width*0.47,Color(1,0.71,0.23,0.13*ratio))
@@ -182,7 +185,7 @@ func _draw():
 		var point = project(blast[0])+Vector2(0,-29*blast[1])
 		draw_texture_rect_region(preload("res://art/blast.png"),Rect2(point-Vector2.ONE*radius,Vector2.ONE*radius*2),Rect2((frame%4)*336,(frame/4)*378,336,378))
 	for mine in g.mines:
-		var at = project(Vector2(mine[0],maxf(0,g.floor_at(mine[0],2.1))+0.43))
+		var at = project(g.mine_impact(mine))
 		draw_arc(at,100,0,TAU,40,GOLD,3,true)
 		var fall = project(mine[1]).lerp(at,clampf(1-mine[2]/0.89,0,1))
 		draw_circle(fall,14,DARK)
@@ -190,7 +193,7 @@ func _draw():
 	for shot in g.shots:
 		var p = project(shot[0])
 		var color = D.TINT[shot[3]]
-		draw_line(p,p-shot[1]*3,color,6,true)
+		draw_line(p,project(shot[0]-shot[1]*0.053),color,6,true)
 		draw_circle(p,12,DARK)
 		draw_circle(p,9,color)
 		draw_circle(p,4,CREAM)

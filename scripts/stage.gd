@@ -312,7 +312,7 @@ func route(index, platforms, checkpoint, finish, saved, canyon):
 		model(stage,"main",Vector3(-2.39,12.27,5.1)).rotation.z = PI/2
 	if canyon and canyon.index==4:
 		district = 2
-	skyline_models(finish)
+	skyline_models(finish,horizon)
 	for i in range(-1,int(finish/9)+2):
 		var x = i*9.0
 		var h = [-0.5,1.67,-1.25,2.46][posmod(i+index,4)]
@@ -403,11 +403,14 @@ func viaduct(start, count):
 	for i in count+1:
 		model(stage,"pier",start+Vector3(clampf(i*12,0.65,count*12-0.65),0,0))
 
-func skyline_models(length):
+func skyline_models(length,horizon):
 	for i in range(-1,int(length/12)+2):
 		var x = i*12.0
 		var drift = passage.scenery[i+1] if passage else 0.0
-		if district==2:
+		if horizon=="cistern":
+			if i%2==0:
+				model(stage,"tank",Vector3(x+drift,-1.7,-16)).scale = Vector3.ONE*1.82
+		elif district==2:
 			if i%3!=0:
 				var tower = model(stage,"tower",Vector3(x+drift,-4.8+drift+2.7*sin(i*1.77),-16-(i%3)*3.1))
 				tower.rotation.y = 0.32*cos(i)
