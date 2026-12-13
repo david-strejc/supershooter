@@ -1,4 +1,4 @@
-# Film the normal game with only keyboard events, including the upper fork.
+# Film the normal game with only keyboard events, with either the high or low fork.
 extends SceneTree
 
 var game
@@ -6,9 +6,11 @@ var tick = -120
 var jump = 0
 var finished = 0
 var held = {}
-const JUMPS = [17.6,26.4,33.5,42.4,52.4,63.4,75.4,92.6,108.6,138.6,212.6,227.6]
+var upper = "--lower" not in OS.get_cmdline_user_args()
+var jumps = [17.6,26.4,33.5,42.4,52.4,63.4,75.4] if upper else [17.6,38.6,54.6,76.6]
 
 func _initialize():
+	jumps.append_array([92.6,108.6,138.6,212.6,227.6])
 	game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	physics_frame.connect(play)
@@ -29,7 +31,7 @@ func tap(code):
 
 func play():
 	tick += 1
-	if tick%600==0:
+	if tick%240==0:
 		print("Stage progress ",tick/120,"s at ",game.position2)
 	if tick<0:
 		return
@@ -53,13 +55,18 @@ func play():
 	var x = game.position2.x
 	var mesa = game.scene.mesa
 	var arena = x>=game.finish-13 and not game.defeated
-	key(KEY_D,not arena and not (mesa.rising and mesa.lift<8 and x>=103.75))
-	if tick%24==0:
-		tap(KEY_1+(tick/24)%5)
+	key(KEY_D,not arena and not (mesa.rising and mesa.lift<8 and x>=(103.75 if upper else 106.3)))
+	var cadence = 24 if upper else 28
+	if tick%cadence==0:
+		tap(KEY_1+(tick/cadence)%5)
+	if not upper and jump in [2,3] and game.grounded and game.dash_lock<=0:
+		var deck = game.platforms[jump]
+		if x>deck.x+1.4 and x<deck.y-7:
+			tap(KEY_SHIFT)
 	if game.speed.y<0:
 		key(KEY_SPACE,false)
 	if game.grounded:
-		if jump<JUMPS.size() and x>=JUMPS[jump]:
+		if jump<jumps.size() and x>=jumps[jump]:
 			key(KEY_SPACE,true)
 			jump += 1
 		elif arena and game.boss.timer>0 and game.boss.timer<0.24:
