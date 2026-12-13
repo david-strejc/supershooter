@@ -2,7 +2,7 @@ extends Node3D
 
 const Skins = preload("skins.gd")
 const GUNS = Skins.GUNS
-const SKY = ["valley", "switchyard", "hub"]
+const SKY = ["golden", "switchyard", "hub"]
 const INK = Color("181528")
 const GOLD = Color("ffbc27")
 const ICE = Color("49faff")
@@ -24,6 +24,15 @@ var mailbox
 var gate
 var beacon
 var meshes = {}
+var mesa
+var decks = []
+var district = 0
+var yaw = 0.0
+var track_z = 0.0
+var key_light = DirectionalLight3D.new()
+
+func world(p):
+	return Vector3(p.x,p.y,mesa.depth(p.x,p.y>=2.1) if mesa else 0.0)
 
 func _ready():
 	outline.shader = preload("ink.gdshader")
@@ -36,6 +45,11 @@ func _ready():
 	camera.fov = 30
 	camera.rotation.x = -0.13
 	add_child(camera)
+	add_child(key_light)
+	key_light.rotation_degrees = Vector3(-29,44,0)
+	key_light.shadow_enabled = true
+	key_light.directional_shadow_max_distance = 55
+	key_light.shadow_opacity = 0.74
 	add_child(stage)
 	add_child(hero)
 	make_hero()
@@ -47,6 +61,9 @@ func paint(color: Color, edged = true, id = "", part = ""):
 		mat.shader = preload("paint.gdshader")
 		mat.set_shader_parameter("pigment", color)
 		mat.set_shader_parameter("patina",preload("res://art/patina.jpg"))
+		mat.set_shader_parameter("rock",id=="mesa")
+		mat.set_shader_parameter("stone",preload("res://art/sandstone.jpg"))
+		mat.set_shader_parameter("night",district==2)
 		Skins.bind(mat,id,part)
 		if edged:
 			mat.next_pass = outline
@@ -136,11 +153,13 @@ func make_hero():
 func pose(dt, pos, velocity, floor_y, grounded, facing, angle, slot, recoil, dash, invincible):
 	var run = minf(1,absf(velocity.x)/8.0)
 	stride += dt*run*19.0
-	hero.position = Vector3(pos.x,pos.y,0)
+	hero.position = world(pos)
+	if mesa:
+		hero.position.z = mesa.depth(pos.x,mesa.high)
 	hero.rotation.y = 0 if facing > 0 else PI
 	hero.visible = invincible < 0.01 or dash > 0 or int(invincible*18)%3 != 1
 	shadow.visible = floor_y > -5
-	shadow.position = Vector3(pos.x,floor_y+0.017,0)
+	shadow.position = Vector3(pos.x,floor_y+0.017,hero.position.z)
 	dust.visible = grounded and run>0.38
 	dust.modulate.a = 0.49+0.28*cos(stride*2)
 	dust.position.x = -1.03+0.13*sin(stride*2)
@@ -167,21 +186,24 @@ func pose(dt, pos, velocity, floor_y, grounded, facing, angle, slot, recoil, das
 func platform(left, right, y, catwalk, accent, panel):
 	var w = right-left
 	var base = joint(stage,Vector3((left+right)*0.5,y,-1.23 if catwalk else 0.0))
+	decks.append(base)
 	var depth = 1.58 if catwalk else 2.64
 	box(base,Vector3(0,-0.127,0),Vector3(w,0.246,depth),Color("50382d"),true)
 	var panels = maxi(1,roundi(w/8.0))
 	for i in panels:
-		var face = sprite(base,preload("res://art/deck.jpg"),Vector3((i+0.5)*w/panels-w/2,0,0),w/panels)
+		var face = sprite(base,preload("res://art/wet.jpg") if district==2 else preload("res://art/deck.jpg"),Vector3((i+0.5)*w/panels-w/2,0,0),w/panels)
 		face.rotation.x = -PI/2
 		face.scale.y = depth*4*panels/w
-		face.modulate = Color("c9b9ac")
+		face.modulate = [Color("fff1dc"),Color("f4c3b4"),Color("b1dcff")][district]
+		face.shaded = true
+		face.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 		face.transparent = false
 	var count = maxi(1,roundi(w/4.0))
 	for i in count:
 		var x = (i+0.5)*w/count-w/2
 		var unit = joint(base,Vector3(x,0,0))
 		unit.scale.x = w/count/4.0
-		if not catwalk:
+		if not catwalk and not (mesa and int(left) in [97,145]):
 			if i%2==0:
 				model(unit,"railing",Vector3(0,0,-1.22))
 			if int(left)%3==0:
@@ -196,24 +218,50 @@ func platform(left, right, y, catwalk, accent, panel):
 		for j in 5:
 			box(unit,Vector3(-1.73+0.26*j,-0.12,z+0.068),Vector3(0.124,0.185,0.038),INK).rotation.z = -0.5
 		box(unit,Vector3(1.76,-0.115,z+0.05),Vector3(0.16,0.099,0.041),accent)
-	if not catwalk and int(left)%3!=0:
+	if not catwalk and int(left)%3!=0 and not (mesa and int(left) in [97,145]):
 		box(base,Vector3(0,-3.6,-0.5),Vector3(w-0.15,6.6,2.4),Color("222239"),true)
 
-func route(index, platforms, checkpoint, finish):
+func route(index, platforms, checkpoint, finish, saved):
 	stage.free()
+	district = index
+	decks.clear()
+	inks.clear()
+	yaw = 0.0
+	track_z = 0.0
+	mesa = preload("red_mesa.gd").new() if index==0 else null
+	key_light.light_color = [Color("ffe7bf"),Color("ffd4ad"),Color("b6daff")][index]
+	key_light.light_energy = 3.8
+	camera.environment = Environment.new()
+	camera.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	camera.environment.ambient_light_color = [Color("ae89a2"),Color("a67d9c"),Color("6683ba")][index]
+	camera.environment.ambient_light_energy = 0.68
 	stage = Node3D.new()
 	add_child(stage)
 	sky.texture = load("res://art/"+SKY[index]+".jpg")
 	sky.pixel_size = 37.0 / sky.texture.get_height()
-	skyline.texture = load("res://art/"+["quarry","foundry","tower"][index]+".jpg")
+	skyline.texture = load("res://art/"+["ore","foundry","tower"][index]+".jpg")
 	skyline.pixel_size = 37.0 / skyline.texture.get_height()
 	var accent = [Color("ed5227"),Color("fa3760"),Color("03c9ea")][index]
 	for p in platforms:
 		platform(p.x,p.y,p.z,p.w>0,accent,preload("res://art/nightwall.jpg") if index==2 else preload("res://art/bulkhead.jpg"))
+	if mesa:
+		for i in platforms.size():
+			mesa.place(self,platforms[i],i)
+		mesa.prepare(self,saved)
+		for i in 21:
+			var x = 14.0*i-6
+			var rock = model(stage,"mesa",Vector3(x,-4+(i%4)*1.59,-12.5-(i%3)*3.9))
+			rock.scale = Vector3(1.7,1.1,1.22+sin(i*2.7)*0.43)
+			rock.rotation.y = i*1.72
+		for i in 11:
+			var pipe = model(stage,"pipe",Vector3(9.8+i*24,-2.36,6.6))
+			pipe.rotation.y = PI
+			pipe.scale = Vector3.ONE*1.28
+		model(stage,"pipe",Vector3(-3.2,7.53,5.1)).rotation.x = PI
 	for i in range(-1,int(finish/9)+2):
 		var x = i*9.0
 		var h = [-0.5,1.67,-1.25,2.46][posmod(i+index,4)]
-		if x>finish-16 or absf(x-checkpoint)<6:
+		if x>finish-16 or absf(x-checkpoint)<6 or (mesa and x>29 and x<228):
 			continue
 		if (i+index)%5 == 0:
 			model(stage,"tank",Vector3(x-0.5,h+0.7,-5.5)).scale = Vector3.ONE*1.61
@@ -236,20 +284,32 @@ func route(index, platforms, checkpoint, finish):
 						Vector3(0.96,0.047,0.049),INK).rotation.z = tilt
 		box(stage,Vector3(x,-3.15,-3.42),Vector3(9,0.35,0.43),INK)
 		box(stage,Vector3(x,-2.62,-3.42),Vector3(9,0.186,0.24),accent)
-	model(stage,"relay",Vector3(checkpoint,0,-0.53))
-	beacon = label3(stage,"SAVE",Vector3(checkpoint,2.56,0),0.38,ICE)
+	var stop = world(Vector2(checkpoint,10 if mesa else 0))
+	model(stage,"relay",stop+Vector3(0,0,-0.53))
+	beacon = label3(stage,"SAVE",stop+Vector3(0,2.56,0),0.38,ICE)
 	mailbox = model(stage,"relay",Vector3(finish,0,-0.53))
 	gate = label3(stage,"LOCKED",Vector3(finish,2.67,0),0.45,GOLD)
 	focus = Vector2(5,2.85)
 
 func follow(dt, pos, dir, finish, shake):
-	var target = Vector2(clampf(pos.x+dir*2.34,5,finish-6.0),2.73+maxf(0,pos.y-0.74)*0.61)
+	var altitude = 0.0
+	if mesa:
+		altitude = mesa.lift*smoothstep(93,100,pos.x)*(1.0-smoothstep(223,237,pos.x))
+		if pos.x>145:
+			altitude = 7.3*(1.0-smoothstep(218,237,pos.x))
+	var target = Vector2(clampf(pos.x+dir*2.34,5,finish-6.0),2.73+altitude+maxf(0,pos.y-altitude-0.74)*0.65)
 	focus = focus.lerp(target,1-exp(-dt*8.6))
 	var jitter = Vector2.from_angle(randf()*TAU)*shake
-	camera.position = Vector3(focus.x+jitter.x,focus.y+2.25/ZOOM+jitter.y,17.1/ZOOM)
+	var angle = 0.0
+	if mesa:
+		angle = atan2(mesa.depth(pos.x+5,mesa.high)-mesa.depth(pos.x-5,mesa.high),10)*0.77
+		track_z = lerpf(track_z,mesa.depth(pos.x,mesa.high),1-exp(-dt*7))
+	yaw = lerpf(yaw,angle,1-exp(-dt*5))
+	camera.rotation = Vector3(-0.13,yaw,0)
+	camera.position = Vector3(focus.x+jitter.x,focus.y+jitter.y,track_z)+Vector3(0,2.25,17.1).rotated(Vector3.UP,yaw)/ZOOM
 	var t = focus.x/finish
 	sky.position.x = (0.5-clampf(t*1.78,0,1))*26.0
 	skyline.position.x = (0.5-clampf((t-0.44)*1.78,0,1))*26.0
 	skyline.modulate.a = smoothstep(0.42,0.56,t)
-	sky.position.y = 0.84 - focus.y*0.34
+	sky.position.y = clampf(0.84 - focus.y*0.22,-1.96,1.9)
 	skyline.position.y = sky.position.y

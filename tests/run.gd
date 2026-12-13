@@ -83,6 +83,7 @@ func campaign():
 		key(KEY_D)
 		key(KEY_J)
 		var visited = false
+		var landmarks = []
 		var captured = false
 		var next_gap = 0
 		var high_chain = 0
@@ -93,11 +94,18 @@ func campaign():
 				tap(KEY_1+(i/28)%5)
 			if next_gap<game.lane_count-1:
 				var edge = game.platforms[next_gap].y
+				if level==0 and next_gap in [2,3] and game.grounded and game.position2.x>game.platforms[next_gap].x+1.4 and game.position2.x<edge-7 and game.dash_lock<=0:
+					tap(KEY_SHIFT)
 				if game.position2.x>=edge-0.4 and game.grounded:
 					key(KEY_SPACE)
 					next_gap += 1
 			if game.speed.y<0:
 				key(KEY_SPACE,false)
+			if level==0 and game.scene.mesa.aboard and game.scene.mesa.train<53:
+				for gate in game.scene.mesa.alarms:
+					var gap = gate.position.x-game.position2.x
+					if gap>1.5 and gap<3 and game.grounded:
+						key(KEY_SPACE)
 			if game.position2.x>=game.finish-13 and not game.defeated:
 				key(KEY_D,false)
 				if game.grounded and game.boss.timer>0 and game.boss.timer<0.24:
@@ -107,6 +115,14 @@ func campaign():
 					captured = true
 			if game.defeated:
 				key(KEY_D)
+			if level==0:
+				var section = game.scene.mesa
+				if section.rising and section.lift>4 and not "lift" in landmarks:
+					landmarks.append("lift")
+					await capture("lift")
+				if section.train>12 and not "freight" in landmarks:
+					landmarks.append("freight")
+					await capture("freight")
 			if game.checkpoint and not visited:
 				visited = true
 				await capture("district"+str(level))
@@ -116,6 +132,8 @@ func campaign():
 		key(KEY_D,false)
 		key(KEY_J,false)
 		print("Route ",level," X ",game.position2.x," HP ",game.health," boss ",game.boss.hp," chain ",high_chain," time ",game.elapsed)
+		if level==0:
+			check(landmarks.size()==2,"Vertical and freight encounters")
 		check(visited and high_chain>=3,"Checkpoint and weapon combo")
 		check(game.defeated and game.mode==(game.Mode.TRANSIT if level<2 else game.Mode.END),"Route "+str(level)+" complete")
 		if failed:

@@ -33,7 +33,7 @@ func center(s,y,px,col = CREAM):
 	words(s,640-heavy.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x/2,y,px,col,true,6)
 
 func project(p):
-	return game.scene.camera.unproject_position(Vector3(p.x,p.y,0.28))
+	return game.scene.camera.unproject_position(game.scene.world(p)+Vector3(0,0,0.28))
 
 func splash(won):
 	draw_texture_rect(ARRIVAL if won else COVER,Rect2(0,0,1280,720),false)

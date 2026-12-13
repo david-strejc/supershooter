@@ -36,4 +36,6 @@ func _process(_delta):
 		100: press(KEY_1)
 		139: press(KEY_3)
 		157: press(KEY_4)
+	if frame==177:
+		game.queue_free()
 	return frame>=180

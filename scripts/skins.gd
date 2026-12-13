@@ -1,6 +1,8 @@
 # Side projection on authored Sculta solids. The vector maps the illustrated
 # rectangle to model-local XY (centre and full width/height in metres).
 const MAPS = {
+	"relay": [preload("res://art/stamp.png"),Vector4(0,1.03,1.49,2.26)],
+	"tram": [preload("res://art/tram.png"),Vector4(0,-1.56,16.35,4.08)],
 	"courier": [preload("res://art/runner.png"), Vector4(0.055,1.43,1.16,1.547)],
 	"thigh": [preload("res://art/limbs.png"),Vector4(-0.035,-0.189,0.825,0.825),Rect2(0,0,512,512)],
 	"boot": [preload("res://art/limbs.png"),Vector4(0.038,-0.148,0.762,0.762),Rect2(512,0,512,512)],

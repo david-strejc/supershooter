@@ -48,7 +48,7 @@ const TINT = {
 }
 const GROUND = ["wheel","hopper","bastion","etcher","jammer"]
 const AIR = ["wasp","frost","lancer","medic","bomber"]
-const FRAGMENTS = [[28,101],[61,237],[113,276]]
+const FRAGMENTS = [[28,129],[61,237],[113,276]]
 const QUOTES = [
 	"Eight towns went silent. I can still hear them in the pipes.",
 	"Mara rode this line. Someone saved her ticket.",

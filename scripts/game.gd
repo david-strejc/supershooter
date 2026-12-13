@@ -192,8 +192,10 @@ func start_level(saved):
 	for i in spans.size():
 		var p = spans[i]
 		platforms.append(Vector4(p[0],p[1],p[2],int(i>=lane_count)))
-	scene.route(level,platforms,CHECKS[level],finish)
-	position2 = Vector2(CHECKS[level] if saved else 2,0)
+	if saved and level==0:
+		platforms[5].z = 10
+	scene.route(level,platforms,CHECKS[level],finish,saved)
+	position2 = Vector2(CHECKS[level] if saved else 2,10 if saved and level==0 else 0)
 	speed = Vector2.ZERO
 	grounded = true
 	double_jump = true
@@ -225,6 +227,8 @@ func start_level(saved):
 		var p = platforms[i]
 		var left = maxf(p.x+1,9.5)
 		var right = minf(p.y-1,finish-12)
+		if level==0 and i in [5,7]:
+			continue
 		if right-left > 2 and right > position2.x:
 			var kind = D.GROUND[(i+level)%5]
 			spawn(kind,Vector2(right-1,p.z+(0.52 if kind=="wheel" else 0.67)),left,right)
@@ -239,6 +243,9 @@ func start_level(saved):
 		if i%3 == 0 and p.x>position2.x:
 			var spot = Vector2(p.x+0.78,p.z+0.58)
 			drops.append([spot,scene.model(scene.stage,"medkit",v3(spot)),"medkit"])
+	if level==0:
+		for i in 5:
+			spawn(["frost","wasp","bomber","medic","lancer"][i],Vector2(154+12*i,11.8),150,215)
 	for i in 2:
 		var index = 2*level+i
 		var x = D.FRAGMENTS[level][i]
@@ -259,7 +266,7 @@ func announce(words):
 	banner_time = 1.34
 
 func v3(p):
-	return Vector3(p.x,p.y,0)
+	return scene.world(p)
 
 func spawn(kind, p, left, right):
 	var elite = kind in ["sorter","express","warden"]
@@ -335,7 +342,10 @@ func move_player(dt, axis, held, down):
 			var p = platforms[i]
 			if p.y<position2.x:
 				safe_x = p.y-1
-		position2 = Vector2(safe_x,floor_at(safe_x,2.1))
+		if level==0:
+			for i in [2,3]:
+				scene.mesa.reset_span(self,i)
+		position2 = Vector2(safe_x,floor_at(safe_x,14))
 		speed = Vector2.ZERO
 		dash = 0
 
@@ -440,7 +450,7 @@ func combat(dt):
 		var pointer = get_viewport().get_mouse_position()
 		var start = scene.camera.project_ray_origin(pointer)
 		var ray = scene.camera.project_ray_normal(pointer)
-		var destination = start-ray*(start.z/ray.z)
+		var destination = start-ray*((start.z-scene.hero.position.z)/ray.z)
 		aim_dir = (Vector2(destination.x,destination.y)-origin).normalized()
 		if absf(aim_dir.x)>0.01:
 			facing = signf(aim_dir.x)
@@ -687,7 +697,8 @@ func _physics_process(dt):
 	if grounded and absf(speed.x)>4 and step_timer<=0:
 		sound.play_fx("step",-19,randf_range(0.82,1.12))
 		step_timer = 0.165
-	sound.beat(clock,level)
+	if not sound.music.playing:
+		sound.music.play()
 	banner_time -= dt
 	shake = move_toward(shake,0,dt*0.69)
 	chain_time -= dt
@@ -702,6 +713,8 @@ func _physics_process(dt):
 	var axis = int(Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D) or stick>0.22) - int(Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A) or stick< -0.22)
 	var held = Input.is_key_pressed(KEY_UP) or Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_SPACE) or Input.is_joy_button_pressed(0,JOY_BUTTON_A)
 	move_player(dt,axis,held,Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN) or Input.get_joy_axis(0,JOY_AXIS_LEFT_Y)>0.5)
+	if scene.mesa:
+		scene.mesa.tick(self,dt)
 	combat(dt)
 	tick_enemies(dt)
 	if mode!=Mode.RUN:

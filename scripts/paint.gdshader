@@ -2,6 +2,9 @@ shader_type spatial;
 render_mode unshaded;
 uniform vec4 pigment : source_color;
 uniform sampler2D patina : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D stone : source_color, filter_linear_mipmap, repeat_enable;
+uniform bool rock;
+uniform bool night;
 uniform sampler2D illustration : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec4 map_rect;
 uniform vec4 crop;
@@ -25,4 +28,11 @@ void fragment() {
         float opacity = smoothstep(0.06,0.50,paint.a);
         ALBEDO = mix(ALBEDO, paint.rgb*(0.68 + 0.39*tone), opacity);
     }
+    if (rock) {
+        ALBEDO = texture(stone, (local.xy+local.z*0.33)*vec2(0.16,-0.15)).rgb * tone;
+        ALBEDO = mix(ALBEDO,vec3(0.93,0.52,0.29),0.16);
+    }
+    vec3 sun = night ? vec3(0.25,0.81,1.0) : vec3(1.0,0.66,0.24);
+    float edge = smoothstep(0.39,0.93,dot(n, normalize(vec3(0.91,0.6,0.07))));
+    ALBEDO = ALBEDO * (night ? vec3(0.82,0.91,1.05) : vec3(1.0,0.96,0.96)) + sun*edge*0.28;
 }
