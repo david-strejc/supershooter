@@ -25,6 +25,7 @@ game:
     - "! grep -E 'ERROR:|SCRIPT ERROR' import.log || exit 1"
     - mkdir -p build && touch build/.gdignore
     - bash tests/sweep.sh 2>&1 | tee sweep.log
+    - "! grep -E 'ERROR:|SCRIPT ERROR|ObjectDB instances were leaked' sweep.log || exit 1"
     - bash tests/check.sh
     - bash tests/release.sh
   artifacts:

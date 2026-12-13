@@ -7,6 +7,7 @@ var jump = 0
 var finished = 0
 var sweep = "--sweep" in OS.get_cmdline_user_args()
 var held = {}
+var sweep_start = 0
 var upper = "--lower" not in OS.get_cmdline_user_args()
 var jumps = [17.6,26.4,33.5,42.4,52.4,63.4,75.4] if upper else [17.6,38.6,54.6,76.6]
 
@@ -37,8 +38,15 @@ func play():
 	if sweep:
 		if tick==1472 or tick==1612:
 			RenderingServer.render_loop_enabled = tick==1472
-		if tick>1545 and tick<1570:
-			print("Lift tick ",tick," at ",game.position2)
+		if tick==1556:
+			sweep_start = Time.get_ticks_msec()
+		if tick==1560:
+			var cost = Time.get_ticks_msec()-sweep_start
+			print("Grazing frame on CI renderer: ",cost,"ms")
+			if cost>5000:
+				push_error("Grazing deck frame stalled")
+				quit(1)
+				return
 	if tick%240==0 or (tick>=1512 and tick<=1584 and tick%4==0):
 		print("Stage progress ",tick/120,"s at ",game.position2)
 	if tick<0:
@@ -54,8 +62,14 @@ func play():
 		if finished==120:
 			game.set_physics_process(false)
 			game.sound.silence()
+			RenderingServer.render_loop_enabled = true
 		if finished>168:
-			quit(0 if game.sector==1 else 1)
+			var passed = game.sector==1
+			physics_frame.disconnect(play)
+			game.queue_free()
+			await process_frame
+			await process_frame
+			quit(0 if passed else 1)
 		return
 	if tick>6000:
 		push_error("Route timeout at "+str(game.position2))
