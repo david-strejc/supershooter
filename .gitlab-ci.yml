@@ -1,4 +1,8 @@
 game:
+  rules:
+    - if: '$CAPTURE_JOB'
+      when: never
+    - when: on_success
   image: debian:bookworm-slim
   variables:
     GODOT_SILENCE_ROOT_WARNING: "1"
@@ -52,3 +56,13 @@ red-mesa-run:
   artifacts:
     when: always
     paths: [Red-Mesa.mp4, stills.jpg, capture.log]
+
+mobile:
+  image: debian:bookworm-slim
+  rules:
+    - if: '$CAPTURE_JOB'
+  script:
+    - apt-get update -qq && apt-get install -y --no-install-recommends curl ca-certificates ffmpeg > /dev/null
+    - bash tests/preview.sh "$CAPTURE_JOB"
+  artifacts:
+    paths: [Red-Mesa-mobile.mp4, preview.jpg]
