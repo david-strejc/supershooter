@@ -31,7 +31,7 @@ func tap(code):
 
 func play():
 	tick += 1
-	if tick%240==0:
+	if tick%240==0 or (tick>=1512 and tick<=1584 and tick%4==0):
 		print("Stage progress ",tick/120,"s at ",game.position2)
 	if tick<0:
 		return
@@ -43,7 +43,8 @@ func play():
 			print("End mode ",game.mode," HP ",game.health," score ",game.score," seconds ",game.elapsed)
 			print("Next sector ",game.sector)
 		finished += 1
-		if finished>120:
+		if finished==120:
+			game.set_physics_process(false)
 			game.sound.silence()
 		if finished>168:
 			quit(0 if game.sector==1 else 1)
