@@ -167,10 +167,11 @@ func high_line():
 
 func campaign():
 	var previous = 0.0
-	for section_index in 7:
-		var level = maxi(0,section_index-4)
+	for section_index in 30:
+		var level = section_index/10
+		var section = section_index%10
 		var opening = section_index==0
-		var continuing = section_index<4
+		var continuing = section<9
 		var boost = false
 		key(KEY_D)
 		key(KEY_J)
@@ -180,8 +181,20 @@ func campaign():
 		var next_gap = 0
 		var high_chain = 0
 		for i in 7200:
-			if game.mode!=game.Mode.RUN or (continuing and game.sector!=section_index):
+			if game.mode!=game.Mode.RUN or (continuing and game.sector!=section):
 				break
+			if game.canyon:
+				var area = game.canyon
+				for cell in area.switches:
+					if not cell[4] and absf(cell[0]-game.position2.x)<2 and area.lane!=cell[1]:
+						tap(KEY_V)
+				for ray in area.swept:
+					if ray[0]-game.position2.x>0 and ray[0]-game.position2.x<2.8 and area.lane==ray[1]:
+						tap(KEY_V)
+				if area.index in [7,9] and area.hazard_clock>1.61 and area.hazard_clock<1.73 and game.dash_lock<=0:
+					tap(KEY_SHIFT)
+			if game.charges.timer<=0 and game.target(game.position2,1,9.5):
+				tap(KEY_F)
 			if i%28==0:
 				tap(KEY_1+(i/28)%5)
 			if next_gap<game.lane_count-1:
@@ -211,7 +224,8 @@ func campaign():
 				if game.grounded and game.boss.timer>0 and game.boss.timer<0.24:
 					key(KEY_SPACE)
 				if not captured and game.boss.hp < game.boss.max*0.78:
-					await capture("boss"+str(section_index))
+					if section in [0,9]:
+						await capture("boss"+str(section_index))
 					captured = true
 			if game.defeated:
 				key(KEY_D)
@@ -225,7 +239,8 @@ func campaign():
 					await capture("freight")
 			if game.checkpoint and not visited:
 				visited = true
-				await capture("district"+str(section_index))
+				if level==0 or section==9:
+					await capture("district"+str(section_index))
 			ticks(1)
 			high_chain = maxi(high_chain,game.chain)
 		key(KEY_SPACE,false)
@@ -237,7 +252,7 @@ func campaign():
 			check(landmarks.size()==2,"Vertical and freight encounters")
 		check(visited and high_chain>=3,"Checkpoint and weapon combo")
 		if continuing:
-			check(game.sector==section_index+1 and game.mode==game.Mode.RUN,"Next sector "+str(section_index))
+			check(game.sector==section+1 and game.mode==game.Mode.RUN,"Next sector "+str(section_index))
 			if failed:
 				return
 			continue
@@ -245,7 +260,7 @@ func campaign():
 		if failed:
 			return
 		if level==0:
-			check(game.elapsed>150 and game.elapsed<220,"Red Mesa clean-run pacing")
+			check(game.elapsed>255 and game.elapsed<480,"Red Mesa clean-run pacing")
 			await capture("perks")
 			tap(KEY_1)
 			check(game.power>1.2,"Damage perk")

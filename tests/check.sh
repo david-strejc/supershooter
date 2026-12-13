@@ -1,5 +1,5 @@
 set -eo pipefail
-timeout 110 xvfb-run -a -s '-screen 0 1280x720x24 -screen 1 1280x720x24' godot --verbose --screen 1 --audio-driver Dummy --fixed-fps 60 --disable-vsync -s res://tests/run.gd 2>&1 | tee test.log
+timeout 300 xvfb-run -a -s '-screen 0 1280x720x24 -screen 1 1280x720x24' godot --verbose --screen 1 --audio-driver Dummy --fixed-fps 60 --disable-vsync -s res://tests/run.gd 2>&1 | tee test.log
 ! grep -E 'ERROR:|SCRIPT ERROR' test.log || exit 1
 test -s build/combat.jpg
 timeout 125 xvfb-run -a -s '-screen 0 1280x720x24 -screen 1 1280x720x24' godot --verbose --screen 1 --write-movie /tmp/run.avi --fixed-fps 30 --resolution 960x540 -s res://tests/footage.gd 2>&1 | tee footage.log

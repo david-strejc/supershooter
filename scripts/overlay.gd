@@ -56,7 +56,7 @@ func splash(won):
 	words("[ SPACE ]",313,511,19,DARK)
 	words("A D   MOVE      SPACE   DOUBLE JUMP      SHIFT   DASH",63,599,16,CREAM,false,3)
 	words("J   AUTO AIM      LMB   AIM + FIRE      Q E  /  1–5   SWAP",63,631,16,CREAM,false,3)
-	words("G   GEAR      I   ARCHIVE      F11   FULLSCREEN      M   SOUND",63,663,15,BLUE,false,3)
+	words("G   GEAR      I   ARCHIVE      F   GRENADE      C   CYCLE      M   SOUND",63,663,15,BLUE,false,3)
 
 const D = preload("dispatch.gd")
 
@@ -121,7 +121,7 @@ func atmosphere():
 		draw_rect(Rect2(0,0,maxf(0,edge),720),Color(0.52,0.14,0.035,0.76))
 		for i in 32:
 			draw_circle(Vector2(edge+17*sin(i*8+t*4),i*24),39,Color(1,0.48,0.09,0.34))
-		words("FRONT   %02d m" % maxi(0,int(game.position2.x-game.canyon.storm_edge)),1052,148,19,GOLD,true,5)
+		words("FRONT   %02d m" % maxi(0,int(game.position2.x-game.canyon.storm_edge)),1052,175,19,GOLD,true,5)
 	if storm and fmod(t,9.3)<0.18:
 		draw_rect(Rect2(0,0,1280,720),Color(0.7,0.89,1,0.09))
 	# Three depths of blown grit, sparks or rain tracked against camera travel.
@@ -191,6 +191,8 @@ func _draw():
 		var point = project(enemy.p)+Vector2(0,-71)
 		if enemy.lock!=Vector2.ZERO:
 			draw_line(project(enemy.p),project(enemy.p+enemy.lock*18),RED,2,true)
+		if enemy.remaining>0:
+			draw_arc(project(enemy.p),enemy.radius*64,-PI/2,-PI/2+TAU*enemy.remaining/3.2,32,g.charges.TINT[enemy.effect],4,true)
 		if enemy.tag>0:
 			draw_arc(project(enemy.p),enemy.radius*58,0,TAU,24,Color("ff64c4"),2,true)
 		if enemy.type not in ["wheel","bastion","hopper","medic"] and enemy.timer<0.38:
@@ -217,7 +219,7 @@ func _draw():
 	words("0%d" % (g.level+1),1005,55,26,GOLD)
 	words("/  "+(g.Canyon.TITLES[g.sector] if g.canyon else g.ROUTES[g.level]),1054,55,22)
 	panel(996,64,222,5,Color("424054"))
-	panel(996,64,222*((g.sector+g.position2.x/g.finish)/5 if g.level==0 else g.position2.x/g.finish),5,BLUE)
+	panel(996,64,222*(g.sector+g.position2.x/g.finish)/10,5,BLUE)
 	panel(1062,79,172,33,DARK)
 	words("SCORE",1079,103,17,Color("d4ba91"))
 	words("%06d" % g.score,1146,103,20)
@@ -231,6 +233,13 @@ func _draw():
 	words(g.kit.NAMES[1][g.kit.selected[1]],1151,675,15)
 	if g.kit.selected[0]==0:
 		panel(1017,683,204*g.kit.fuel,4,BLUE)
+	var orb = g.charges
+	panel(1009,576,225,65)
+	draw_texture_rect_region(preload("res://art/cores.png"),Rect2(1022,578,60,60),g.kit.tile(orb.slot))
+	words(orb.NAMES[orb.slot],1088,602,18,orb.TINT[orb.slot])
+	words("F   THROW    C   NEXT" if orb.timer<=0 else "%.1f s" % orb.timer,1088,624,13)
+	if orb.fade>0:
+		words(orb.callout,34,358,24,GOLD,true,6)
 	var slot = g.slot
 	var tint = g.COLORS[slot]
 	panel(72,612,248,45,DARK)
@@ -252,7 +261,7 @@ func _draw():
 	if not g.defeated and g.position2.x>g.finish-16:
 		panel(410,22,457,62)
 		center(g.boss_name,54,23,GOLD)
-		if g.sector==4 and g.canyon.seals:
+		if g.sector in [4,9] and g.canyon.seals:
 			center("SWAP GUNS   /   %d SEALS" % g.canyon.seals,117,21,BLUE)
 		panel(427,64,419,10,Color("383444"))
 		panel(427,64,419.0*g.boss.hp/g.boss.max,10,RED)
@@ -262,9 +271,19 @@ func _draw():
 		panel(402,636,476,44)
 		words("CHAIN GUN SWAPS FOR EXTRA DAMAGE",437,665,19,GOLD)
 	if g.mode==g.Mode.RUN:
+		var area = g.canyon
+		words("PORTAL   %02d / 10" % (g.sector+1),1088,138,15,CREAM,true,4)
+		if area:
+			if area.lane_enabled(g.position2.x):
+				panel(1006,150,224,38)
+				words("V    /    "+("BACK LANE" if area.lane else "FRONT LANE"),1028,176,17,BLUE)
+			if area.index in [7,9] and area.hazard_clock>1.6:
+				var p = project(Vector2(area.warning_x,g.position2.y))
+				draw_line(Vector2(p.x,0),Vector2(p.x,720),Color(1,0.12,0.065,0.56),8)
+				words("!",p.x-9,p.y-160,36,RED,true,6)
 		if g.clock>1.7 and g.clock<5.4 and g.position2.x>=8:
-			panel(405,592,809,41,Color(0.06,0.05,0.12,0.86))
-			words("KITE   /   "+(g.Canyon.GOALS[g.sector] if g.canyon else D.QUOTES[g.level]),424,620,18,CREAM,false)
+			panel(225,554,810,40,Color(0.06,0.05,0.12,0.86))
+			words("KITE   /   "+(g.Canyon.GOALS[g.sector] if g.canyon else D.QUOTES[g.level]),239,581,18,CREAM,false)
 		return
 	draw_rect(Rect2(0,0,1280,720),Color(0.04,0.03,0.13,0.83))
 	if g.mode==g.Mode.TRANSIT:

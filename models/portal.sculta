@@ -1,0 +1,5 @@
+frame = torus(1.574,0.189) | rot(90,0,0) | color(0.176,0.179,0.253)
+outer = gear(14,module=0.246,h=0.279,bore=1.345) | rot(90,0,0) | color(0.96,0.52,0.118)
+base = box(2.94,1.39,0.391) | bevel(all,0.135) | move(0,0,-1.401) | color(0.246,0.212,0.249)
+bolts = cyl(0.092,0.423,segs=6,axis=y,at=[(1.558*cos(i*pi/7),0,1.558*sin(i*pi/7)) for i in range(14)]) | color(0.263,0.225,0.317)
+glass = cyl(0.048,0.434,segs=10,axis=y,at=[(1.558*cos(i*pi/7),0,1.558*sin(i*pi/7)) for i in range(14)]) | color(0.219,0.993,1)

@@ -20,7 +20,8 @@ var legs = []
 var shadow
 var stride = 0.0
 var focus = Vector2.ZERO
-var mailbox
+var portal
+var portal_skin
 var gate
 var beacon
 var meshes = {}
@@ -76,6 +77,8 @@ func paint(color: Color, edged = true, id = "", part = ""):
 
 func model(parent, id, pos = Vector3.ZERO):
 	var asset = "cache" if id in preload("dispatch.gd").POWER else id
+	if id in preload("charges.gd").NAMES:
+		asset = "core"
 	var node = load("res://models/" + asset + ".glb").instantiate()
 	parent.add_child(node)
 	node.position = pos
@@ -180,6 +183,8 @@ func pose(dt, pos, velocity, floor_y, grounded, facing, angle, slot, recoil, das
 	var run = minf(1,absf(velocity.x)/8.0)
 	stride += dt*run*19.0
 	hero.position = world(pos)
+	if passage:
+		hero.position.z += passage.lane_z
 	if mesa:
 		hero.position.z = mesa.depth(pos.x,mesa.high)
 	hero.rotation.y = 0 if facing > 0 else PI
@@ -268,7 +273,10 @@ func route(index, platforms, checkpoint, finish, saved, canyon):
 	camera.environment.ambient_light_energy = 0.68
 	stage = Node3D.new()
 	add_child(stage)
-	var horizon = canyon.BACKS[canyon.index] if canyon else SKY[index]
+	var horizon = SKY[index]
+	if canyon:
+		var cycle = ["switchyard","foundry","hub","tower","crown","spire","storm","ore","cistern"]
+		horizon = canyon.BACKS[canyon.index] if index==0 else cycle[(canyon.index-1+3*(index-1))%9]
 	sky.texture = load("res://art/"+horizon+".jpg")
 	sky.pixel_size = 37.0 / sky.texture.get_height()
 	skyline.visible = not canyon
@@ -323,9 +331,22 @@ func route(index, platforms, checkpoint, finish, saved, canyon):
 	var stop = world(Vector2(checkpoint,10 if mesa else 0))
 	model(stage,"relay",stop+Vector3(0,0,-0.53))
 	beacon = label3(stage,"SAVE",stop+Vector3(0,2.56,0),0.38,ICE)
-	mailbox = model(stage,"relay",Vector3(finish,0,-0.53))
-	gate = label3(stage,"LOCKED",Vector3(finish,2.67,0),0.45,GOLD)
+	var end = world(Vector2(finish,0))
+	portal = model(stage,"portal",end+Vector3(0,1.56,-0.84))
+	var disc = MeshInstance3D.new()
+	disc.mesh = QuadMesh.new()
+	disc.mesh.size = Vector2(2.83,2.83)
+	portal_skin = ShaderMaterial.new()
+	portal_skin.shader = preload("portal.gdshader")
+	portal_skin.set_shader_parameter("vortex",preload("res://art/vortex.jpg"))
+	disc.material_override = portal_skin
+	portal.add_child(disc)
+	gate = label3(stage,"SEALED",end+Vector3(0,3.98,-0.67),0.43,GOLD)
 	focus = Vector2(5,2.85)
+
+func open_gate(more):
+	portal_skin.set_shader_parameter("opened",true)
+	gate.text = "PORTAL   >>" if more else "DELIVER"
 
 func follow(dt, pos, dir, finish, shake):
 	var altitude = 0.0
@@ -351,8 +372,8 @@ func follow(dt, pos, dir, finish, shake):
 			angle = 0.28*sin(PI*clampf((pos.x-finish+26)/25,0,1))
 		track_z = lerpf(track_z,mesa.depth(pos.x,mesa.high),1-exp(-dt*7))
 	if passage:
-		angle = atan2(passage.depth(pos.x+5)-passage.depth(pos.x-5),10)*0.94
-		track_z = lerpf(track_z,passage.depth(pos.x),1-exp(-dt*7))
+		angle = -0.07*passage.lane_z+atan2(passage.depth(pos.x+5)-passage.depth(pos.x-5),10)*0.94
+		track_z = lerpf(track_z,passage.depth(pos.x)+passage.lane_z*0.71,1-exp(-dt*7))
 	yaw = lerpf(yaw,angle,1-exp(-dt*5))
 	push_in = lerpf(push_in,sweep,1-exp(-dt*5))
 	camera.rotation = Vector3(-0.13,yaw,0.036*push_in)

@@ -1,6 +1,7 @@
 # Side projection on authored Sculta solids. The vector maps the illustrated
 # rectangle to model-local XY (centre and full width/height in metres).
 const MAPS = {
+	"portal":[preload("res://art/gateway.png"),Vector4(0,0,4.14,4.14)],
 	"relay": [preload("res://art/stamp.png"),Vector4(0,1.03,1.49,2.26)],
 	"tram": [preload("res://art/tram.png"),Vector4(0,-1.56,16.35,4.08)],
 	"courier": [preload("res://art/runner.png"), Vector4(0.055,1.43,1.16,1.547)],
@@ -34,6 +35,9 @@ static func bind(mat, id, part):
 		data = tile(preload("res://art/ground.png"),D.GROUND.find(id)-1,1.56)
 	if id in D.AIR and id!="wasp":
 		data = tile(preload("res://art/air.png"),D.AIR.find(id)-1,1.8 if id=="bomber" else 1.56)
+	const Orbs = preload("charges.gd")
+	if id in Orbs.NAMES:
+		data = tile(preload("res://art/cores.png"),Orbs.NAMES.find(id),0.56)
 	if id in D.POWER:
 		data = tile(preload("res://art/loot.png"),D.POWER.find(id),0.77)
 	if id in GUNS:

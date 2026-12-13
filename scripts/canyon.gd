@@ -1,16 +1,21 @@
 extends RefCounted
 
 # A continuous delivery. Each relay streams the next area and banks the run.
-const TITLES = ["RED MESA","SALT GORGE","PUMP WORKS","DUST FRONT","THE SPIRE"]
-const BACKS = ["golden","gorge","furnace","storm","spire"]
-const KEEPERS = ["THE SORTER","DEEP FREEZE","THE FOREMAN","REDLINE","THE REGISTRAR"]
-const SKINS = ["sorter","frost","bastion","lancer","warden"]
+const TITLES = ["RED MESA","SALT GORGE","PUMP WORKS","DUST FRONT","THE SPIRE","SLUICE","SKY RAIL","KILN","RELAY NINE","CROWN"]
+const BACKS = ["golden","gorge","furnace","storm","spire","cistern","crown","furnace","gorge","spire"]
+const KEEPERS = ["THE SORTER","DEEP FREEZE","THE FOREMAN","REDLINE","THE REGISTRAR","THE LEAK","SKY MARSHAL","THE STOKER","THE INSPECTOR","DISPATCH ZERO"]
+const SKINS = ["sorter","frost","bastion","lancer","warden","etcher","express","hopper","jammer","warden"]
 const GOALS = [
 	"Eight towns went silent. I can still hear them in the pipes.",
 	"Deep water. Jump twice, then hold jump to fire flight boots.",
 	"Destroy the violet control dishes. Dash through steam jets.",
 	"That wall of dust eats steel. Don't let it catch you.",
-	"Three seals guard the tower. Change guns to break each one."
+	"Three seals guard the tower. Change guns to break each one.",
+	"Match the relay depth with V. Red columns hurt.",
+	"Change lanes in midair to slip through the gantries.",
+	"Watch the red sight. Reverse or dash before the strike.",
+	"Collect four relays to charge the gate. V shifts lanes.",
+	"Match the lanes and break the crown. Last portal ahead."
 ]
 const CHECKS = [122,119,128,134,132]
 const EXITS = [258,254,263,273,268]
@@ -74,7 +79,7 @@ func _init(number):
 
 func depth(x):
 	# A broad S-bend at each turn of the aqueduct.
-	var wavelength = [0,21,28,32,18][index]
+	var wavelength = [0,21,28,32,18,14,16,24,17,14][index]
 	return sin(x/wavelength)*5.75
 
 func setup(g):
@@ -103,7 +108,8 @@ func setup(g):
 			var warn = s.label3(jet,"!",Vector3(0,3.4,0),0.56,g.GOLD)
 			vents.append([pos,column,warn])
 	if index==2:
-		for x in [36,89,167,213]:
+		for j in [1,4,8,10]:
+			var x = ground[j][1]-6
 			if x<g.position2.x:
 				continue
 			var y = g.floor_at(x,14)
@@ -113,11 +119,13 @@ func setup(g):
 			var notice = s.label3(s.stage,"BREAK",g.v3(unit.p)+Vector3.UP*1.6,0.41,g.GOLD)
 			var shutter = s.model(s.stage,"gantry",g.v3(Vector2(x+8,y-2))+Vector3(0,0,-1.92))
 			locks.append([unit,notice,shutter])
+	lanes(g)
 	if index==3:
 		s.label3(s.stage,"RUN  >>",g.v3(Vector2(9,3.6)),0.5,g.GOLD)
 
 func tick(g,dt):
 	var pos = g.position2
+	contacts(g,dt)
 	for trap in vents:
 		var cycle = fmod(g.clock+trap[0].x,2.32)
 		trap[1].visible = cycle>1.74
@@ -143,8 +151,138 @@ func tick(g,dt):
 			g.hurt()
 			storm_edge = pos.x-6
 		if g.checkpoint:
-			storm_edge = maxf(storm_edge,125)
-	if index==4 and not g.defeated and g.position2.x>g.finish-17:
+			storm_edge = maxf(storm_edge,check_x-9)
+	if index in [4,9] and not g.defeated and g.position2.x>g.finish-17:
 		if g.clock>next_call:
 			next_call = g.clock+3.4
 			g.spawn("wasp",Vector2(g.finish-14,4.4),g.finish-16,g.finish)
+
+# Later legs splice short, hand-authored climbing and diving sequences together.
+# Longer districts have wider platforms but never stretch a jump.
+const RIDGES = [
+	[0,2,4,3,1,3,1,0,1,4,6,5,3,1,0],
+	[0,1,4,7,5,3,2,0,3,6,8,6,4,2,0],
+	[0,1,0,1,2,0,1,0,2,1,3,1,0,1,0],
+	[0,2,1,3,5,3,2,0,1,3,6,8,6,3,0],
+	[0,3,6,8,5,4,2,0,2,5,7,4,3,2,0]
+]
+var ground = []
+var upper = []
+var check_x
+var finish
+var district
+var challenge = ""
+var lane = 0
+var lane_z = 0.0
+var switches = []
+var swept = []
+var hazard_clock = 0.0
+var warning_x = 0.0
+
+func layout(zone):
+	district = zone
+	var extra = [0,4,9][zone]
+	if index<=4:
+		for i in GROUND[index].size():
+			var p = GROUND[index][i]
+			ground.append([p[0]+extra*i,p[1]+extra*(i+1),p[2]])
+		for p in UPPER[index]:
+			var shift = extra*int(ground.size()*p[0]/EXITS[index])
+			upper.append([p[0]+shift,p[1]+shift,p[2]])
+		finish = EXITS[index]+extra*ground.size()
+		for i in ground.size():
+			if GROUND[index][i][0]<CHECKS[index] and GROUND[index][i][1]>CHECKS[index]:
+				check_x = CHECKS[index]+extra*i
+	else:
+		var x = -6
+		var heights = RIDGES[index-5]
+		for i in heights.size():
+			var y = heights[i]
+			var width = (30 if i==14 else 21 if i in [0,7] else 10+(i*3+index*2+zone)%7)+extra
+			var edge = x+width
+			ground.append([x,edge,y])
+			if i==7:
+				check_x = x+9
+			upper.append([x+3,x+9,y+2.6])
+			if i%2==0 and i<14:
+				upper.append([edge-3,edge+3,y+4.4])
+			x = edge+4+(i*5+index*3+zone)%5
+		finish = ground.back()[1]-5
+	if zone>0:
+		# Change the approach and cover positions on return to a district.
+		for i in upper.size():
+			var p = upper[i]
+			p[2] += [0.0,0.44,-0.23][(i+zone)%3]
+			if i%3==zone:
+				p[0] += 1
+				p[1] += 2
+	challenge = ["","CROSS THE FALLS","CUT POWER","OUTRUN DUST","SWAP TO BREAK",
+		"TUNE RELAYS","SHIFT LANES","DODGE SWEEPS","CHARGE GATE","FINAL SEALS"][index]
+
+func shift(g):
+	if not lane_enabled(g.position2.x):
+		return
+	lane = 1-lane
+	g.sound.play_fx("dash")
+	g.immune = maxf(g.immune,0.21)
+
+func lane_enabled(x):
+	return index in [5,6,8,9] and x>12 and x<finish-21
+
+func lanes(g):
+	var s = g.scene
+	if index in [5,6,8,9]:
+		for i in ground.size()-1:
+			var p = ground[i]
+			var other = s.decks[i].duplicate()
+			s.stage.add_child(other)
+			other.position.z -= 5.2
+			var hub = Vector2(p[0]+(p[1]-p[0])*0.57,p[2]+1.55)
+			if i in [0,7]:
+				s.label3(s.stage,"V   /   SHIFT DEPTH",g.v3(hub)+Vector3.UP*2.7,0.36,g.CYAN)
+				continue
+			var back = (i+district)%2
+			var at = g.v3(hub)
+			at.z -= 5.2*back
+			if i%3==0:
+				at.y -= 0.61
+				var lock = s.model(s.stage,"cache",at)
+				lock.scale = Vector3.ONE*1.72
+				var sig = s.label3(s.stage,"BACK" if back else "FRONT",at+Vector3.UP*1.08,0.37,g.GOLD)
+				switches.append([hub.x,back,lock,sig,hub.x<g.position2.x])
+			else:
+				var beam = s.box(s.stage,at,Vector3(0.39,3.2,1.15),Color("ff2c44"),true)
+				var label = s.label3(s.stage,"!",at+Vector3.UP*2,0.62,g.GOLD)
+				swept.append([hub.x,back,beam,label,p[2]])
+
+func contacts(g,dt):
+	var pos = g.position2
+	if not lane_enabled(pos.x):
+		lane = 0
+	lane_z = move_toward(lane_z,-5.2*lane,dt*22)
+	for cell in switches:
+		if cell[4]:
+			cell[2].hide()
+			cell[3].hide()
+		elif pos.x>=cell[0]-0.75:
+			if lane==cell[1]:
+				cell[4] = true
+				g.announce("RELAY LINKED")
+				g.sound.play_fx("save")
+				g.burst(pos,g.CYAN,12)
+			else:
+				g.position2.x = cell[0]-0.75
+				cell[3].text = "V   /   "+("BACK" if cell[1] else "FRONT")
+			break
+	for gate in swept:
+		if absf(pos.x-gate[0])<0.44 and lane==gate[1] and pos.y<gate[4]+3.0:
+			g.hurt()
+	if index in [7,9] and not g.defeated:
+		hazard_clock -= dt
+		if hazard_clock<=0:
+			hazard_clock = 2.26
+			warning_x = pos.x+g.speed.x*0.68
+		if hazard_clock<1.6 and hazard_clock+dt>=1.6:
+			g.explode(Vector2(warning_x,pos.y+0.65))
+			if absf(pos.x-warning_x)<1.02:
+				g.hurt()

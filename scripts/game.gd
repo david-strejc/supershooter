@@ -20,6 +20,7 @@ const CHECKS = Routes.CHECKS
 const EXITS = Routes.EXITS
 enum Mode { TITLE, RUN, PAUSE, DOWN, TRANSIT, END }
 
+var charges = preload("charges.gd").new()
 var kit = preload("kit.gd").new()
 var scene = Stage.new()
 var hud = Overlay.new()
@@ -155,6 +156,13 @@ func _input(e):
 			title_screen()
 		return
 	if mode == Mode.RUN:
+		if canyon and (key==KEY_V or pad==JOY_BUTTON_DPAD_LEFT):
+			canyon.shift(self)
+		if key==KEY_F or pad==JOY_BUTTON_Y:
+			charges.requested = true
+		if key==KEY_C or pad==JOY_BUTTON_DPAD_RIGHT:
+			charges.slot = (charges.slot+1)%4
+			sound.play_fx("swap")
 		if key in [KEY_W,KEY_UP,KEY_SPACE] or pad==JOY_BUTTON_A:
 			jump_buffer = 0.14
 		if key in [KEY_SHIFT,KEY_K] or pad==JOY_BUTTON_B or (e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_RIGHT):
@@ -214,14 +222,16 @@ func start_level(saved):
 	kit.refill()
 	kit.kills = 0
 	clock = 0
-	canyon = Canyon.new(sector) if level==0 and sector>0 else null
-	check_x = Canyon.CHECKS[sector] if canyon else CHECKS[level]
-	finish = Canyon.EXITS[sector] if canyon else EXITS[level]
+	canyon = Canyon.new(sector) if sector>0 else null
+	if canyon:
+		canyon.layout(level)
+	check_x = canyon.check_x if canyon else CHECKS[level]
+	finish = canyon.finish if canyon else EXITS[level]
 	boss_name = Canyon.KEEPERS[sector] if canyon else BOSSES[level]
 	platforms.clear()
-	var ground = Canyon.GROUND[sector] if canyon else Routes.GROUND[level]
+	var ground = canyon.ground if canyon else Routes.GROUND[level]
 	lane_count = ground.size()
-	var spans = ground+(Canyon.UPPER[sector] if canyon else Routes.UPPER[level])
+	var spans = ground+(canyon.upper if canyon else Routes.UPPER[level])
 	for i in spans.size():
 		var p = spans[i]
 		platforms.append(Vector4(p[0],p[1],p[2],int(i>=lane_count)))
@@ -252,6 +262,10 @@ func start_level(saved):
 	drops.clear()
 	shots.clear()
 	mines.clear()
+	charges.orbs.clear()
+	charges.timer = 0
+	charges.requested = false
+	charges.fade = 0
 	effects_active.clear()
 	effects.clear()
 	debris.clear()
@@ -273,7 +287,7 @@ func start_level(saved):
 		var p = platforms[i]
 		if p.x<finish-14 and p.y>position2.x:
 			spawn(D.AIR[(i-lane_count+level+sector)%5],Vector2((p.x+p.y)/2,p.z+0.94),p.x,p.y)
-		if i%3 == 0 and p.x>position2.x:
+		if i%4 == 0 and p.x>position2.x:
 			var spot = Vector2(p.x+0.78,p.z+0.58)
 			drops.append([spot,scene.model(scene.stage,"medkit",v3(spot)),"medkit"])
 	if scene.mesa:
@@ -290,18 +304,19 @@ func start_level(saved):
 	var guardian = Canyon.SKINS[sector] if canyon else ["sorter","express","warden"][level]
 	boss = spawn(guardian,Vector2(finish-5,2.9),finish-11,finish-2)
 	if canyon:
-		boss.max = [0,1275,1780,1540,2750][sector]
+		boss.max = [0,1275,1780,1540,1940,1580,1730,1880,1950,2370][sector]+170*level
+		boss.radius = 1.28
 		boss.hp = boss.max
 	boss.node.scale = Vector3.ONE*boss_scale()
 	scene.beacon.text = "SAVED" if saved else "SAVE"
 	scene.hero.show()
 	scene.follow(1,position2,1,finish,0)
 	scene.pose(0,position2,speed,0,true,1,0,slot,0,0,0)
-	announce("0%d    /    %s" % [level+1,ROUTES[level]])
+	announce("%02d   /   %s" % [sector+1,Canyon.TITLES[sector] if canyon else ROUTES[level]])
 	sound.play_fx("save")
 
 func boss_scale():
-	return (1.87 if sector<4 else 1.07) if canyon else 0.88+level*0.095
+	return (1.07 if sector in [4,6,9] else 1.87) if canyon else 0.88+level*0.095
 
 func announce(words):
 	banner = words
@@ -312,10 +327,10 @@ func v3(p):
 
 func spawn(kind, p, left, right):
 	var elite = kind in ["sorter","express","warden"]
-	var hp = (1100+level*580) if elite else (56 if kind=="wheel" else 45)+level*14
+	var hp = (1100+level*580) if elite else (56 if kind=="wheel" else 45)+level*14+sector*4
 	var enemy = {"node":scene.model(scene.stage,kind,v3(p)),"type":kind,"p":p,"home":p,
-		"left":left,"right":right,"hp":hp,"max":hp,"timer":1.1,"flash":0.0,"dir":-1,
-		"lock":Vector2.ZERO,"tag":0.0,"radius":1.23 if elite else 0.59,"stun":0.0,"pattern":0}
+		"left":left,"right":right,"hp":hp,"max":hp,"timer":maxf(0.49,1.1-sector*0.09),"flash":0.0,"dir":-1,
+		"effect":-1,"remaining":0.0,"pulse":0.0,"lock":Vector2.ZERO,"tag":0.0,"radius":1.23 if elite else 0.59,"stun":0.0,"pattern":0}
 	foes.append(enemy)
 	return enemy
 
@@ -451,17 +466,17 @@ func tick_blasts(dt):
 		if blasts[i][1]>=0.56:
 			blasts.remove_at(i)
 
-func damage(enemy, amount, color):
+func damage(enemy, amount, color, from_gun = true):
 	if enemy.hp<=0:
 		return
-	if last_slot != slot:
+	if from_gun and last_slot != slot:
 		chain = mini(5,chain+1)
 		last_slot = slot
 		if chain>1:
 			dash_lock = maxf(0,dash_lock-0.14)
 	chain_time = 1.42
-	if enemy==boss and sector==4 and canyon.seals>0:
-		if canyon.key_slot!=slot:
+	if enemy==boss and sector in [4,9] and canyon.seals>0:
+		if from_gun and canyon.key_slot!=slot:
 			canyon.key_slot = slot
 			canyon.seals -= 1
 			sound.play_fx("swap")
@@ -473,7 +488,9 @@ func damage(enemy, amount, color):
 		boost *= 1.15
 	if enemy!=boss and enemy.type=="bastion" and enemy.dir*(position2.x-enemy.p.x)>0 and slot!=2 and enemy.stun<=0:
 		boost *= 0.3
-	if slot==2:
+	if from_gun:
+		boost *= charges.combo(self,enemy)
+	if slot==2 and from_gun:
 		enemy.tag = 1.7
 	elif enemy.tag>0:
 		boost *= 1.25
@@ -486,7 +503,7 @@ func damage(enemy, amount, color):
 		enemy.node.hide()
 		kit.kills += 1
 		if effects_active.has("SIPHON") or (kit.selected[1]==3 and kit.kills%4==0):
-			health = mini(health+1,6+armor)
+			health = mini(health+1,max_hp())
 		score += (500 if enemy==boss else 50)*chain
 		explode(enemy.p,enemy==boss)
 		burst(enemy.p,GOLD,16)
@@ -495,7 +512,7 @@ func damage(enemy, amount, color):
 		sound.play_fx("break")
 		if enemy==boss:
 			defeated = true
-			scene.gate.text = "DELIVER"
+			scene.open_gate(sector<9)
 			scene.gate.modulate = CYAN
 			shots.clear()
 			announce("ROUTE CLEAR    /    DELIVER  >>")
@@ -582,7 +599,7 @@ func combat(dt):
 				var previous = [contact]
 				for i in 3:
 					contact.stun = 0.17 if contact!=boss else 0.0
-					var next = target(contact.p,0,5.75,previous)
+					var next = target(contact.p,0,9.0 if contact.remaining>0 and contact.effect==1 else 5.75,previous)
 					if not next:
 						break
 					line(contact.p,next.p,tint,0.156,8)
@@ -669,7 +686,7 @@ func tick_patrol(enemy, center, dt):
 func tick_boss(enemy, center, dt):
 	if enemy.timer>=0.32 and enemy.timer-dt<0.32:
 		sound.play_fx("alarm",-16)
-	var phase = clock*(1.49+level*0.32+sector*0.13)+enemy.home.x
+	var phase = clock*(1.49+level*0.12+sector*0.075)+enemy.home.x
 	enemy.p = enemy.home+Vector2(sin(phase)*3.72,cos(clock*2.7+enemy.home.x)*1.36)
 	if level==0:
 		enemy.p.y = 1.33+absf(sin(clock*2.5))*2.2
@@ -678,7 +695,7 @@ func tick_boss(enemy, center, dt):
 	if sector==2:
 		enemy.p.y = 1.4
 		enemy.p.x -= 2.45
-	if level==1 or sector==3:
+	if (level==1 and not canyon) or sector in [3,6]:
 		enemy.p.x = enemy.home.x-2+6.0*tanh(2.4*sin(clock*1.7))
 		enemy.p.y = 1.4+absf(sin(clock*1.7))*2.55
 	enemy.node.rotation.y = PI if enemy.p.x>center.x else 0
@@ -688,14 +705,14 @@ func tick_boss(enemy, center, dt):
 		var pattern = enemy.pattern%3
 		var rays = [3,5,14][level] if pattern==0 else 1+level
 		if canyon:
-			rays = [0,5,7,3,14][sector] if pattern==0 else 2
+			rays = [0,5,7,3,14,4,5,8,7,14][sector] if pattern==0 else 2
 		var dir = enemy.p.direction_to(center)
 		for i in rays:
 			var offset = (i-(rays-1)*0.5)*(0.29 if pattern==0 else 0.15)
 			if rays==14:
 				offset = i*TAU/14
-			var status = ["","CHILL","CORROSION","JAM",""][sector] if pattern==0 else ""
-			shots.append([enemy.p,dir.rotated(offset)*(6.1+level*0.78+sector*0.44),2.65,status])
+			var status = ["","CHILL","CORROSION","JAM","","CORROSION","JAM","","CHILL",""][sector] if pattern==0 else ""
+			shots.append([enemy.p,dir.rotated(offset)*(6.1+level*0.78+sector*0.24),2.65,status])
 		enemy.timer = 0.91-level*0.13 if pattern!=1 else 0.38
 		sound.play_fx("enemy")
 
@@ -742,6 +759,14 @@ func tick_enemies(dt):
 		enemy.flash -= dt
 		enemy.stun -= dt
 		enemy.tag -= dt
+		enemy.remaining -= dt
+		if enemy.remaining>0 and enemy.effect==2:
+			enemy.pulse -= dt
+			if enemy.pulse<=0:
+				enemy.pulse = 0.35
+				damage(enemy,11,Color("ff8400"),false)
+				if enemy.hp<=0:
+					continue
 		if enemy.stun<=0:
 			enemy.timer -= dt
 			if enemy==boss:
@@ -805,6 +830,7 @@ func _physics_process(dt):
 		scene.mesa.tick(self,dt)
 	elif canyon:
 		canyon.tick(self,dt)
+	charges.tick(self,dt)
 	combat(dt)
 	tick_enemies(dt)
 	if mode!=Mode.RUN:
@@ -818,7 +844,7 @@ func _physics_process(dt):
 		scene.beacon.text = "SAVED"
 		sound.play_fx("save")
 	if defeated and absf(position2.x-finish)<1.17 and position2.y<2:
-		if level==0 and sector<4:
+		if sector<9:
 			print("Sector ",sector," clear in ",clock,"s, run ",elapsed,"s")
 			saved_score = score
 			sector += 1
