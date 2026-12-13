@@ -10,7 +10,7 @@ const STEEL = Color("425068")
 var inks = {}
 var outline = ShaderMaterial.new()
 var camera = Camera3D.new()
-var sky = TextureRect.new()
+var sky = Sprite3D.new()
 var stage = Node3D.new()
 var hero = Node3D.new()
 var body
@@ -28,16 +28,10 @@ var meshes = {}
 
 func _ready():
 	outline.shader = preload("ink.gdshader")
-	var layer = CanvasLayer.new()
-	layer.layer = -5
-	add_child(layer)
-	layer.add_child(sky)
-	sky.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	sky.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	sky.size = Vector2(1810, 827)
-	camera.environment = Environment.new()
-	camera.environment.background_mode = Environment.BG_CANVAS
-	camera.environment.background_canvas_max_layer = -1
+	camera.add_child(sky)
+	sky.position.z = -60
+	sky.shaded = false
+	sky.transparent = false
 	camera.fov = 30
 	camera.rotation.x = -0.13
 	add_child(camera)
@@ -176,6 +170,7 @@ func route(index, platforms, checkpoint, finish):
 	stage = Node3D.new()
 	add_child(stage)
 	sky.texture = load("res://art/"+SKY[index]+".jpg")
+	sky.pixel_size = 37.0 / sky.texture.get_height()
 	var accent = [Color("ed5227"),Color("fa3760"),Color("03c9ea")][index]
 	for p in platforms:
 		platform(p.x,p.y,p.z,p.w>0,accent)
@@ -213,4 +208,5 @@ func follow(dt, pos, dir, finish, shake):
 	focus = focus.lerp(target,1-exp(-dt*8.6))
 	var jitter = Vector2.from_angle(randf()*TAU)*shake
 	camera.position = Vector3(focus.x+jitter.x,focus.y+2.25+jitter.y,17.1)
-	sky.position = Vector2(-504*focus.x/finish-10,-83+focus.y*8)
+	sky.position.x = (0.5-focus.x/finish)*26.0
+	sky.position.y = 1.36 - focus.y*0.36

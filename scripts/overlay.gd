@@ -15,7 +15,7 @@ func _ready():
 	for font in [heavy,regular]:
 		font.base_font = ThemeDB.fallback_font
 		font.variation_embolden = 1.25 if font==heavy else 0.62
-		font.variation_transform = Transform2D(Vector2(0.94,0),Vector2(-0.15,1),Vector2.ZERO)
+		font.variation_transform = Transform2D(Vector2(0.94,-0.15),Vector2(0,1),Vector2.ZERO)
 
 func _process(_dt):
 	queue_redraw()
