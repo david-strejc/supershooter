@@ -293,7 +293,7 @@ func _draw():
 			if area.lane_enabled(g.position2.x):
 				panel(1006,150,224,38)
 				words("V    /    "+("BACK LANE" if area.lane else "FRONT LANE"),1028,176,17,BLUE)
-			if area.index in [7,9] and area.hazard_clock>1.6:
+			if area.index in [7,9] and area.hazard_clock>1.6 and g.position2.x<g.finish-18:
 				var p = project(Vector2(area.warning_x,g.position2.y))
 				draw_line(Vector2(p.x,0),Vector2(p.x,720),Color(1,0.12,0.065,0.56),8)
 				words("!",p.x-9,p.y-160,36,RED,true,6)

@@ -12,9 +12,9 @@ const GOALS = [
 	"That wall of dust eats steel. Don't let it catch you.",
 	"Three seals guard the tower. Change guns to break each one.",
 	"Match the relay depth with V. Red columns hurt.",
-	"Change lanes in midair to slip through the gantries.",
+	"Jump through the high relays. Change lanes in midair with V.",
 	"Watch the red sight. Reverse or dash before the strike.",
-	"Collect four relays to charge the gate. V shifts lanes.",
+	"Dash through the four relays in the marked lane.",
 	"Match the lanes and break the crown. Last portal ahead."
 ]
 const CHECKS = [122,119,128,134,132]
@@ -150,7 +150,7 @@ func tick(g,dt):
 			storm_edge = pos.x-6
 		if g.checkpoint:
 			storm_edge = maxf(storm_edge,check_x-9)
-	if index in [4,9] and not g.defeated and g.position2.x>g.finish-17:
+	if index in [4,9] and not g.defeated and not g.duel.active() and g.position2.x>g.finish-17:
 		if g.clock>next_call:
 			next_call = g.clock+3.4
 			g.spawn("wasp",Vector2(g.finish-14,4.4),g.finish-16,g.finish)
@@ -212,9 +212,24 @@ func layout(zone,run_seed):
 			x = edge+4+(i*5+index*3+zone)%5
 		finish = ground.back()[1]-5
 	if zone>0:
-		# Change the approach and cover positions on return to a district.
+		# Keep the checkpoint and arena level. Reverse each climb in the
+		# switchyard, then interleave steep ridges and short steps at night.
+		var before = ground.map(func(p): return p[2])
+		var checkpoint = 0
+		while ground[checkpoint][1]<check_x:
+			checkpoint += 1
+		var end = ground.size()-1
+		for i in ground.size():
+			var mirror = checkpoint-i if i<=checkpoint else end+checkpoint-i
+			var steps = mini(mini(i,end-i),absi(i-checkpoint))
+			var rise = 3 if (index+int(i>checkpoint))%2==0 else 2
+			ground[i][2] = before[mirror] if zone==1 else steps*rise
 		for i in upper.size():
 			var p = upper[i]
+			var below = 0
+			while below<end and ground[below][1]<(p[0]+p[1])*0.5:
+				below += 1
+			p[2] = ground[below][2]+clampf(p[2]-before[below],2.22,5.1)
 			p[2] += [0.0,0.44,-0.23][(i+zone)%3]
 			if i%3==zone:
 				p[0] += 1
@@ -268,10 +283,13 @@ func lanes(g):
 			var at = g.v3(hub)
 			at.z -= 5.2*back
 			if i%3==0:
-				at.y -= 0.61
+				var action = "JUMP " if index==6 else "DASH " if index==8 else ""
+				at.y += 1.94 if index==6 else -0.61
 				var lock = s.model(s.stage,"cache",at)
 				lock.scale = Vector3.ONE*1.72
-				var sig = s.label3(s.stage,"BACK" if back else "FRONT",at+Vector3.UP*1.08,0.37,g.GOLD)
+				var sig = s.label3(s.stage,action+("BACK" if back else "FRONT"),at+Vector3.UP*1.08,0.37,g.GOLD)
+				sig.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+				sig.no_depth_test = true
 				switches.append([hub.x,back,lock,sig,hub.x<g.position2.x])
 			else:
 				var beam = s.box(s.stage,at,Vector3(0.39,3.2,1.15),Color("ff2c44"),true)
@@ -288,19 +306,24 @@ func contacts(g,dt):
 			cell[2].hide()
 			cell[3].hide()
 		elif pos.x>=cell[0]-0.75:
-			if lane==cell[1]:
+			var aligned = lane==cell[1] and absf(lane_z+5.2*lane)<0.5
+			var reached = index!=6 or pos.y+2>cell[2].position.y
+			if aligned and reached and (index!=8 or g.dash>0):
 				cell[4] = true
 				g.announce("RELAY LINKED")
 				g.sound.play_fx("save")
 				g.burst(pos,g.CYAN,12)
 			else:
 				g.position2.x = cell[0]-0.75
-				cell[3].text = "V   /   "+("BACK" if cell[1] else "FRONT")
+				if not aligned:
+					cell[3].text = "V   /   "+("BACK" if cell[1] else "FRONT")
+				else:
+					cell[3].text = "JUMP" if index==6 else "DASH"
 			break
 	for gate in swept:
 		if absf(pos.x-gate[0])<0.44 and lane==gate[1] and pos.y<gate[4]+3.0:
 			g.hurt()
-	if index in [7,9] and not g.defeated:
+	if index in [7,9] and not g.defeated and pos.x<g.finish-18:
 		hazard_clock -= dt
 		if hazard_clock<=0:
 			hazard_clock = 2.26

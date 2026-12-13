@@ -308,7 +308,14 @@ func high_line():
 func counter():
 	var duel = game.duel
 	var x = game.position2.x
-	var goal = game.finish-11.0
+	var goal = game.finish-9.0
+	if not duel.active() and game.level>0 and game.dash_lock<=0 and game.immune<=0:
+		for shot in game.shots:
+			var ahead = shot[0]+shot[1]*0.11
+			if ahead.distance_to(game.position2+game.CHEST)<1.17:
+				goal = x+(1 if x<game.finish-9 else -1)
+				tap(KEY_SHIFT)
+				break
 	match duel.attack:
 		duel.SWEEP:
 			goal = x
@@ -319,6 +326,7 @@ func counter():
 		duel.RETURN:
 			goal = x
 			if duel.remaining<=0 and absf(duel.wall-x)<2:
+				goal = x-duel.direction
 				tap(KEY_SHIFT)
 		duel.MARK,duel.BLAST:
 			goal = duel.anchor+(6 if duel.anchor<game.finish-7 else -6)
@@ -346,12 +354,18 @@ func campaign():
 			if game.canyon:
 				var area = game.canyon
 				for cell in area.switches:
-					if not cell[4] and absf(cell[0]-game.position2.x)<2 and area.lane!=cell[1]:
+					if cell[4] or absf(cell[0]-game.position2.x)>3.4:
+						continue
+					if area.lane!=cell[1]:
 						tap(KEY_V)
+					elif area.index==6 and game.grounded:
+						key(KEY_SPACE)
+					elif area.index==8 and absf(area.lane_z+5.2*area.lane)<0.5 and game.dash_lock<=0:
+						tap(KEY_SHIFT)
 				for ray in area.swept:
 					if ray[0]-game.position2.x>0 and ray[0]-game.position2.x<2.8 and area.lane==ray[1]:
 						tap(KEY_V)
-				if area.index in [7,9] and area.hazard_clock>1.61 and area.hazard_clock<1.73 and game.dash_lock<=0:
+				if area.index in [7,9] and game.position2.x<game.finish-18 and area.hazard_clock>1.61 and area.hazard_clock<1.73 and game.dash_lock<=0:
 					tap(KEY_SHIFT)
 			if game.charges.timer<=0 and game.target(game.position2,1,9.5):
 				tap(KEY_F)
@@ -417,6 +431,8 @@ func campaign():
 		key(KEY_A,false)
 		key(KEY_D,false)
 		key(KEY_J,false)
+		if game.mode==game.Mode.DOWN or (continuing and game.sector==section):
+			print("Pilot stopped ",game.position2," guard ",game.duel.attack," cleared ",game.duel.cleared," misses ",game.duel.failures," gap ",next_gap," grounded ",game.grounded)
 		print("Section ",section_index," duration ",game.elapsed-previous," X ",game.position2.x," HP ",game.health," boss ",game.boss.hp," chain ",high_chain," time ",game.elapsed)
 		previous = game.elapsed
 		if opening:
