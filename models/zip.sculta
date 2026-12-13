@@ -1,0 +1,6 @@
+case = box(0.82,0.28,0.27) | bevel(all,0.043) | color(1,0.68,0.04)
+coil = cyl(0.101,0.51,segs=8,axis=x,at=(0.45,0,0)) | color(0.14,0.128,0.204)
+spark = cyl(0.11,0.032,segs=8,axis=x,at=[(0.46+i*0.066,0,0) for i in range(3)]) | color(0.054,0.95,1)
+tip = box(0.18,0.25,0.275) | bevel(all,0.045) | move(0.738,0,0) | color(1,0.67,0.043)
+stripe = box(0.394,0.301,0.084,at=(0.116,0,0.026)) | color(0.11,0.16,0.235)
+cell = box(0.053,0.313,0.051,at=[(i*0.105,0,0.028) for i in range(3)]) | color(0,1,1)

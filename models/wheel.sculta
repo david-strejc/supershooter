@@ -1,0 +1,6 @@
+tyre = cyl(0.505,0.56,segs=16,axis=y) | color(0.088,0.072,0.14)
+rim = gear(12,module=0.069,h=0.62) | rot(90,0,0) | color(0.97,0.245,0.108)
+hub = cyl(0.256,0.68,segs=10,axis=y) | color(0.19,0.177,0.26)
+dot = cyl(0.163,0.705,segs=10,axis=y) | color(1,0.047,0.26)
+spark = cyl(0.066,0.727,segs=8,axis=y) | color(1,1,0.67)
+rivet = cyl(0.042,0.657,segs=6,axis=y,at=[(0.322*cos(i*pi/3),0,0.322*sin(i*pi/3)) for i in range(6)]) | color(1,0.71,0.25)

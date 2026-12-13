@@ -1,0 +1,5 @@
+.codex/
+.mcp.json
+.godot/
+build/
+*.log

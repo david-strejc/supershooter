@@ -1,0 +1,26 @@
+game:
+  image: debian:bookworm-slim
+  variables:
+    GODOT_SILENCE_ROOT_WARNING: "1"
+    LIBGL_ALWAYS_SOFTWARE: "1"
+    LP_NUM_THREADS: "4"
+    GIT_CLEAN_FLAGS: -ffdx -e .engine/
+  before_script:
+    - apt-get update -qq && apt-get install -y --no-install-recommends curl ca-certificates unzip xvfb xauth libgl1-mesa-dri libgl1 libxinerama1 libxcursor1 libxi6 libxrandr2 libfontconfig1 > /dev/null
+    - |
+      if [ ! -x .engine/godot ]; then
+        curl --retry 3 -fsSL "https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip" -o /tmp/godot.zip
+        mkdir -p .engine
+        unzip -qo /tmp/godot.zip -d .engine
+        mv .engine/Godot_v4.7.2-stable_linux.x86_64 .engine/godot
+      fi
+    - export PATH="$PWD/.engine:$PATH"
+  script:
+    - set -o pipefail
+    - godot --headless --import > import.log 2>&1 || (tail -60 import.log && exit 1)
+    - "! grep -E 'ERROR:|SCRIPT ERROR' import.log"
+    - mkdir -p build
+    - if [ -f tests/run.gd ]; then bash tests/check.sh; fi
+  artifacts:
+    when: always
+    paths: [build/, "*.log"]
