@@ -6,7 +6,7 @@ game:
     LP_NUM_THREADS: "4"
     GIT_CLEAN_FLAGS: -ffdx -e .engine/
   before_script:
-    - apt-get update -qq && apt-get install -y --no-install-recommends curl ffmpeg ca-certificates unzip xvfb xauth libgl1-mesa-dri libgl1 libxinerama1 libxcursor1 libxi6 libxrandr2 libfontconfig1 libdbus-1-3 libxkbcommon0 > /dev/null
+    - apt-get -o Acquire::http::Timeout=15 -o Acquire::Retries=2 update -qq && apt-get -o Acquire::http::Timeout=15 -o Acquire::Retries=2 install -y --no-install-recommends curl ffmpeg ca-certificates unzip xvfb xauth libgl1-mesa-dri libgl1 libxinerama1 libxcursor1 libxi6 libxrandr2 libfontconfig1 libdbus-1-3 libxkbcommon0 > /dev/null
     - |
       if [ ! -x .engine/godot ]; then
         curl --retry 3 -fsSL "https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip" -o /tmp/godot.zip
@@ -18,7 +18,7 @@ game:
   script:
     - set -o pipefail
     - godot --headless --import > import.log 2>&1 || (tail -60 import.log && exit 1)
-    - "! grep -E 'ERROR:|SCRIPT ERROR' import.log"
+    - "! grep -E 'ERROR:|SCRIPT ERROR' import.log || exit 1"
     - mkdir -p build && touch build/.gdignore
     - bash tests/check.sh
     - bash tests/release.sh
@@ -31,7 +31,7 @@ score:
   rules:
     - changes: [music/high-line.mjs]
   script:
-    - apt-get update -qq && apt-get install -y --no-install-recommends ffmpeg > /dev/null
+    - apt-get -o Acquire::http::Timeout=15 -o Acquire::Retries=2 update -qq && apt-get -o Acquire::http::Timeout=15 -o Acquire::Retries=2 install -y --no-install-recommends ffmpeg > /dev/null
     - node music/high-line.mjs | ffmpeg -v error -f f32le -ar 44100 -ac 2 -i - -c:a libvorbis -q:a 6 -metadata title="High Line" -metadata artist="Dead Letter" high-line.ogg
     - ffmpeg -i high-line.ogg -af ebur128=peak=true -f null - 2>&1 | tail -15
   artifacts:

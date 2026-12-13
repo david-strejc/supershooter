@@ -7,8 +7,6 @@ var aboard = false
 var rising = false
 var high = false
 var broken = {}
-var gates = []
-var signal
 var lift_label
 var tram_label
 var alarms = []

@@ -249,7 +249,7 @@ func start_level(saved):
 	for i in 2:
 		var index = 2*level+i
 		var x = D.FRAGMENTS[level][i]
-		var spot = Vector2(x,floor_at(x,7)+0.87)
+		var spot = Vector2(x,floor_at(x,14)+0.87)
 		if not letters.has(index):
 			drops.append([spot,scene.model(scene.stage,"letter",v3(spot)),index])
 	boss = spawn(["sorter","express","warden"][level],Vector2(finish-5,2.9),finish-11,finish-2)

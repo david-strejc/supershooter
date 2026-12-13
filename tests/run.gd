@@ -78,6 +78,63 @@ func handling():
 	tap(KEY_R)
 	check(game.health==6 and game.position2.x==2,"Fresh retry")
 
+func encounters():
+	var units = {}
+	for enemy in game.foes:
+		units[enemy.type] = enemy
+	for kind in game.D.GROUND + game.D.AIR:
+		check(units.has(kind),"Patrol "+kind)
+	var shield = units.bastion
+	game.position2 = shield.p+Vector2(-3,0)
+	game.damage(shield,10,Color.RED)
+	check(shield.hp==shield.max-3,"Front armor")
+	game.equip(2)
+	game.damage(shield,10,Color.RED)
+	check(shield.hp<shield.max-13 and shield.tag>0,"Piercing tag")
+	var medic = units.medic
+	medic.timer = 0
+	medic.home = shield.p+Vector2.UP
+	game.tick_patrol(medic,shield.p,0.01)
+	check(shield.hp==shield.max,"Repair pulse")
+	var old = units.hopper.home.y
+	game.clock = 0.4+ceilf(units.hopper.home.x/1.6)*1.6-units.hopper.home.x
+	game.tick_patrol(units.hopper,shield.p,0.01)
+	check(units.hopper.p.y>old+2,"Spring leap")
+	for kind in ["jammer","etcher","frost","lancer","bomber"]:
+		var unit = units[kind]
+		unit.timer = 0
+		game.tick_patrol(unit,unit.p+Vector2(3,0),0.01)
+		if kind=="bomber":
+			check(game.mines.size()==1,"Fuse armed")
+		elif kind=="lancer":
+			check(game.shots.back()[1].length()>15,"Lance speed")
+		else:
+			var status = {"jammer":"JAM","etcher":"CORROSION","frost":"CHILL"}[kind]
+			check(game.shots.back()[3]==status,"Shot carries "+kind)
+			game.immune = 0
+			game.hurt(status)
+			check(game.effects_active.has(status),"Affliction "+status)
+			if kind=="jammer":
+				game.equip(1)
+				check(not game.effects_active.has("JAM"),"Switch clears jam")
+	check(game.health==2,"Corrosion amplifies next hit")
+	game.grant("BARRIER")
+	game.immune = 0
+	game.hurt()
+	check(game.health==2 and game.effects_active.size()==1,"Barrier and purge")
+	game.grant("SIPHON")
+	game.damage(shield,500,Color.RED)
+	check(game.health==3,"Siphon on kill")
+	game.grant("OVERDRIVE")
+	game.grant("RUSH")
+	check(game.effects_active.size()==4,"Stacking cells")
+	game.tick_pickups(10)
+	check(game.effects_active.is_empty(),"Expiry")
+	game.start_level(true)
+	check(game.position2==Vector2(122,10),"Raised checkpoint respawn")
+	game.slot = 0
+	game.start_level(false)
+
 func campaign():
 	for level in 3:
 		key(KEY_D)
@@ -176,6 +233,7 @@ func run():
 	check(game.position2.x>3 and game.foes.any(func(e): return e.hp<e.max),"Live movement and damage")
 	game.start_level(false)
 	handling()
+	encounters()
 	await campaign()
 	if not failed:
 		tap(KEY_SPACE)
