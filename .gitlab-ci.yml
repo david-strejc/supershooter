@@ -20,7 +20,8 @@ game:
     - godot --headless --import > import.log 2>&1 || (tail -60 import.log && exit 1)
     - "! grep -E 'ERROR:|SCRIPT ERROR' import.log"
     - mkdir -p build
-    - if [ -f tests/run.gd ]; then bash tests/check.sh; fi
+    - bash tests/check.sh
+    - bash tests/release.sh
   artifacts:
     when: always
     paths: [build/, "*.log"]
