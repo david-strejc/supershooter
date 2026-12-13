@@ -149,4 +149,7 @@ func run():
 	if not failed:
 		tap(KEY_SPACE)
 		check(game.mode==game.Mode.RUN and game.level==0 and game.score==0,"Replay")
+	game.queue_free()
+	await process_frame
+	await process_frame
 	quit(1 if failed else 0)

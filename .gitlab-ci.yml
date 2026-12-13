@@ -19,9 +19,9 @@ game:
     - set -o pipefail
     - godot --headless --import > import.log 2>&1 || (tail -60 import.log && exit 1)
     - "! grep -E 'ERROR:|SCRIPT ERROR' import.log"
-    - mkdir -p build
+    - mkdir -p build && touch build/.gdignore
     - bash tests/check.sh
     - bash tests/release.sh
   artifacts:
     when: always
-    paths: [build/, "*.log"]
+    paths: [build/*.png, build/*.x86_64, "*.log"]
