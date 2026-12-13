@@ -374,6 +374,10 @@ func campaign():
 				tap(KEY_F)
 			if i%28==0:
 				tap(KEY_1+(i/28)%5)
+			# A fall rewinds the courier to the previous ledge. Retry that jump.
+			if next_gap>0 and game.position2.x<game.platforms[next_gap-1].y-0.8:
+				next_gap -= 1
+				boost = false
 			if next_gap<game.lane_count-1:
 				var edge = game.platforms[next_gap].y
 				if game.position2.x>edge-0.4 and not game.grounded and game.double_jump and game.speed.y<0:

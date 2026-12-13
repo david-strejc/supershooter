@@ -97,7 +97,12 @@ func setup(g):
 	var s = g.scene
 	storm_edge = g.position2.x-13
 	if index==1:
-		s.box(s.stage,Vector3(finish/2.0,-3.15,-3),Vector3(finish+40,1,30),Color("138493"))
+		var water = s.box(s.stage,Vector3(finish/2.0,-3.15,-3),Vector3(finish+40,1,30),Color("138493"))
+		var flow = ShaderMaterial.new()
+		flow.shader = preload("river.gdshader")
+		flow.set_shader_parameter("current",preload("res://art/river.jpg"))
+		flow.set_shader_parameter("tint",[Color("fff7e2"),Color("e2ad87"),Color("6785bf")][district])
+		water.material_override = flow
 	for i in g.platforms.size():
 		var p = g.platforms[i]
 		var deck = s.decks[i]

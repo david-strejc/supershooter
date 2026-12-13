@@ -435,8 +435,12 @@ func move_player(dt, axis, held, down):
 		if scene.mesa:
 			for i in [2,3]:
 				scene.mesa.reset_span(self,i)
+		drop_time = 0
 		position2 = Vector2(safe_x,floor_at(safe_x,14))
 		speed = Vector2.ZERO
+		grounded = true
+		double_jump = true
+		kit.refill()
 		dash = 0
 
 func line(a,b,color,life,width,from_gun = false):
