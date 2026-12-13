@@ -72,6 +72,13 @@ func _draw():
 		draw_line(a,b,f[2],f[5]*ratio+0.9,true)
 		if f[5]>=3:
 			draw_line(a,b,CREAM,ratio*1.6,true)
+	for blast in g.blasts:
+		if blast[1]<0:
+			continue
+		var frame = mini(7,int(blast[1]/0.07))
+		var radius = 64*blast[2]
+		var point = project(blast[0])+Vector2(0,-29*blast[1])
+		draw_texture_rect_region(preload("res://art/blast.png"),Rect2(point-Vector2.ONE*radius,Vector2.ONE*radius*2),Rect2((frame%4)*336,(frame/4)*378,336,378))
 	for shot in g.shots:
 		var p = project(shot[0])
 		draw_line(p,p-shot[1]*3,RED,6,true)

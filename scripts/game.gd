@@ -29,6 +29,9 @@ var foes = []
 var shots = []
 var drops = []
 var effects = []
+var debris = []
+var blasts = []
+var step_timer = 0.0
 var position2 = Vector2(2,0)
 var speed = Vector2.ZERO
 var grounded = true
@@ -194,6 +197,8 @@ func start_level(saved):
 	drops.clear()
 	shots.clear()
 	effects.clear()
+	debris.clear()
+	blasts.clear()
 	for i in lane_count:
 		var p = platforms[i]
 		var left = maxf(p.x+1,9.5)
@@ -283,6 +288,7 @@ func move_player(dt, axis, held, down):
 	var landed = position2.y<=ground and speed.y<=0
 	if landed:
 		if not grounded and speed.y < -7:
+			sound.play_fx("land",-12)
 			burst(Vector2(position2.x,ground),Color("ffcd86"),5)
 		position2.y = ground
 		speed.y = 0
@@ -308,6 +314,35 @@ func burst(p,color,count):
 		var d = Vector2.from_angle(randf()*TAU)
 		line(p+d*0.11,p+d*randf_range(0.22,1.06),color,randf_range(0.085,0.24),randf_range(2,7))
 
+func explode(at, big = false):
+	var count = 18 if big else 7
+	for i in count:
+		var chip = scene.box(scene.stage,v3(at),Vector3(0.126,0.082,0.117),[GOLD,RED,Color("483335")][i%3])
+		var impulse = Vector3(randf_range(-6,6),randf_range(1,8),randf_range(-2,2))
+		debris.append([chip,impulse,randf_range(0.28,0.62)])
+	blasts.append([at,0.0,2.1 if big else 1.0])
+	sound.play_fx("boom",-6.5,0.72 if big else randf_range(0.93,1.15))
+	if big:
+		for i in 4:
+			blasts.append([at+Vector2.from_angle(i*1.67)*1.32,-0.076*(i+1),1.25])
+		sound.play_fx("alarm",-9,0.6)
+
+func tick_blasts(dt):
+	for i in range(debris.size()-1,-1,-1):
+		var bit = debris[i]
+		bit[2] -= dt
+		bit[1].y -= 23*dt
+		bit[0].position += bit[1]*dt
+		bit[0].rotate_x(dt*11)
+		bit[0].rotate_z(dt*15)
+		if bit[2]<=0:
+			bit[0].queue_free()
+			debris.remove_at(i)
+	for i in range(blasts.size()-1,-1,-1):
+		blasts[i][1] += dt
+		if blasts[i][1]>=0.56:
+			blasts.remove_at(i)
+
 func damage(enemy, amount, color):
 	if enemy.hp<=0:
 		return
@@ -325,7 +360,8 @@ func damage(enemy, amount, color):
 	if enemy.hp<=0:
 		enemy.node.hide()
 		score += (500 if enemy==boss else 50)*chain
-		burst(enemy.p,GOLD,21)
+		explode(enemy.p,enemy==boss)
+		burst(enemy.p,GOLD,16)
 		shake = 0.116
 		hit_stop = 0.045
 		sound.play_fx("break")
@@ -410,7 +446,7 @@ func combat(dt):
 			for enemy in foes:
 				if enemy.p.distance_to(end)<2.64:
 					damage(enemy,DAMAGE[slot],tint)
-			line(end,end,tint,0.22,-169)
+			explode(end)
 			burst(end,tint,14)
 		elif contact:
 			damage(contact,DAMAGE[slot],tint)
@@ -448,6 +484,8 @@ func tick_enemies(dt):
 		enemy.flash -= dt
 		enemy.stun -= dt
 		if enemy.stun<=0:
+			if enemy==boss and enemy.timer>=0.32 and enemy.timer-dt<0.32:
+				sound.play_fx("alarm",-16)
 			enemy.timer -= dt
 			if enemy.type == "wheel":
 				enemy.p.x += enemy.dir*dt*(3.92+level*0.68)
@@ -504,6 +542,11 @@ func _physics_process(dt):
 	if hit_stop>0:
 		return
 	clock += dt
+	tick_blasts(dt)
+	step_timer -= dt
+	if grounded and absf(speed.x)>4 and step_timer<=0:
+		sound.play_fx("step",-19,randf_range(0.82,1.12))
+		step_timer = 0.165
 	sound.beat(clock,level)
 	banner_time -= dt
 	shake = move_toward(shake,0,dt*0.69)
