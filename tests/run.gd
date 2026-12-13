@@ -182,6 +182,8 @@ func builds():
 			layout.layout(zone,177)
 			distance += layout.finish
 			check(layout.ground.any(func(p): return p[0]<=layout.check_x and p[1]>=layout.check_x and p[2]==0),"Checkpoint on level ground")
+			var arena = layout.ground.back()
+			check(is_equal_approx(layout.depth((arena[0]+arena[1])*0.5),(layout.depth(arena[0])+layout.depth(arena[1]))*0.5),"Courier follows the straight arena deck")
 			for i in range(1,layout.ground.size()):
 				var span = layout.ground[i]
 				var prev = layout.ground[i-1]
@@ -359,8 +361,8 @@ func campaign():
 						continue
 					if area.lane!=cell[1]:
 						tap(KEY_V)
-					elif area.index==6 and game.grounded:
-						key(KEY_SPACE)
+					elif area.index==6 and game.grounded and game.position2.y+2<=cell[2].position.y:
+						tap(KEY_SPACE)
 					elif area.index==8 and absf(area.lane_z+5.2*area.lane)<0.5 and game.dash_lock<=0:
 						tap(KEY_SHIFT)
 				for ray in area.swept:
@@ -374,9 +376,14 @@ func campaign():
 				tap(KEY_1+(i/28)%5)
 			if next_gap<game.lane_count-1:
 				var edge = game.platforms[next_gap].y
-				if opening and next_gap in [2,3] and game.grounded and game.position2.x>game.platforms[next_gap].x+1.4 and game.position2.x<edge-7 and game.dash_lock<=0:
+				if game.position2.x>edge-0.4 and not game.grounded and game.double_jump and game.speed.y<0:
+					key(KEY_SPACE,false)
+					key(KEY_SPACE)
+					next_gap += 1
+					boost = false
+				elif opening and next_gap in [2,3] and game.grounded and game.position2.x>game.platforms[next_gap].x+1.4 and game.position2.x<edge-7 and game.dash_lock<=0:
 					tap(KEY_SHIFT)
-				if game.position2.x>=edge-0.4 and game.grounded:
+				elif game.position2.x>=edge-0.4 and game.grounded:
 					var next = game.platforms[next_gap+1]
 					boost = next.x-edge>6 or next.z-game.position2.y>2.1 or (next.x-edge>=6 and next.z-game.position2.y>=1.8)
 					key(KEY_SPACE)

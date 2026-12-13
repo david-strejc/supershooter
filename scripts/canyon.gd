@@ -78,8 +78,19 @@ func _init(number):
 	index = number
 
 func depth(x):
-	# A broad S-bend at each turn of the aqueduct.
+	# Follow the chord of each rigid deck, including the long boss arenas.
 	var wavelength = [0,21,28,32,18,14,16,24,17,14][index]
+	var start = ground.front()[0]
+	for span in ground:
+		if x<start:
+			break
+		if x<=span[1]:
+			if x>=span[0]:
+				start = span[0]
+			var end = span[0] if x<span[0] else span[1]
+			var t = inverse_lerp(start,end,x)
+			return lerpf(sin(float(start)/wavelength),sin(float(end)/wavelength),t)*5.75
+		start = span[1]
 	return sin(x/wavelength)*5.75
 
 func setup(g):
