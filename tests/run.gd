@@ -137,6 +137,15 @@ func encounters():
 	game.start_level(false)
 
 func builds():
+	# A dash can cross the portal in the air and land against the end stop.
+	game.damage(game.boss,9999,Color.RED)
+	game.position2 = Vector2(game.finish+1.25,2.1)
+	game.speed.y = -7
+	ticks(15)
+	check(game.sector==1,"Landing past the portal completes the sector")
+	game.sector = 0
+	game.saved_score = 0
+	game.start_level(false)
 	var a = game.Canyon.new(6)
 	var b = game.Canyon.new(6)
 	var c = game.Canyon.new(6)

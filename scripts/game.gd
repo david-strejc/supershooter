@@ -845,7 +845,7 @@ func _physics_process(dt):
 		announce("CHECKPOINT   /   REPAIRED")
 		scene.beacon.text = "SAVED"
 		sound.play_fx("save")
-	if defeated and absf(position2.x-finish)<1.17 and position2.y<2:
+	if defeated and position2.x>=finish-1.17 and position2.y<2:
 		if sector<9:
 			print("Sector ",sector," clear in ",clock,"s, run ",elapsed,"s")
 			saved_score = score
