@@ -335,14 +335,14 @@ func campaign():
 			await capture("perks")
 			tap(KEY_1)
 			check(game.power>1.2,"Damage perk")
-		elif level==1:
-			tap(KEY_2)
-			check(game.dash_delay<0.4,"Mobility perk")
 			tap(KEY_G)
 			tap(KEY_S)
 			tap(KEY_2)
 			tap(KEY_G)
-			check(game.kit.selected[1]==1,"Bastion armor for night patrols")
+			check(game.kit.selected[1]==1,"Bastion armor for patrols")
+		elif level==1:
+			tap(KEY_3)
+			check(game.max_hp()==10,"Bastion stacks with armor perk")
 	await capture("ending")
 
 func run():

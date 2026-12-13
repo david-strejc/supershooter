@@ -190,7 +190,7 @@ func _draw():
 		draw_circle(p,9,color)
 		draw_circle(p,4,CREAM)
 	for enemy in g.foes:
-		if enemy.hp<=0:
+		if enemy.hp<=0 or absf(enemy.p.x-g.position2.x)>19:
 			continue
 		var point = project(enemy.p)+Vector2(0,-71)
 		if enemy.lock!=Vector2.ZERO:
