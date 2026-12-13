@@ -31,6 +31,7 @@ godot --screen 1 --path .
 | Select perk | 1–3 | A, X, Y |
 | Archive and page turn | I then A D | Back then shoulders |
 | Pause | Esc | Start |
+| Return to title while paused | Q | Y |
 | Sound / fullscreen | M / F11 | |
 
 Each gun has its own recovery clock. Switch on a hit to build a five-link chain. Read the archive for counters, power cells and the six lost letters. Letters stay unlocked while the game is open. Checkpoints apply to retries within a run.

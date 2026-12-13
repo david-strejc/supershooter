@@ -92,6 +92,11 @@ func _ready():
 	scene.shadow.hide()
 	get_window().title = "Dead Letter - Dispatch"
 
+func title_screen():
+	mode = Mode.TITLE
+	get_window().title = "Dead Letter - Dispatch"
+	sound.silence()
+
 func _input(e):
 	if e is InputEventKey and e.echo:
 		return
@@ -125,18 +130,18 @@ func _input(e):
 	if key == KEY_F11:
 		var window = get_window()
 		window.mode = Window.MODE_WINDOWED if window.mode==Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
+	if mode==Mode.PAUSE and (key==KEY_Q or pad==JOY_BUTTON_Y):
+		title_screen()
+		return
 	if key == KEY_ESCAPE or pad == JOY_BUTTON_START:
-		if mode==Mode.PAUSE and key==KEY_ESCAPE and e.shift_pressed:
-			mode = Mode.TITLE
-			sound.silence()
-			return
 		if mode in [Mode.RUN,Mode.PAUSE]:
 			mode = Mode.PAUSE if mode==Mode.RUN else Mode.RUN
+			get_window().title = "Dead Letter - Paused" if mode==Mode.PAUSE else "Dead Letter - "+ROUTES[level]
 			shooting = false
 		elif mode == Mode.TITLE:
 			get_tree().quit()
 		else:
-			mode = Mode.TITLE
+			title_screen()
 		return
 	if mode == Mode.RUN:
 		if key in [KEY_W,KEY_UP,KEY_SPACE] or pad==JOY_BUTTON_A:
@@ -165,6 +170,7 @@ func _input(e):
 	elif accept or key == KEY_R:
 		if mode == Mode.PAUSE:
 			mode = Mode.RUN
+			get_window().title = "Dead Letter - "+ROUTES[level]
 		elif mode == Mode.DOWN:
 			start_level(checkpoint)
 		else:

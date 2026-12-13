@@ -11,7 +11,10 @@ timeout 16 xdotool search --sync --onlyvisible --all --pid "$pid" --name "Dead L
 xdotool keydown d keydown j
 ffmpeg -v error -f x11grab -framerate 10 -i "$DISPLAY" -vf "select=eq(n\,23)" -frames:v 1 build/linux.jpg
 xdotool keyup j keyup d
-xdotool key --delay 250 Escape shift+Escape
+xdotool key Escape
+timeout 10 xdotool search --sync --onlyvisible --all --pid "$pid" --name "Dead Letter - Paused" >/dev/null
+xdotool key q
+timeout 10 xdotool search --sync --onlyvisible --all --pid "$pid" --name "Dead Letter - Dispatch" >/dev/null
 xdotool key --delay 160 Escape || true
 wait "$pid"
 trap - EXIT
