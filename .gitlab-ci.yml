@@ -24,6 +24,7 @@ game:
     - godot --headless --import > import.log 2>&1 || (tail -60 import.log && exit 1)
     - "! grep -E 'ERROR:|SCRIPT ERROR' import.log || exit 1"
     - mkdir -p build && touch build/.gdignore
+    - bash tests/sweep.sh 2>&1 | tee sweep.log
     - bash tests/check.sh
     - bash tests/release.sh
   artifacts:

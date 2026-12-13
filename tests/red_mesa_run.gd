@@ -5,11 +5,14 @@ var game
 var tick = -120
 var jump = 0
 var finished = 0
+var sweep = "--sweep" in OS.get_cmdline_user_args()
 var held = {}
 var upper = "--lower" not in OS.get_cmdline_user_args()
 var jumps = [17.6,26.4,33.5,42.4,52.4,63.4,75.4] if upper else [17.6,38.6,54.6,76.6]
 
 func _initialize():
+	if sweep:
+		RenderingServer.render_loop_enabled = false
 	jumps.append_array([92.6,108.6,138.6,212.6,227.6])
 	game = load("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -31,6 +34,11 @@ func tap(code):
 
 func play():
 	tick += 1
+	if sweep:
+		if tick==1472 or tick==1612:
+			RenderingServer.render_loop_enabled = tick==1472
+		if tick>1545 and tick<1570:
+			print("Lift tick ",tick," at ",game.position2)
 	if tick%240==0 or (tick>=1512 and tick<=1584 and tick%4==0):
 		print("Stage progress ",tick/120,"s at ",game.position2)
 	if tick<0:
