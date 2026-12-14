@@ -159,6 +159,11 @@ func _input(e):
 		AudioServer.set_bus_mute(0,muted)
 	if key==KEY_F3:
 		show_rate = not show_rate
+		if show_rate:
+			RenderingServer.frame_post_draw.connect(hud.sample_frame)
+		else:
+			RenderingServer.frame_post_draw.disconnect(hud.sample_frame)
+			hud.reset_rate()
 	if key == KEY_F11:
 		var window = get_window()
 		window.mode = Window.MODE_WINDOWED if window.mode==Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN

@@ -1,5 +1,5 @@
 set -eu
-build/DeadLetter.x86_64 --screen 1 --max-fps 30 --audio-driver Dummy &
+build/DeadLetter.x86_64 --screen 1 --audio-driver Dummy &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true' EXIT
 window=$(timeout 20 xdotool search --sync --onlyvisible --all --pid "$pid" --name "Dead Letter - Dispatch" | head -1)
@@ -8,7 +8,7 @@ xdotool windowfocus "$window"
 ffmpeg -v error -f x11grab -framerate 10 -i "$DISPLAY" -frames:v 1 /tmp/window.jpg
 xdotool key Return
 timeout 16 xdotool search --sync --onlyvisible --all --pid "$pid" --name "Dead Letter - RED MESA" >/dev/null
-xdotool keydown d keydown j
+xdotool key F3 keydown d keydown j
 ffmpeg -v error -f x11grab -framerate 10 -i "$DISPLAY" -vf "select=eq(n\,23)" -frames:v 1 build/linux.jpg
 xdotool keyup j keyup d
 xdotool key Escape

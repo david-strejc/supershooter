@@ -130,7 +130,7 @@ See [design analysis](DESIGN.md) for combat timing, build choices and difficulty
 
 ## Camera
 
-The render cap and physics rate are both 120 Hz. VSync defaults to off. F3 displays the measured render rate during gameplay. Display refresh and GPU performance still limit visible frames. CI uses a software renderer with a fixed simulation step, so its simulated frame rate is unsuitable as a GPU measurement.
+The render cap and physics rate are both 120 Hz. VSync defaults to off. F3 measures gameplay in one-second windows and logs the frame count and elapsed microseconds. P95 shows the frame interval that 95% of rendered frames meet or beat. At 120 FPS each frame has 8.33 ms. Display refresh limits visible frames. CI checks the Linux export at its shipped cap in real time using software rendering. The campaign and video checks use fixed simulation steps. GPU performance needs a hardware run.
 
 The camera keeps a fixed angle and zoom. Brief reversals, normal jumps and combat leave the frame steady. Sustained movement, climbing, falling and flight move the frame smoothly. Boss arenas hold a wide view so you can see incoming attacks while dodging.
 

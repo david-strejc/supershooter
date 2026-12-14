@@ -10,6 +10,10 @@ const ARRIVAL = preload("res://art/arrival.jpg")
 var game
 var heavy = FontVariation.new()
 var regular = FontVariation.new()
+var intervals = PackedInt64Array()
+var previous_frame = 0
+var window_start = 0
+var rate_label = ""
 
 func _ready():
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -20,6 +24,33 @@ func _ready():
 
 func _process(_dt):
 	queue_redraw()
+
+# Sample completed render frames against wall time, independent of bullet time.
+func sample_frame():
+	if game.mode!=game.Mode.RUN or game.archive or game.kit.active or game.feedback.panel.visible:
+		reset_rate()
+		return
+	var now = Time.get_ticks_usec()
+	if previous_frame==0:
+		window_start = now
+	else:
+		intervals.append(now-previous_frame)
+	previous_frame = now
+	var elapsed = now-window_start
+	if elapsed<1000000:
+		return
+	intervals.sort()
+	var fps = intervals.size()*1000000.0/elapsed
+	var p95 = intervals[ceili(intervals.size()*0.95)-1]/1000.0
+	rate_label = "%.1f FPS    P95 %.2f ms" % [fps,p95]
+	print("Gameplay frames=%d elapsed_us=%d cap=%d sector=%d " % [intervals.size(),elapsed,Engine.max_fps,game.level*10+game.sector],rate_label)
+	intervals.clear()
+	window_start = now
+
+func reset_rate():
+	previous_frame = 0
+	intervals.clear()
+	rate_label = ""
 
 func panel(x,y,w,h,tint = DARK):
 	draw_colored_polygon(PackedVector2Array([Vector2(x+10,y),Vector2(x+w+10,y),Vector2(x+w,y+h),Vector2(x,y+h)]),tint)
@@ -158,10 +189,9 @@ func _draw():
 		dispatch_hint()
 		return
 	atmosphere()
-	if g.show_rate:
-		var fps = Engine.get_frames_per_second()
-		panel(1010,520,224,40)
-		words("%d FPS    %.2f ms" % [fps,1000.0/maxf(1,fps)],1032,547,19,BLUE)
+	if g.show_rate and rate_label!="":
+		panel(952,520,282,40)
+		words(rate_label,970,547,18,BLUE)
 	if g.arsenal.slow:
 		draw_rect(Rect2(0,0,1280,720),Color(0.19,0.07,0.42,0.25))
 		for i in 36:

@@ -9,6 +9,7 @@ godot --headless --export-release Linux > export.log 2>&1 || { tail -40 export.l
 godot --headless --export-release "Windows Desktop" > export-windows.log 2>&1 || { tail -40 export-windows.log; exit 1; }
 godot --headless --export-release macOS > export-macos.log 2>&1 || { tail -40 export-macos.log; exit 1; }
 timeout 45 xvfb-run -a -s '-screen 0 1280x720x24 -screen 1 1280x720x24' bash tests/play.sh 2>&1 | tee release.log
+grep -Eq '^Gameplay frames=[1-9][0-9]* elapsed_us=[1-9][0-9]{6,} cap=120 sector=0 .* FPS .*P95 .* ms' release.log
 ! grep -E 'ERROR:|SCRIPT ERROR' export.log export-windows.log export-macos.log release.log || exit 1
 # The Windows build is a PE executable with the game pack embedded.
 test "$(head -c 2 build/DeadLetter.exe)" = MZ
