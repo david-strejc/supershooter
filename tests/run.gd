@@ -418,6 +418,7 @@ func new_patrols():
 	check(absf(game.scene.metal.get_shader_parameter("flare").w)>0.1,"Explosion lights the deck")
 	ticks(70)
 	check(game.mode==game.Mode.DOWN and not game.scene.hero.visible,"Death animation ends")
+	await capture("retry")
 	tap(KEY_R)
 
 func sockets():
@@ -1042,6 +1043,9 @@ func run():
 	tap(KEY_G)
 	tap(KEY_I)
 	await capture("archive")
+	game.page = game.D.RECORDS.size()+game.D.LETTERS.size()
+	await capture("guide")
+	game.page = 0
 	tap(KEY_I)
 	tap(KEY_ENTER)
 	await capture("mesa")
@@ -1053,6 +1057,7 @@ func run():
 	check(game.show_rate,"Render counter")
 	tap(KEY_F3)
 	tap(KEY_ESCAPE)
+	await capture("pause")
 	game.feedback.shortcut.pressed.emit()
 	await capture("dispatch")
 	game.feedback.close()

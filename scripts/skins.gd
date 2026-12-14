@@ -5,6 +5,7 @@ const RIVALS = preload("res://art/rivals.png")
 const LAND = preload("res://art/crawlers.webp")
 const FLY = preload("res://art/hunters.webp")
 const MAPS = {
+	"cache": [preload("res://art/cache.webp"),Vector4(0,0,0.64,0.64)],
 	"hound": [LAND,Vector4(0,0,1.71,1.71),Rect2(0,0,1024,1024)],
 	"borer": [LAND,Vector4(0,0,1.71,1.71),Rect2(1024,0,1024,1024)],
 	"scuttle": [LAND,Vector4(0,0,1.71,1.71),Rect2(0,1024,1024,1024)],

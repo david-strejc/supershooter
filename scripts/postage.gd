@@ -44,15 +44,15 @@ func icon(ui,id,x,y,size):
 	ui.draw_texture_rect_region(STAMPS,Rect2(x,y,size,size),ui.game.kit.tile(id))
 
 func draw(ui,g):
-	ui.panel(706,365,520,322,Color(0.03,0.04,0.09,0.94))
-	ui.words("PRIORITY CONTRACT",750,407,27,ui.GOLD)
-	ui.words("Double kill points    /    -2 max HP until run ends",750,437,17,ui.CREAM)
-	ui.words("One stamp at a time. Replace once per sector.",750,464,17,ui.CREAM)
+	ui.card(Rect2(708,365,536,320))
+	ui.words("PRIORITY CONTRACT",750,407,27,ui.INK)
+	ui.words("Double kill points    /    -2 max HP until run ends",750,437,17,ui.SLATE)
+	ui.words("One stamp at a time. Replace once per sector.",750,464,17,ui.SLATE)
 	for i in 2:
 		var y = 486+i*92
 		var id = offers[i]
 		icon(ui,id,736,y,84)
 		var key = ["Q / LB","E / RB"][i] if not signed_here(g) else ("SIGNED" if id==active else "LOCKED")
-		ui.words(key+"    "+NAMES[id],830,y+21,19,ui.BLUE if active==id else ui.GOLD)
+		ui.words(key+"    "+NAMES[id],830,y+21,19,ui.GREEN if active==id else ui.HONEY)
 		for j in 2:
-			ui.words(PAYOFF[id][j],830,y+45+j*21,16,ui.CREAM,false)
+			ui.words(PAYOFF[id][j],830,y+45+j*21,16,ui.SLATE,false)

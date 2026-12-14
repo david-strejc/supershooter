@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+const UI = preload("overlay.gd")
+
 # Public board and release server; DISPATCH_SERVER points tests at a local dispatch server.
 var SERVER = OS.get_environment("DISPATCH_SERVER") if OS.has_environment("DISPATCH_SERVER") else "https://cartridgecode.com"
 var game
@@ -31,25 +33,62 @@ func button(title, action):
 	box.add_child(control)
 	return control
 
+func style(control):
+	var primary = control==send
+	var frame = StyleBoxFlat.new()
+	frame.bg_color = UI.GREEN if primary else Color("f5f8f6")
+	frame.set_corner_radius_all(8)
+	frame.set_border_width_all(1)
+	frame.border_color = UI.GREEN if primary else UI.LINE
+	frame.content_margin_left = 14
+	frame.content_margin_right = 14
+	frame.content_margin_top = 9
+	frame.content_margin_bottom = 9
+	control.add_theme_stylebox_override("normal",frame)
+	var focus = frame.duplicate()
+	focus.border_color = UI.GREEN
+	focus.bg_color = Color("0d493b") if primary else UI.MINT
+	for state in ["hover","pressed","focus"]:
+		control.add_theme_stylebox_override(state,focus)
+	for key in ["font_color","font_hover_color","font_focus_color","font_pressed_color"]:
+		control.add_theme_color_override(key,Color.WHITE if primary else UI.INK)
+	control.add_theme_color_override("font_placeholder_color",UI.SLATE)
+	control.add_theme_color_override("caret_color",UI.GREEN)
+
 func _ready():
 	layer = 8
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(shortcut)
 	shortcut.text = "Ctrl + B    /    Feedback & scores"
-	shortcut.position = Vector2(903,640)
-	shortcut.size = Vector2(342,43)
+	shortcut.position = Vector2(953,640)
+	shortcut.size = Vector2(291,43)
 	shortcut.focus_mode = Control.FOCUS_NONE
 	shortcut.pressed.connect(open)
 	add_child(panel)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	panel.color = Color("10101af5")
+	panel.color = UI.PAPER
+	var backdrop = TextureRect.new()
+	backdrop.texture = preload("res://art/depot.jpg")
+	backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	panel.add_child(backdrop)
+	var surface = Panel.new()
+	var frame = StyleBoxFlat.new()
+	frame.bg_color = UI.PAPER
+	frame.set_corner_radius_all(14)
+	frame.shadow_size = 8
+	frame.shadow_color = Color("10272838")
+	surface.add_theme_stylebox_override("panel",frame)
+	surface.position = Vector2(32,32)
+	surface.size = Vector2(672,656)
+	panel.add_child(surface)
 	panel.add_child(box)
-	box.position = Vector2(335,68)
+	box.position = Vector2(63,73)
 	box.size.x = 610
 	box.add_theme_constant_override("separation",10)
 	var title = Label.new()
 	title.text = "DISPATCH   /   PUBLIC BOARD"
-	title.add_theme_color_override("font_color",Color("ffbf24"))
+	title.add_theme_color_override("font_color",UI.INK)
 	title.add_theme_font_size_override("font_size",32)
 	box.add_child(title)
 	for item in ["Report a bug","Request a feature","Share score"]:
@@ -68,14 +107,17 @@ func _ready():
 	record = button("Record voice · 30 s, transcribed",toggle_record)
 	remove = button("Remove recording",discard)
 	var notice = Label.new()
+	notice.add_theme_color_override("font_color",UI.SLATE)
 	notice.text = "Text, voice transcripts and scores are public. Recordings are not kept."
 	box.add_child(notice)
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status.custom_minimum_size.y = 48
-	status.modulate = Color("56e6ed")
+	status.add_theme_color_override("font_color",UI.GREEN)
 	box.add_child(status)
 	send = button("Publish",submit)
 	cancel = button("Back   /   Esc",close)
+	for control in [category,message,alias_field,record,remove,send,cancel,shortcut]:
+		style(control)
 	add_child(request)
 	request.timeout = 20
 	request.max_redirects = 0
