@@ -5,9 +5,9 @@ var notice = ""
 var client = HTTPRequest.new()
 
 func check(server):
+	add_child(client)
 	if not OS.has_feature("template") or OS.get_name()!="Linux":
 		return
-	add_child(client)
 	client.max_redirects = 0
 	client.timeout = 12
 	client.body_size_limit = 4096
