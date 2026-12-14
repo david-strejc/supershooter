@@ -34,6 +34,7 @@ const FIELD = {
 	"express":["EXPRESS","Listen for the alarm and jump as this former medical train dives. Turn back and fire during its climb."],
 	"warden":["POSTMASTER","At the tower, the network's last guardian fills the air with rings of fourteen shots. Dash through a ring, then change weapons to earn the next dash."],
 }
+static var BOOK = FIELD.merged(preload("patrol.gd").GUIDE)
 const POWER = ["OVERDRIVE","RUSH","BARRIER","SIPHON"]
 const EFFECTS = {
 	"OVERDRIVE":"Deal 40% more damage for 8 seconds.",

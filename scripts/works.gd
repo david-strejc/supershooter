@@ -56,12 +56,12 @@ func build(g):
 	# Its cable grade follows the terrain at both ends of each span.
 	var last
 	for i in range(-1,ceili(g.finish/24.0)+2):
-		var x = i*24.0
+		var x = i*24.0-6
 		var h = maxf(0,g.floor_at(x,30))
-		var at = Vector3(x,h+7+2.7*sin(i*1.73),-16+2*cos(i*2.35))
+		var at = Vector3(x,h+7+2.7*sin(i*1.73),-18+2*cos(i*2.35))
 		var station = s.joint(s.stage,at)
 		station.rotation.y = 0.47*sin(i+g.sector)
-		s.box(station,Vector3(0,-13,0),Vector3(1.15,27,1.15),STEEL)
+		s.box(station,Vector3(0,-13,0),Vector3(0.47,27,0.59),STEEL)
 		s.box(station,Vector3.ZERO,Vector3(3.2,0.46,2.4),BRASS)
 		if last!=null:
 			var delta = at-last

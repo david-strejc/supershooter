@@ -304,6 +304,47 @@ func reactions():
 	game.equip(0)
 	game.start_level(false)
 
+func new_patrols():
+	game.start_level(false)
+	var species = game.Patrol.GROUND + game.Patrol.AIR
+	for i in species.size():
+		var kind = species[i]
+		var found = game.foes.filter(func(e): return e.type==kind)
+		check(not found.is_empty(),"First route includes "+kind)
+		if found.is_empty():
+			continue
+		var e = found.front()
+		check(not e.joints.is_empty(),"Articulated "+kind)
+		var center = e.p+Vector2(-2,0)
+		e.timer = 0.4
+		game.tick_patrol(e,center,0.01)
+		check(e.lock!=Vector2.ZERO,"Telegraph "+kind)
+		e.timer = -0.3
+		game.tick_patrol(e,center,0.01)
+		if kind in ["hound","kitehawk"]:
+			check(e.p.distance_to(e.start)>0.5,"Pounce "+kind)
+		elif kind=="weaver":
+			check(game.mines.size()==2,"Paired mines")
+		else:
+			check(game.shots.size()==[0,2,2,0,0,8,4,3][i],"Pattern "+kind)
+		game.shots.clear()
+		game.Patrol.animate(e,0.5)
+		e.node.position = Vector3(1+i%4*3.1,1.3+3*(i/4),0)
+		e.node.rotation.y = 0
+	game.hud.hide()
+	game.scene.hero.hide()
+	await capture("patrols")
+	game.hud.show()
+	game.start_level(false)
+	game.health = 1
+	game.hurt()
+	ticks(16)
+	check(game.collapse>0 and game.blasts.size()>=5,"Courier collapse")
+	await capture("collapse")
+	ticks(70)
+	check(game.mode==game.Mode.DOWN and not game.scene.hero.visible,"Death animation ends")
+	tap(KEY_R)
+
 func sockets():
 	game.start_level(false)
 	var kit = game.kit
@@ -955,6 +996,7 @@ func run():
 	await builds()
 	await arsenal()
 	await sockets()
+	await new_patrols()
 	await reactions()
 	await tandem()
 	variants()

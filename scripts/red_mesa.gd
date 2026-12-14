@@ -81,7 +81,7 @@ func collapse(g,span,deck):
 	var wreckage = g.scene.joint(deck,Vector3.ZERO)
 	wreckage.name = "Wreckage"
 	for enemy in g.foes:
-		if enemy.hp>0 and enemy.type in g.D.GROUND and enemy.home.x>span.x and enemy.home.x<span.y:
+		if enemy.hp>0 and (enemy.type in g.D.GROUND or enemy.type in g.Patrol.GROUND) and enemy.home.x>span.x and enemy.home.x<span.y:
 			enemy.hp = 0
 			enemy.node.reparent(wreckage)
 	for i in range(g.drops.size()-1,-1,-1):

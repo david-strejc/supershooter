@@ -1,5 +1,6 @@
 extends Node3D
 
+const Patrol = preload("patrol.gd")
 const D = preload("dispatch.gd")
 # Simulation coordinates use the 3D world's positive Y for elevation.
 const CHEST = Vector2(0,1)
@@ -21,6 +22,7 @@ enum Mode { TITLE, RUN, PAUSE, DOWN, TRANSIT, END }
 
 var arsenal = Rack.new()
 var shield = 0
+var collapse = 0.0
 var team = preload("tandem.gd").new()
 var postage = preload("postage.gd").new()
 var works
@@ -143,7 +145,7 @@ func _input(e):
 		shooting = false
 		return
 	if archive:
-		var count = D.RECORDS.size()+D.LETTERS.size()+D.FIELD.size()+3
+		var count = D.RECORDS.size()+D.LETTERS.size()+D.BOOK.size()+3
 		if key in [KEY_LEFT,KEY_A] or pad==JOY_BUTTON_LEFT_SHOULDER:
 			page = posmod(page-1,count)
 		if key in [KEY_RIGHT,KEY_D] or accept or pad==JOY_BUTTON_RIGHT_SHOULDER:
@@ -247,6 +249,8 @@ func start_level(saved):
 	salvage.reset(self)
 	arsenal = Rack.new()
 	shield = 0
+	collapse = 0
+	scene.hero.scale = Vector3.ONE
 	team = preload("tandem.gd").new()
 	scene.slash = 0
 	defeated = false
@@ -342,6 +346,7 @@ func start_level(saved):
 		canyon.setup(self)
 	works = preload("works.gd").new()
 	works.build(self)
+	Patrol.populate(self)
 	salvage.place(self)
 	var guardian = Canyon.SKINS[sector] if canyon else ["sorter","express","warden"][level]
 	duel = preload("duel.gd").new(level,sector)
@@ -374,9 +379,10 @@ func spawn(kind, p, left, right):
 	var hp = (1100+level*580) if elite else (56 if kind=="wheel" else 45)+level*14+sector*4
 	if kind in ["bulwark","kestrel"]:
 		hp = (129 if kind=="bulwark" else 85)+level*22+sector*4
-	var enemy = {"hit_time":-1.0,"total":0,"tint":GOLD,"mark_until":0.0,"cut_mark":false,"node":scene.model(scene.stage,kind,v3(p)),"type":kind,"p":p,"home":p,
+	var enemy = {"start":p,"goal":p,"hit_time":-1.0,"total":0,"tint":GOLD,"mark_until":0.0,"cut_mark":false,"node":scene.model(scene.stage,kind,v3(p)),"type":kind,"p":p,"home":p,
 		"left":left,"right":right,"hp":hp,"max":hp,"timer":maxf(0.49,1.1-sector*0.09),"flash":0.0,"dir":-1,
 		"poison":0,"primer":-1,"effect":-1,"remaining":0.0,"pulse":0.0,"lock":Vector2.ZERO,"tag":0.0,"radius":1.23 if elite else 0.59,"stun":0.0,"pattern":0}
+	Patrol.rig(enemy)
 	foes.append(enemy)
 	return enemy
 
@@ -494,17 +500,17 @@ func burst(p,color,count):
 		var d = Vector2.from_angle(randf()*TAU)
 		line(p+d*0.11,p+d*randf_range(0.22,1.06),color,randf_range(0.085,0.24),randf_range(2,7))
 
-func explode(at, big = false):
+func explode(at, big = false, plasma = false):
 	var count = 18 if big else 7
 	for i in count:
 		var chip = scene.box(scene.stage,v3(at),Vector3(0.126,0.082,0.117),[GOLD,RED,Color("483335")][i%3])
 		var impulse = Vector3(randf_range(-6,6),randf_range(1,8),randf_range(-2,2))
 		debris.append([chip,impulse,randf_range(0.28,0.62)])
-	blasts.append([at,0.0,2.1 if big else 1.0])
+	blasts.append([at,0.0,2.1 if big else 1.0,plasma])
 	sound.play_fx("boom",-6.5,0.72 if big else randf_range(0.93,1.15))
 	if big:
 		for i in 4:
-			blasts.append([at+Vector2.from_angle(i*1.67)*1.32,-0.076*(i+1),1.25])
+			blasts.append([at+Vector2.from_angle(i*1.67)*1.32,-0.076*(i+1),1.25,i%2==0])
 		sound.play_fx("alarm",-9,0.6)
 
 func tick_blasts(dt):
@@ -546,6 +552,8 @@ func damage(enemy, amount, color, from_gun = true, blade = false, source = -1, v
 		boost *= 1.15
 	if enemy!=boss and enemy.type=="bastion" and enemy.dir*(position2.x-enemy.p.x)>0 and not blade and weapon%5!=2 and enemy.stun<=0:
 		boost *= 0.3
+	if enemy.type=="scuttle" and from_gun and enemy.timer>0.55 and enemy.stun<=0 and enemy.effect!=1:
+		boost *= 0.44
 	if from_gun or blade:
 		boost *= team.multiplier(self,enemy,blade)*salvage.power(weapon)
 	if from_gun:
@@ -575,6 +583,9 @@ func damage(enemy, amount, color, from_gun = true, blade = false, source = -1, v
 	line(hit,hit,color,0.085,(-44 if blade else -74) if enemy.hp>0 else (-72 if blade else -131))
 	burst(hit,color,3)
 	if enemy.hp<=0:
+		for part in enemy.node.find_children("*","MeshInstance3D",true,false).slice(0,4):
+			part.reparent(scene.stage)
+			debris.append([part,Vector3(randf_range(-6,6),randf_range(3,9),randf_range(-3,4)),randf_range(0.26,0.55)])
 		enemy.node.hide()
 		kit.kills += 1
 		arsenal.focus = minf(1,arsenal.focus+(0.14 if blade else 0.045))
@@ -591,7 +602,7 @@ func damage(enemy, amount, color, from_gun = true, blade = false, source = -1, v
 			postage.rally = 0
 			sound.play_fx("save")
 		score += (500 if enemy==boss else 50)*maxi(1,chain)*(2 if postage.active>=0 else 1)
-		explode(enemy.p,enemy==boss)
+		explode(enemy.p,enemy==boss,blade or enemy.type in Patrol.AIR or enemy.effect in [0,1,3])
 		burst(enemy.p,GOLD,16)
 		hit_stop = 0.045
 		sound.play_fx("break")
@@ -676,10 +687,16 @@ func hurt(status = ""):
 	burst(position2+CHEST,RED,14)
 	if health<=0:
 		mode = Mode.DOWN
+		collapse = 0.62
+		explode(position2+CHEST,true,true)
+		scene.hero.show()
 		shooting = false
 
 func tick_patrol(enemy, center, dt):
 	var kind = enemy.type
+	if kind in Patrol.GUIDE:
+		Patrol.tick(self,enemy,center,dt)
+		return
 	if kind in ["bulwark","kestrel"]:
 		team.patrol(self,enemy,center,dt)
 		return
@@ -838,9 +855,10 @@ func tick_enemies(dt):
 				tick_boss(enemy,center,dt)
 			else:
 				tick_patrol(enemy,center,dt)
+		Patrol.animate(enemy,clock)
 		enemy.node.position = v3(enemy.p)
 		enemy.node.scale = Vector3.ONE*((boss_scale() if enemy==boss else 1.0)+maxf(0,enemy.flash))
-		if enemy.stun>0 or (canyon and canyon.lane and (enemy.type in D.GROUND or enemy.type=="bulwark") and enemy!=boss):
+		if enemy.stun>0 or (canyon and canyon.lane and (enemy.type in D.GROUND or enemy.type in Patrol.GROUND or enemy.type=="bulwark") and enemy!=boss):
 			continue
 		if absf(center.x-enemy.p.x)<enemy.radius+0.21 and absf(center.y-enemy.p.y)<enemy.radius+0.56:
 			hurt()
@@ -882,6 +900,13 @@ func tick_enemies(dt):
 
 func _physics_process(dt):
 	if feedback.panel.visible:
+		return
+	if mode==Mode.DOWN and collapse>0 and not archive and not kit.active:
+		collapse = maxf(0,collapse-dt)
+		tick_blasts(dt)
+		scene.hero.scale = Vector3.ONE*maxf(0.01,smoothstep(0.22,0.62,collapse))
+		scene.hero.visible = collapse>0.22
+		scene.shadow.hide()
 		return
 	if mode!=Mode.RUN or archive or kit.active:
 		return

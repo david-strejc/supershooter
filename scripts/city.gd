@@ -4,6 +4,7 @@ extends RefCounted
 const HAZE = [Color("add6da"),Color("e4a181"),Color("427ba3")]
 const LANDMARKS = ["terminal","aqueduct","pump","windmill","spire","spillway","viaduct","kiln","antenna","orrery"]
 var groups = {}
+var cube
 var materials = {}
 var cache = {}
 var drives = []
@@ -19,9 +20,21 @@ func add(shape,at,tile,angles = Vector3.ZERO):
 	groups[tile].append_from(shape,0,Transform3D(Basis.from_euler(angles),at))
 
 func block(at,size,tile,angles = Vector3.ZERO):
-	var mesh = BoxMesh.new()
-	mesh.size = size
-	add(mesh,at,tile,angles)
+	# BoxMesh packs six faces into a 3x2 UV map. Give each face a whole tile.
+	if not cube:
+		var arrays = BoxMesh.new().get_mesh_arrays()
+		var uv = arrays[Mesh.ARRAY_TEX_UV]
+		for i in uv.size():
+			var n = arrays[Mesh.ARRAY_NORMAL][i].abs()
+			var p = arrays[Mesh.ARRAY_VERTEX][i]
+			uv[i] = Vector2(p.z if n.x>0.5 else p.x,p.z if n.y>0.5 else -p.y)+Vector2.ONE*0.5
+		arrays[Mesh.ARRAY_TEX_UV] = uv
+		cube = ArrayMesh.new()
+		cube.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	if not groups.has(tile):
+		groups[tile] = SurfaceTool.new()
+		groups[tile].begin(Mesh.PRIMITIVE_TRIANGLES)
+	groups[tile].append_from(cube,0,Transform3D(Basis.from_euler(angles)*Basis.from_scale(size),at))
 
 func drum(at,r,h,tile,top = -1.0,rot = Vector3.ZERO):
 	var mesh = CylinderMesh.new()
@@ -168,17 +181,17 @@ func build(g):
 	landmark = LANDMARKS[g.sector]
 	var theme = ["terminal","kiln","orrery"][district]
 	for i in range(-1,ceili(g.finish/21.0)+1):
-		var x = 10+i*21
+		var x = 13+i*21
 		var height = maxf(0,g.floor_at(x,30))
 		var kind = [landmark,theme,LANDMARKS[(g.sector+3+district)%10],theme][posmod(i,4)]
-		var at = Vector3(x,height-0.5,-21.0 if i%2==0 else -35.0)
+		var at = Vector3(x,height-1.6,-25.5 if i%2==0 else -39.0)
 		var hall = place(g.scene.stage,kind,at)
 		hall.rotation.y = sin(i*1.7+0.27)*0.36
-		hall.scale = Vector3.ONE*(0.94+0.11*cos(i*2.6))
+		hall.scale = Vector3.ONE*(0.86+0.08*cos(i*2.6))
 		if kind in ["terminal","orrery"]:
 			drives.append([place(hall,"hands",Vector3(0,1.74,5.31)),-0.14])
 		if kind=="orrery" or district==2 and i%2:
-			drives.append([place(hall,"globe",Vector3(5,6,3)),0.53])
+			drives.append([place(hall,"globe",Vector3(5,5,3)),0.53])
 		elif kind in ["pump","windmill","kiln","spillway","antenna"]:
 			drives.append([place(hall,"rotor",Vector3(0,1,3)),0.46 if kind=="pump" else -0.7])
 		var span = place(g.scene.stage,"viaduct" if district else "aqueduct",Vector3(x,-5+sin(i)*3,-45))

@@ -77,10 +77,10 @@ func archive():
 		var i = index-D.RECORDS.size()
 		entry = D.LETTERS[i] if game.letters.has(i) else ["MISSING LETTER","Check the upper path in "+game.ROUTES[i/2]+", near route marker "+str(D.FRAGMENTS[i/2][i%2])+". Look for a cream envelope with a red wax seal."]
 		section = "RECOVERED MAIL   /   %d OF 6" % game.letters.size()
-	elif index<D.RECORDS.size()+D.LETTERS.size()+D.FIELD.size():
-		var kind = D.FIELD.keys()[index-D.RECORDS.size()-D.LETTERS.size()]
+	elif index<D.RECORDS.size()+D.LETTERS.size()+D.BOOK.size():
+		var kind = D.BOOK.keys()[index-D.RECORDS.size()-D.LETTERS.size()]
 		section = "FIELD GUIDE   /   DISPATCH MACHINES"
-		entry = D.FIELD[kind]
+		entry = D.BOOK[kind]
 		var skin = game.scene.Skins.MAPS.get(kind)
 		var sheet = skin[0] if skin else preload("res://art/air.png") if kind in D.AIR else preload("res://art/ground.png")
 		var slot = game.scene.Skins.PATROL_TILE.get(kind,0)
@@ -89,14 +89,14 @@ func archive():
 			crop = skin[2]
 		panel(792,153,370,370,DARK)
 		draw_texture_rect_region(sheet,Rect2(812,173,330,330),crop)
-	elif index==D.RECORDS.size()+D.LETTERS.size()+D.FIELD.size():
+	elif index==D.RECORDS.size()+D.LETTERS.size()+D.BOOK.size():
 		section = "FIELD GUIDE   /   SUPPLIES"
 		entry = ["POWER CELLS",""]
 		for effect in D.POWER:
 			entry[1] += effect+"   "+D.EFFECTS[effect]+"\n"
 		entry[1] += "\nEvery cell removes all negative effects. Medical bags restore two health cells."
 		draw_texture_rect(preload("res://art/loot.png"),Rect2(786,135,360,360),false)
-	elif index==D.RECORDS.size()+D.LETTERS.size()+D.FIELD.size()+1:
+	elif index==D.RECORDS.size()+D.LETTERS.size()+D.BOOK.size()+1:
 		section = "FIELD GUIDE   /   GRENADES"
 		entry = ["PRIME AND FINISH","C selects a grenade. F throws it while you keep firing. You have 3.2 seconds to finish the combo.\n\nRime + Buckshot shatters frozen targets. Arc + Volt conducts further. Cinder + Zipline ignites burning foes. Gravity + Comet draws enemies together for an implosion. Shatter and Implosion return a second of cooldown."]
 		draw_texture_rect(preload("res://art/cores.png"),Rect2(786,135,360,360),false)
@@ -107,7 +107,7 @@ func archive():
 	words(section,79,112,23,DARK)
 	words(entry[0],64,217,38,CREAM)
 	paragraph(entry[1],281)
-	words("%02d  /  %02d" % [index+1,D.RECORDS.size()+D.LETTERS.size()+D.FIELD.size()+3],70,595,22,BLUE)
+	words("%02d  /  %02d" % [index+1,D.RECORDS.size()+D.LETTERS.size()+D.BOOK.size()+3],70,595,22,BLUE)
 	words("A  /  D    TURN PAGE             I    CLOSE ARCHIVE",70,650,19,GOLD)
 
 func status_strip():
@@ -197,7 +197,12 @@ func _draw():
 		var frame = mini(7,int(blast[1]/0.07))
 		var radius = 64*blast[2]
 		var point = project(blast[0])+Vector2(0,-29*blast[1])
-		draw_texture_rect_region(preload("res://art/blast.png"),Rect2(point-Vector2.ONE*radius,Vector2.ONE*radius*2),Rect2((frame%4)*336,(frame/4)*378,336,378))
+		var atlas = preload("res://art/blast2.webp") if blast[3] else preload("res://art/blast.png")
+		var cell = atlas.get_size()/Vector2(4,2)
+		draw_texture_rect_region(atlas,Rect2(point-Vector2.ONE*radius,Vector2.ONE*radius*2),Rect2(Vector2(frame%4,frame/4)*cell,cell))
+		if blast[1]<0.21:
+			var u = blast[1]/0.21
+			draw_arc(point,radius*(0.24+u),0,TAU,32,Color(BLUE if blast[3] else GOLD,0.7*(1-u)),4*(1-u),true)
 	for mine in g.mines:
 		var at = project(g.mine_impact(mine))
 		draw_arc(at,100,0,TAU,40,GOLD,3,true)
@@ -228,7 +233,7 @@ func _draw():
 			words("BLADE" if needs_blade else "GUN",point.x-25,point.y-31,14,color)
 		if enemy.mark_until>g.clock and enemy.cut_mark!=g.scene.melee:
 			draw_arc(project(enemy.p),enemy.radius*72,0,TAU*(enemy.mark_until-g.clock)/g.team.WINDOW,32,GOLD,4,true)
-		if enemy.lock!=Vector2.ZERO:
+		if enemy.lock!=Vector2.ZERO and enemy.type not in ["medusa","scuttle","borer","weaver","oracle","dirigible"]:
 			draw_line(project(enemy.p),project(enemy.p+enemy.lock*18),RED,2,true)
 		if enemy.remaining>0:
 			var radius = enemy.radius*(83+5*sin(g.clock*12))
@@ -388,6 +393,8 @@ func _draw():
 		if not near_gun and g.clock>1.7 and g.clock<5.4 and g.position2.x>=8:
 			panel(396,642,591,42,Color(0.06,0.05,0.12,0.86))
 			words(("KITE   /   " if g.scene.melee else "ROOK   /   ")+(g.Canyon.GOALS[g.sector] if g.canyon else D.QUOTES[g.level]),411,669,15,CREAM,false)
+		return
+	if g.collapse>0.18:
 		return
 	draw_rect(Rect2(0,0,1280,720),Color(0.04,0.03,0.13,0.83))
 	dispatch_hint()

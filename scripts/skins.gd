@@ -2,7 +2,17 @@
 # rectangle to model-local XY (centre and full width/height in metres).
 const ROOK = preload("res://art/rook_parts.png")
 const RIVALS = preload("res://art/rivals.png")
+const LAND = preload("res://art/crawlers.webp")
+const FLY = preload("res://art/hunters.webp")
 const MAPS = {
+	"hound": [LAND,Vector4(0,0,1.71,1.71),Rect2(0,0,1024,1024)],
+	"borer": [LAND,Vector4(0,0,1.71,1.71),Rect2(1024,0,1024,1024)],
+	"scuttle": [LAND,Vector4(0,0,1.71,1.71),Rect2(0,1024,1024,1024)],
+	"weaver": [LAND,Vector4(0,0,1.71,1.71),Rect2(1024,1024,1024,1024)],
+	"kitehawk": [FLY,Vector4(0,0,1.71,1.71),Rect2(0,0,1024,1024)],
+	"medusa": [FLY,Vector4(0,0,1.71,1.71),Rect2(1024,0,1024,1024)],
+	"oracle": [FLY,Vector4(0,0,1.71,1.71),Rect2(0,1024,1024,1024)],
+	"dirigible": [FLY,Vector4(0,0,1.71,1.71),Rect2(1024,1024,1024,1024)],
 	"fascia": [preload("res://art/edge.jpg"),Vector4(0,0.042,4,0.56)],
 	"rook": [preload("res://art/rook.png"),Vector4(0.023,1.44,1.165,1.51)],
 	"gauntlet": [ROOK,Vector4(0.279,-0.099,0.96,0.764),Rect2(0,0,1024,1024)],
