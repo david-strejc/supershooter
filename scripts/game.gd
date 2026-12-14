@@ -440,6 +440,8 @@ func move_player(dt, axis, held, down):
 		double_jump = true
 		kit.refill()
 		dash = 0
+		# Recovery teleports to a ledge, sometimes several storeys above the pit.
+		scene.follow(0,position2,true,finish)
 
 func line(a,b,color,life,width,from_gun = false):
 	effects.append([a,b,color,life,life,width,slot if from_gun else -1])

@@ -73,6 +73,12 @@ func steady_camera():
 	check(game.position2.x<game.check_x and camera.transform.is_equal_approx(raised),"Reversing and releasing inside the dead zone preserves framing")
 	game.start_level(false)
 	check(camera.transform.is_equal_approx(initial),"Retry resets camera without drifting")
+	game.start_level(true)
+	game.position2 = Vector2(142,-4.1)
+	game.scene.follow(0,game.position2,false,game.finish)
+	ticks(1)
+	check(game.grounded and game.position2.y==10 and camera.is_position_in_frustum(game.scene.hero.position+Vector3.UP*2),"Ledge recovery reframes immediately")
+	game.start_level(false)
 
 func handling():
 	key(KEY_D)
@@ -380,6 +386,7 @@ func campaign():
 		var high_chain = 0
 		var max_step = Vector2.ZERO
 		var last = camera.position
+		var last_pos = game.position2
 		for i in 9000:
 			if game.mode!=game.Mode.RUN or (continuing and game.sector!=section):
 				break
@@ -466,7 +473,9 @@ func campaign():
 				return
 			if game.sector==section and game.mode==game.Mode.RUN:
 				var step = (camera.position-last).abs()
-				max_step = max_step.max(Vector2(step.x,step.y))
+				if game.position2.distance_to(last_pos)<1:
+					max_step = max_step.max(Vector2(step.x,step.y))
+				last_pos = game.position2
 				last = camera.position
 				var feet = game.scene.hero.position
 				if feet.y>=0 and (not camera.is_position_in_frustum(feet) or not camera.is_position_in_frustum(feet+Vector3.UP*2)):
@@ -484,6 +493,7 @@ func campaign():
 		key(KEY_D,false)
 		key(KEY_J,false)
 		print("Camera peak step at 120 Hz in sector ",section_index,": ",max_step)
+		check(max_step.x<0.30 and max_step.y<0.30,"Continuous camera travel stays below 36 m/s")
 		if game.mode==game.Mode.DOWN or (continuing and game.sector==section):
 			print("Pilot stopped ",game.position2," guard ",game.duel.attack," cleared ",game.duel.cleared," misses ",game.duel.failures," gap ",next_gap," grounded ",game.grounded)
 		print("Section ",section_index," duration ",game.elapsed-previous," X ",game.position2.x," HP ",game.health," boss ",game.boss.hp," chain ",high_chain," time ",game.elapsed)
