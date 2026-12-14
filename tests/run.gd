@@ -269,6 +269,102 @@ func builds():
 	game.equip(0)
 	game.start_level(false)
 
+func arsenal():
+	game.start_level(false)
+	var rack = game.arsenal
+	var s = game.scene
+	var victim = game.foes[0]
+	var origin = game.position2+Vector2(0,1.27)
+	check(rack.DATA.size()==40 and game.team.BLADE==rack.DATA.size(),"Forty guns and separate katana")
+	var names = {}
+	for id in rack.DATA.size():
+		var entry = rack.DATA[id]
+		names[entry[0]] = true
+		victim.hp = 5000
+		victim.p = origin+Vector2(2,0)
+		victim.effect = -1
+		victim.remaining = 0
+		victim.tag = 0
+		victim.stun = 0
+		game.chain = 0
+		game.last_slot = -1
+		game.equip(id)
+		game.effects.clear()
+		game.combat(0.01)
+		s.pose(0,game.position2,Vector2.ZERO,0,true,1,0,id,0,0,0)
+		check(s.guns[id].visible and s.guns[id].get_child_count()>0,"Rendered weapon "+entry[0])
+		rack.fire(game,origin,Vector2.RIGHT)
+		check(game.locks[id]>0 and game.salvage.stats(game,id)[3]>0,"Cooldown and DPS "+entry[0])
+		if id in rack.SEEKERS:
+			check(victim.hp==5000 and rack.missiles.size()==entry[rack.COUNT],"Launched "+entry[0])
+			game.equip(0)
+			for i in 36:
+				rack.guide(game,1.0/120)
+			check(rack.missiles.is_empty() and game.last_slot==id,"Missile retains source after swap")
+		check(victim.hp<5000,"Direct hit "+entry[0])
+		if id==5:
+			check(victim.hp==4972 and s.guns[id].get_child_count()==2,"Both pistols fire")
+		if id/5==2:
+			check(victim.effect==0 and victim.stun>0,"Freeze "+entry[0])
+		if id/5==3:
+			check(victim.effect==2 and victim.remaining>0,"Burn "+entry[0])
+		if id%5==3:
+			check(not game.blasts.is_empty(),"Explosion "+entry[0])
+			game.blasts.clear()
+	check(names.size()==40,"Distinct weapon names")
+	game.equip(0)
+	game.start_level(false)
+	key(KEY_B)
+	ticks(60)
+	check(game.arsenal.slow and game.clock<0.15 and game.arsenal.focus<0.81,"Bullet time slows world")
+	await capture("slow")
+	key(KEY_B,false)
+	ticks(1)
+	check(not game.arsenal.slow,"Bullet time releases")
+	tap(KEY_H)
+	for page in 8:
+		check(game.kit.page==page,"Read set "+str(page))
+		await capture("set"+str(page))
+		tap(KEY_D)
+	tap(KEY_D)
+	tap(KEY_1)
+	check(not game.kit.active and game.slot==5,"Equip dual pistols from arsenal")
+	ticks(1)
+	var camera = s.camera
+	var old = camera.transform
+	camera.position = s.hero.position+Vector3(1.7,1.6,4.7)
+	camera.look_at(s.hero.position+Vector3(0.34,1.21,0))
+	game.hud.hide()
+	await capture("dual")
+	game.hud.show()
+	camera.transform = old
+	tap(KEY_X)
+	check(game.slot==10,"Next rack")
+	game.equip(0)
+	game.start_level(false)
+	victim = game.foes[0]
+	victim.p = game.position2+Vector2(1.6,1)
+	game.health = 4
+	tap(KEY_TAB)
+	game.team.cut(game,game.position2+game.CHEST,Vector2.RIGHT)
+	game.team.tick(game,0.08)
+	check(victim.hp>0,"First cut")
+	game.team.tick(game,0.2)
+	game.team.cut(game,game.position2+game.CHEST,Vector2.RIGHT)
+	game.team.tick(game,0.08)
+	check(victim.hp<=0,"Second cut")
+	var drops = game.drops.filter(func(d): return d[2] is String and d[2] in ["heart","shield"])
+	check(drops.size()==2,"Katana kill drops both pickups")
+	game.tick_pickups(0.19)
+	await capture("vitals")
+	for i in 85:
+		game.tick_pickups(1.0/120)
+	check(game.health==5 and game.shield==1,"Recover both pickups")
+	game.hurt()
+	check(game.health==5 and game.shield==0,"Shield absorbs damage first")
+	tap(KEY_TAB)
+	game.start_level(false)
+
 func tandem():
 	game.start_level(false)
 	var team = game.team
@@ -306,9 +402,11 @@ func tandem():
 	key(KEY_J)
 	game.combat(0.01)
 	key(KEY_J,false)
+	check(ground.hp==hp,"Windup precedes contact")
+	team.tick(game,0.073)
 	check(ground.hp==hp-roundi(36*2.25*1.6*1.18) and game.chain==2 and team.callout>0,"Crosscut executes after gun mark")
 	check(is_equal_approx(game.charges.timer,2.35),"Crosscut grenade refund")
-	team.tick(game,0.11)
+	team.tick(game,0.01)
 	s.pose(0,before,game.speed,0,true,1,game.angle,game.slot,0,0,0)
 	await capture("crosscut")
 	tap(KEY_TAB)
@@ -319,6 +417,7 @@ func tandem():
 	team.tick(game,0.26)
 	game.shots.append([before+game.CHEST,Vector2.LEFT,1.0,""])
 	team.cut(game,before+game.CHEST,Vector2.RIGHT)
+	team.tick(game,0.14)
 	check(team.beat==0 and game.shots.is_empty(),"Third cut parries")
 	var chest = game.drops.filter(func(d): return d[2] is String and d[2]=="strongbox").front()
 	game.position2 = chest[0]-Vector2(0,0.47)
@@ -776,6 +875,7 @@ func run():
 	handling()
 	encounters()
 	await builds()
+	await arsenal()
 	await tandem()
 	variants()
 	await machinery()

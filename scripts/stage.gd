@@ -121,7 +121,11 @@ var coat
 var rigs = [[],[]]
 var melee = false
 var slash = 0.0
-var reverse = false
+var swing = 0
+var swing_time = 1.0
+var cut_angle = 0.0
+var cut_side = 1
+var trail = []
 
 func swap(kite):
 	melee = kite
@@ -249,7 +253,10 @@ func pose(dt, pos, velocity, floor_y, grounded, facing, angle, slot, recoil, das
 		hero.position.z += passage.lane_z
 	if mesa:
 		hero.position.z = mesa.depth(pos.x,false)+mesa.fork_z
-	hero.rotation.y = 0 if facing > 0 else PI
+	var side = cut_side if melee and slash>0 else facing
+	hero.rotation.y = 0 if side>0 else PI
+	body.rotation.y = 0
+	body.position.x = 0
 	hero.visible = invincible < 0.01 or dash > 0 or int(invincible*18)%3 != 1
 	shadow.visible = floor_y > -5
 	shadow.position = Vector3(pos.x,floor_y+0.017,hero.position.z)
@@ -274,12 +281,7 @@ func pose(dt, pos, velocity, floor_y, grounded, facing, angle, slot, recoil, das
 			shin.rotation.z = -1.32 if i else -0.86
 	aim.rotation.z = angle - body.rotation.z + recoil*0.05
 	if melee:
-		var sweep = (smoothstep(0,0.19,0.22-slash)*2-1)*(1 if reverse else -1)
-		var weight = smoothstep(0,0.07,slash)
-		rear_arm.rotation.z = -1.61
-		aim.rotation.z = lerpf(-0.32,angle+sweep*0.79,weight)-body.rotation.z
-		blade.rotation.z = lerpf(1.12,sweep*0.39,weight)
-		body.rotation.z -= weight*0.14
+		sword_pose(run,grounded)
 	support_arm.scale.x = 1.26 if slot==5 else 1.53
 	support_arm.rotation.z = 0.16 if slot==5 else 0.0
 	if not guns[slot]:
@@ -516,3 +518,36 @@ func skyline_models(length,horizon):
 				model(run,"main",Vector3(dx,-6,0)).rotation.z = PI/2
 			box(run,Vector3(dx,-9.6,0),Vector3(0.315,17.77,0.44),Color("35242d"),true)
 			box(run,Vector3(dx,-1.67,-1.39),Vector3(0.334,0.266,2.96),Color("472e2c"),true)
+
+func progress():
+	return 1.0-slash/swing_time
+
+func sword_pose(run,grounded):
+	# A brief coil, the pass through the target, then a weighted recovery.
+	var t = progress()
+	var wind = smoothstep(0,0.13,t)
+	var pass_through = smoothstep(0.13,0.45,t)
+	var weight = 1-smoothstep(0.55,1,t)
+	var direction = -1 if swing==1 else 1
+	var sweep = direction*lerpf(1.29,-1.34,pass_through)
+	var heavy = swing==2
+	var lunge = sin(PI*smoothstep(0.08,0.79,t))*(1.34 if heavy else 1.0)
+	var guard = -0.46+0.07*cos(stride)
+	var arm_angle = lerpf(guard,cut_angle+sweep*0.68,wind)
+	body.position.x = 0.16*lunge-0.045*wind*weight
+	body.position.y -= lunge*(0.14 if grounded else 0.035)
+	body.rotation.z += weight*wind*(0.11-0.34*pass_through)
+	body.rotation.y = weight*wind*direction*lerpf(-0.45,0.36,pass_through)
+	aim.rotation.z = lerpf(guard,arm_angle,weight)-body.rotation.z
+	blade.rotation.z = lerpf(1.12,0.32*sweep,weight*wind)
+	blade.rotation.x = direction*lunge*0.46
+	rear_arm.rotation.z = -1.93-0.74*lunge+0.23*run
+	scarf.rotation.z -= lunge*0.59
+	if grounded:
+		for i in 2:
+			legs[i][0].rotation.z += (0.36 if i else -0.56)*lunge
+			legs[i][1].rotation.z -= (0.56 if i else 0.13)*lunge
+	if t>=0.13 and t<0.56:
+		trail.append(blade.to_global(Vector3(1.83,0.16,0)))
+		if trail.size()>13:
+			trail.pop_front()

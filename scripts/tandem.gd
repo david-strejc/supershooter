@@ -1,6 +1,6 @@
 extends RefCounted
 
-const BLADE = preload("arsenal.gd").DATA.size()
+const BLADE = 40
 const CUTS = [36,48,88]
 const BEATS = [0.21,0.24,0.42]
 const REACH = 2.45
@@ -13,38 +13,63 @@ var callout = 0.0
 func swap(g):
 	g.scene.swap(not g.scene.melee)
 	g.scene.slash = 0
+	pending = false
+	g.scene.trail.clear()
 	g.recoil = 0
 	g.burst(g.position2+g.CHEST,g.CYAN if g.scene.melee else g.GOLD,9)
 	g.sound.play_fx("swap",-8,1.3 if g.scene.melee else 0.83)
 	g.scene.pose(0,g.position2,g.speed,g.floor_at(g.position2.x,g.position2.y),g.grounded,g.facing,g.angle,g.slot,0,g.dash,g.immune)
 
+var pending = false
+var direction = Vector2.RIGHT
+var bonus = 1.0
+
 func tick(g,dt):
 	recovery -= dt
 	reset -= dt
 	callout -= dt
-	g.scene.slash = maxf(0,g.scene.slash-dt)
+	var s = g.scene
+	s.slash = maxf(0,s.slash-dt)
+	if pending and s.progress()>=0.29:
+		pending = false
+		connect_cut(g)
 	if reset<=0:
 		beat = 0
 
-func cut(g,origin,direction):
+func cut(g,_origin,aim):
 	if recovery>0:
 		return
-	var finisher = beat==2
-	g.scene.reverse = beat==1
-	g.scene.slash = 0.22
-	recovery = BEATS[beat]*(0.7 if g.effects_active.has("RUSH") else 1.0)
+	var s = g.scene
+	s.swing = beat
+	s.swing_time = BEATS[beat]*(0.7 if g.effects_active.has("RUSH") else 1.0)
+	s.slash = s.swing_time
+	s.trail.clear()
+	s.cut_angle = atan2(aim.y,absf(aim.x))
+	s.cut_side = g.facing
+	direction = aim
+	pending = true
+	recovery = s.swing_time
 	reset = 0.79
-	g.sound.play_fx("cut",-7,[1.15,1.34,0.81][beat])
-	var bonus = 1.75 if g.salvage.counter>0 else 1.0
+	bonus = 1.75 if g.salvage.counter>0 else 1.0
 	g.salvage.counter = 0
+	g.sound.play_fx("cleave" if beat==2 else "cut",-7,[1.15,1.34,0.89][beat])
+	beat = (beat+1)%3
+
+func connect_cut(g):
+	var origin = g.position2+Vector2(0,1.27)
+	var index = g.scene.swing
+	var finisher = index==2
+	var tint = g.GOLD if finisher else g.CYAN
 	for enemy in g.foes:
 		var delta = enemy.p-origin
 		if enemy.hp<=0 or delta.length()>REACH+enemy.radius or delta.dot(direction)< -0.25:
 			continue
-		g.damage(enemy,CUTS[beat]*bonus,g.CYAN,false,true)
+		g.damage(enemy,CUTS[index]*bonus,tint,false,true)
 		if enemy!=g.boss:
 			enemy.stun = maxf(enemy.stun,0.36 if finisher else 0.09)
-		g.hit_stop = maxf(g.hit_stop,0.05 if finisher else 0.018)
+		var tangent = direction.rotated(0.82 if index==1 else -0.82)
+		g.line(enemy.p-tangent,enemy.p+tangent,tint,0.115,8)
+		g.hit_stop = maxf(g.hit_stop,0.057 if finisher else 0.024)
 	if finisher:
 		for i in range(g.shots.size()-1,-1,-1):
 			var shot = g.shots[i]
@@ -52,7 +77,6 @@ func cut(g,origin,direction):
 				g.burst(shot[0],g.CYAN,6)
 				g.shots.remove_at(i)
 				g.dash_lock = 0
-	beat = (beat+1)%3
 
 func multiplier(g,enemy,blade):
 	var scale = 1.0
@@ -68,22 +92,32 @@ func multiplier(g,enemy,blade):
 	enemy.cut_mark = blade
 	return scale
 
+const STREAKS = preload("res://art/slashed.webp")
+
 func draw_arc(ui,g):
-	if not g.scene.melee or g.scene.slash<=0:
+	var s = g.scene
+	if not s.melee or s.slash<=0:
 		return
-	var t = 1-g.scene.slash/0.22
-	var center = g.position2+Vector2(0,1.27)
-	var sweep = (1 if g.scene.reverse else -1)
-	var previous
-	for i in 19:
-		var p = i/18.0
-		var angle = g.angle+sweep*lerpf(-1.16,1.16,smoothstep(0,0.86,maxf(0,t-0.48*(1-p))))
-		var point = ui.project(center+Vector2(g.facing*cos(angle),sin(angle))*REACH)
-		if i:
-			var width = (0.4+sin(p*PI))*smoothstep(0,0.28,1-t)
-			ui.draw_line(previous,point,Color(0.06,0.85,1,0.43),19*width,true)
-			ui.draw_line(previous,point,Color("d4ffff"),5*width,true)
-		previous = point
+	var t = s.progress()
+	var fade = smoothstep(0.12,0.31,t)*(1-smoothstep(0.44,0.86,t))
+	if fade<=0:
+		return
+	var pivot = s.camera.unproject_position(s.aim.global_position)
+	var radius = pivot.distance_to(s.camera.unproject_position(s.aim.global_position+Vector3.RIGHT*REACH))
+	var size = radius*(2.85 if s.swing==2 else 2.45)
+	var tile = 3 if g.arsenal.slow else s.swing
+	var flip_y = 1 if s.swing==1 else -1
+	ui.draw_set_transform(pivot,-s.cut_angle*s.cut_side,Vector2(s.cut_side,flip_y))
+	var dst = Rect2(-size*0.41,-size*0.5,size,size)
+	var src = Rect2((tile%2)*1024,(tile/2)*1024,1024,1024)
+	ui.draw_texture_rect_region(STREAKS,dst,src,Color(1,1,1,fade))
+	ui.draw_set_transform(Vector2.ZERO)
+	for i in range(1,s.trail.size()):
+		var tail = s.camera.unproject_position(s.trail[i-1])
+		var tip = s.camera.unproject_position(s.trail[i])
+		var weight = fade*float(i)/s.trail.size()
+		ui.draw_line(tail,tip,Color(g.GOLD if s.swing==2 else g.CYAN,weight*0.58),15*weight,true)
+		ui.draw_line(tail,tip,Color(1,1,1,weight),3.7*weight,true)
 
 func patrol(g,enemy,center,dt):
 	var delta = center-enemy.p
