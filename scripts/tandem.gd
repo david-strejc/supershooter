@@ -12,6 +12,7 @@ var callout = 0.0
 
 func swap(g):
 	g.scene.swap(not g.scene.melee)
+	g.scene.flourish = 0.23
 	g.scene.slash = 0
 	pending = false
 	g.scene.trail.clear()

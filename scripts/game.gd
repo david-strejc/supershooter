@@ -89,6 +89,7 @@ var last_slot = -1
 var mouse_aim = false
 var shooting = false
 var muted = false
+var show_rate = false
 var perk = -1
 var power = 1.0
 var dash_delay = 0.52
@@ -156,6 +157,8 @@ func _input(e):
 	if key == KEY_M:
 		muted = not muted
 		AudioServer.set_bus_mute(0,muted)
+	if key==KEY_F3:
+		show_rate = not show_rate
 	if key == KEY_F11:
 		var window = get_window()
 		window.mode = Window.MODE_WINDOWED if window.mode==Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
@@ -675,6 +678,7 @@ func hurt(status = ""):
 	if status!="":
 		effects_active[status] = 3.0 if status=="JAM" else 4.0
 	immune = 1.08
+	scene.flinch = 0.25
 	if postage.active==postage.HEART and cost>absorbed:
 		postage.rally = 2.0
 	chain = 0

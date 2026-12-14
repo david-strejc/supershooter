@@ -21,6 +21,13 @@ var aim
 var legs = []
 var shadow
 var stride = 0.0
+var breath = 0.0
+var compression = 0.0
+var last_vertical = 0.0
+var flourish = 0.0
+var flinch = 0.0
+var step_phase = 0.0
+var batched = 0
 var focus = Vector2.ZERO
 var portal
 var portal_skin
@@ -242,7 +249,9 @@ func make_hero():
 	rigs[1].append(blade)
 	swap(false)
 	guns.resize(Rack.DATA.size())
-	dust = sprite(hero,preload("res://art/dust.png"),Vector3(-0.88,0.22,0),1.88,1)
+	dust = sprite(hero,preload("res://art/gust.webp"),Vector3(-0.88,0.57,0),6.4,1)
+	dust.hframes = 4
+	dust.vframes = 2
 	shadow = MeshInstance3D.new()
 	var disc = CylinderMesh.new()
 	disc.height = 0.013
@@ -256,6 +265,18 @@ func make_hero():
 func pose(dt, pos, velocity, floor_y, grounded, facing, angle, slot, recoil, dash, invincible):
 	var run = minf(1,absf(velocity.x)/8.0)
 	stride += dt*run*19.0
+	breath += dt*3.6
+	flourish = maxf(0,flourish-dt)
+	flinch = maxf(0,flinch-dt)
+	compression = maxf(0,compression-dt*5.7)
+	if grounded and last_vertical< -4:
+		compression = minf(1,-last_vertical/16)
+		step_phase = 0
+	last_vertical = velocity.y
+	var impact = sin(compression*PI)
+	var air = clampf(velocity.y/14.0,-1,1)
+	var idle = (1-run)*sin(breath)
+	var tag_turn = sin(flourish*PI/0.23)
 	hero.position = world(pos)
 	if passage:
 		hero.position.z += passage.lane_z
@@ -268,13 +289,17 @@ func pose(dt, pos, velocity, floor_y, grounded, facing, angle, slot, recoil, das
 	hero.visible = invincible < 0.01 or dash > 0 or int(invincible*18)%3 != 1
 	shadow.visible = floor_y > -5
 	shadow.position = Vector3(pos.x,floor_y+0.017,hero.position.z)
-	dust.visible = grounded and run>0.38
-	dust.modulate.a = 0.49+0.28*cos(stride*2)
-	dust.position.x = -1.03+0.13*sin(stride*2)
-	coat.rotation.z = -0.5*run+0.07*sin(stride)
-	scarf.rotation.z = 0.11*sin(stride)-0.07+0.8*(1-run)
-	body.position.y = -0.052*absf(sin(stride))*run if grounded else -0.08
-	body.rotation.z = -0.065*run
+	dust.visible = grounded and (run>0.38 or compression>0)
+	step_phase = fposmod(step_phase+dt*(3.25+run),1)
+	dust.frame = int(step_phase*8)
+	dust.modulate.a = 0.68 if dash>0 or compression>0 else 0.39
+	dust.position.x = -0.41-step_phase*1.1
+	dust.scale = Vector3.ONE*(1.3 if dash>0 else 0.84)
+	coat.rotation.z = -0.5*run+0.12*sin(stride)+0.21*air+0.07*idle
+	scarf.rotation.z = 0.16*sin(stride+breath)-0.07+0.8*(1-run)+0.41*air
+	body.position.y = (-0.052*absf(sin(stride))*run if grounded else -0.08)-0.14*impact+0.021*idle
+	body.rotation.z = -0.095*run-0.09*impact+0.023*idle+0.38*flinch+0.054*recoil
+	body.rotation.y = -0.34*tag_turn+0.11*run*sin(stride)
 	if dash > 0:
 		body.position.y -= 0.27
 		body.rotation.z = -0.31
@@ -286,8 +311,12 @@ func pose(dt, pos, velocity, floor_y, grounded, facing, angle, slot, recoil, das
 		shin.rotation.z = -0.33 - maxf(0,-cos(stride+i*PI))*1.21*run
 		if not grounded or dash > 0:
 			thigh.rotation.z = 1.23 if i else -0.32
-			shin.rotation.z = -1.32 if i else -0.86
-	aim.rotation.z = angle - body.rotation.z + recoil*0.05
+			shin.rotation.z = (-1.32 if i else -0.86)-0.38*air
+			thigh.rotation.z += air*(0.39 if i else 0.54)
+		else:
+			thigh.rotation.z += 0.34*impact
+			shin.rotation.z -= 0.65*impact
+	aim.rotation.z = angle - body.rotation.z + recoil*0.092+tag_turn*0.49
 	if melee:
 		sword_pose(run,grounded)
 	support_arm.scale.x = 1.26 if slot==5 else 1.53
@@ -365,6 +394,35 @@ func platform(left, right, y, catwalk, accent, panel):
 	if not catwalk and int(left)%3!=0 and not moving:
 		box(base,Vector3(0,-11.6,-0.5),Vector3(w-0.15,22.6,2.4),Color("222239"),true)
 
+	batch(base)
+
+# Each moving platform remains an independent parent. Its repeated trim and
+# supports share draw calls, including on duplicated depth lanes.
+func batch(base):
+	var groups = {}
+	for part in base.find_children("*","MeshInstance3D",true,false):
+		var key = [part.mesh,part.material_override]
+		if not groups.has(key):
+			groups[key] = []
+		groups[key].append(part)
+	var inverse = base.global_transform.affine_inverse()
+	for key in groups:
+		var pieces = groups[key]
+		if pieces.size()<3:
+			continue
+		var draw = MultiMeshInstance3D.new()
+		var instances = MultiMesh.new()
+		instances.transform_format = MultiMesh.TRANSFORM_3D
+		instances.mesh = key[0]
+		instances.instance_count = pieces.size()
+		for i in pieces.size():
+			instances.set_instance_transform(i,inverse*pieces[i].global_transform)
+			pieces[i].free()
+		draw.multimesh = instances
+		draw.material_override = key[1]
+		base.add_child(draw)
+		batched += pieces.size()-1
+
 func route(index, platforms, checkpoint, finish, saved, canyon):
 	passage = canyon
 	stage.free()
@@ -372,6 +430,11 @@ func route(index, platforms, checkpoint, finish, saved, canyon):
 	decks.clear()
 	inks.clear()
 	mesa = preload("red_mesa.gd").new() if index==0 and not canyon else null
+	batched = 0
+	compression = 0
+	flinch = 0
+	flourish = 0
+	last_vertical = 0
 	key_light.light_color = [Color("ffe7bf"),Color("ffd4ad"),Color("b6daff")][index]
 	key_light.light_energy = 1.65
 	camera.environment = Environment.new()

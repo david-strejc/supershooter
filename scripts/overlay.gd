@@ -158,6 +158,10 @@ func _draw():
 		dispatch_hint()
 		return
 	atmosphere()
+	if g.show_rate:
+		var fps = Engine.get_frames_per_second()
+		panel(1010,520,224,40)
+		words("%d FPS    %.2f ms" % [fps,1000.0/maxf(1,fps)],1032,547,19,BLUE)
 	if g.arsenal.slow:
 		draw_rect(Rect2(0,0,1280,720),Color(0.19,0.07,0.42,0.25))
 		for i in 36:
@@ -342,10 +346,7 @@ func _draw():
 	panel(72,612,320,45,DARK)
 	panel(71,646,320,40,DARK)
 	panel(18,601,162,94,DARK)
-	panel(23,606,151,84,GOLD)
-	for row in 13:
-		for col in 24:
-			draw_circle(Vector2(36+col*5.7-row*0.6,610+row*6),0.9,Color("c4841b"))
+	draw_texture_rect(preload("res://art/brass.webp"),Rect2(25,606,153,84),false)
 	draw_set_transform(Vector2(104,649),-0.18)
 	if g.scene.melee:
 		draw_texture_rect(preload("res://art/katana.png"),Rect2(-81,-15,162,30),false)

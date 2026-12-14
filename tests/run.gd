@@ -377,6 +377,7 @@ func sockets():
 				kit.change_mod(game,id,1)
 				for i in 30:
 					rack.guide(game,0.008)
+				check(rack.missiles.is_empty(),"Volley resolved for "+str([id,index]))
 			check(enemy.effect==kit.ELEMENT[index],"%d carries element %d" % [id,index])
 		kit.sockets[id] = kit.NATIVE
 	game.equip(0)
@@ -963,6 +964,12 @@ func run():
 	tap(KEY_I)
 	tap(KEY_ENTER)
 	await capture("mesa")
+	check(game.scene.batched>20,"Repeated deck meshes batched")
+	check(ProjectSettings.get_setting("application/run/max_fps")==120 and ProjectSettings.get_setting("display/window/vsync/vsync_mode")==0,"120 frame target without VSync")
+	print("Deck instances merged ",game.scene.batched)
+	tap(KEY_F3)
+	check(game.show_rate,"Render counter")
+	tap(KEY_F3)
 	tap(KEY_ESCAPE)
 	game.feedback.shortcut.pressed.emit()
 	await capture("dispatch")

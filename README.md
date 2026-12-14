@@ -30,6 +30,8 @@ godot --screen 1 --path .
 | Swap Rook and Kite | Tab | Left stick click |
 | Weapon stats and combinations | H | D-pad down |
 | Advance weapon set | X | Shoulder buttons inside Arsenal |
+| Cycle gun element | T | D-pad left/right inside Arsenal |
+| Show render rate | F3 | |
 | Bullet time | Hold B | Left trigger |
 | Attack with automatic aim | Hold J | X or right trigger |
 | Manual aim and attack | Hold left click | |
@@ -69,6 +71,21 @@ Hold **B** or the left trigger for up to 2.5 seconds of bullet time. Enemies, ho
 | Relic | Refill bullet time, break frozen targets, launch homing fire and finish weakened foes |
 
 Katana kills release **both** a heart and a shield. Collect nearby to restore one health cell and bank one shield pip, up to three. Shield absorbs incoming damage before HP. Full resources leave matching drops available. Shield resets on sector entry or retry.
+
+### Elemental sockets
+
+Each of the 40 guns remembers its own socket for the session, independent of recovered traits and damage rank. Tap **T** in play, or highlight a gun with W/S in H and cycle T or D-pad left/right. Native restores the original element. A mod replaces the elemental payload while preserving the firing pattern, reach, piercing, ricochets and blast radius. Missiles retain their launch payload even after a swap.
+
+| Socket | Effect |
+|---|---|
+| Fire | Ignite for 2.1 s. Thaw a frozen target for double damage. |
+| Water | Soak for 3 s. Follow with shock or ice for double damage. |
+| Ice | Freeze a patrol for 1.2 s, doubled against wet targets. |
+| Shock | Stun a patrol for 0.32 s and prime conduction. |
+| Venom | Stack up to four doses. Each dose deals 5 base damage per tick. |
+| Gravity | Pull patrols in and set up Implosion. |
+
+Keepers resist crowd control. Their guard still requires a counter.
 
 ### Tag combat
 
@@ -113,11 +130,13 @@ See [design analysis](DESIGN.md) for combat timing, build choices and difficulty
 
 ## Camera
 
+The render cap and physics rate are both 120 Hz. VSync defaults to off. F3 displays the measured render rate during gameplay. Display refresh and GPU performance still limit visible frames. CI uses a software renderer with a fixed simulation step, so its simulated frame rate is unsuitable as a GPU measurement.
+
 The camera keeps a fixed angle and zoom. Brief reversals, normal jumps and combat leave the frame steady. Sustained movement, climbing, falling and flight move the frame smoothly. Boss arenas hold a wide view so you can see incoming attacks while dodging.
 
 ## Art and sound
 
-The gameplay camera tracks 3D terrain. Sculta solids carry side-projected ImageMaker artwork, with ink contours, textured edges and lighting. Kite uses animated limb joints. Behind the decks, a seeded valley mesh connects two ridgelines. Freight cabins move along sloping cables past rotating turbines, stepped sorting halls and solid cliffs. ImageMaker depth maps back-project twelve panoramas onto terrain meshes. Screen-space rays trace visible reflections on metal plates. The HUD, smoke, sparks and distant sky retain illustrated layers. Red Mesa branches into the High Line and the falling span, climbs a mine cage and crosses the quarry on a moving train.
+The gameplay camera tracks 3D terrain. All 30 sectors layer animated landmark meshes over the skyline, with sector-specific architecture and district lighting. Modular windows, masonry, domes, bridges and towers share texture batches. Repeated deck supports use instanced meshes. Sculta solids carry side-projected ImageMaker artwork, with ink contours, textured edges and lighting. Kite uses animated limb joints. Behind the decks, a seeded valley mesh connects two ridgelines. Freight cabins move along sloping cables past rotating turbines, stepped sorting halls and solid cliffs. ImageMaker depth maps back-project twelve panoramas onto terrain meshes. Screen-space rays trace visible reflections on metal plates. The HUD, smoke, sparks and distant sky retain illustrated layers. Red Mesa branches into the High Line and the falling span, climbs a mine cage and crosses the quarry on a moving train.
 
 The editable solid sources are beside their exports in `models/`. Rebuild one or more with Node and Sculta 0.4.6 on PATH. The script starts Sculta MCP over stdio.
 

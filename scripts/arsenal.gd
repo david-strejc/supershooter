@@ -143,8 +143,10 @@ func strike(g,e,id,volley,socket):
 		e.stun = maxf(e.stun,0.17)
 	if element==3 or id in [30,31,36]:
 		e.stun = maxf(e.stun,0.4)
-		var shift = signf(e.p.x-g.position2.x)*(-1.3 if element==3 else 1.65)
-		e.p.x = clampf(e.p.x+shift,e.left,e.right)
+		var shift = signf(e.p.x-g.position2.x)*1.65
+		# A displaced target may be outside its original patrol. Never teleport it back on impact.
+		var next = move_toward(e.p.x,g.position2.x,1.3) if element==3 else e.p.x+shift
+		e.p.x = clampf(next,minf(e.left,e.p.x),maxf(e.right,e.p.x))
 
 func blast(g,at,id,volley,socket):
 	for e in g.foes:
@@ -163,7 +165,9 @@ func guide(g,dt):
 		if not m.target or m.target.hp<=0:
 			m.target = g.target(m.pos,0,m.range)
 		if m.target:
-			m.dir = m.dir.rotated(clampf(m.dir.angle_to(m.target.p-m.pos),-dt*11,dt*11))
+			var delta = m.target.p-m.pos
+			var turn = dt*maxf(11,26.0/maxf(delta.length(),0.3))
+			m.dir = m.dir.rotated(clampf(m.dir.angle_to(delta),-turn,turn))
 		var step = minf(m.range,dt*15.0)
 		m.range -= step
 		var old = m.pos
