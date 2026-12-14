@@ -212,7 +212,7 @@ func _input(e):
 			sound.play_fx("swap")
 		if key in [KEY_W,KEY_UP,KEY_SPACE] or pad==JOY_BUTTON_A:
 			jump_buffer = 0.14
-		if key in [KEY_SHIFT,KEY_K] or pad==JOY_BUTTON_B or (e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_RIGHT):
+		if key==KEY_SHIFT or pad==JOY_BUTTON_B:
 			dodge_buffer = 0.12
 		if key >= KEY_1 and key <= KEY_5:
 			equip(slot/5*5+key-KEY_1)

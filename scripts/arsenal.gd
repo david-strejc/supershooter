@@ -78,7 +78,7 @@ static func icon(ui,id,rect):
 	ui.draw_texture_rect_region(SHEETS[id/8],rect,region(id))
 
 func time_scale(g,dt):
-	var held = (Input.is_key_pressed(KEY_B) and not Input.is_key_pressed(KEY_CTRL)) or Input.get_joy_axis(0,JOY_AXIS_TRIGGER_LEFT)>0.42
+	var held = Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or Input.get_joy_axis(0,JOY_AXIS_TRIGGER_LEFT)>0.42
 	if not held:
 		exhausted = false
 	var active = held and not exhausted and focus>0

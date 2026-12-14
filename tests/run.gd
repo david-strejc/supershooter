@@ -53,14 +53,6 @@ func ticks(count):
 	for i in count:
 		game._physics_process(1.0/120.0)
 
-func click_at(position,pressed):
-	var event = InputEventMouseButton.new()
-	event.position = position
-	event.button_index = MOUSE_BUTTON_LEFT
-	event.pressed = pressed
-	Input.parse_input_event(event)
-	Input.flush_buffered_events()
-
 func manual_attacks():
 	var victim = game.foes[0]
 	victim.p = game.position2+Vector2(-1,3)
@@ -79,10 +71,10 @@ func manual_attacks():
 	game.combat(0.1)
 	check(game.facing== -1 and is_equal_approx(game.angle,PI/4) and game.locks[0]<=0,"Stick aims without shooting")
 	Pilot.point(Vector2.ZERO)
-	click_at(Vector2(650,350),true)
+	Pilot.mouse(MOUSE_BUTTON_LEFT,true)
 	game.combat(0.1)
 	check(game.shooting and game.locks[0]>0,"Mouse press fires")
-	click_at(Vector2(1000,655),false)
+	Pilot.mouse(MOUSE_BUTTON_LEFT,false,Vector2(1000,655))
 	game.combat(0.2)
 	check(not game.shooting and game.locks[0]<=0,"Mouse release stops fire")
 	game.start_level(false)
@@ -506,13 +498,23 @@ func arsenal():
 	check(names.size()==40,"Distinct weapon names")
 	game.equip(0)
 	game.start_level(false)
-	key(KEY_B)
+	var start = game.position2
+	Pilot.mouse(MOUSE_BUTTON_RIGHT,true)
 	ticks(60)
 	check(game.arsenal.slow and game.clock<0.15 and game.arsenal.focus<0.81,"Bullet time slows world")
+	check(game.position2==start and game.dash_lock<=0 and game.locks[0]<=0,"Right mouse never dashes or shoots")
 	await capture("slow")
-	key(KEY_B,false)
+	Pilot.mouse(MOUSE_BUTTON_LEFT,true)
 	ticks(1)
-	check(not game.arsenal.slow,"Bullet time releases")
+	check(game.arsenal.slow and game.locks[0]>0,"Left click fires while holding right click")
+	Pilot.mouse(MOUSE_BUTTON_LEFT,false)
+	tap(KEY_SHIFT)
+	ticks(1)
+	check(game.arsenal.slow and game.dash>0,"Shift dashes independently during bullet time")
+	Pilot.mouse(MOUSE_BUTTON_RIGHT,false)
+	ticks(1)
+	check(not game.arsenal.slow and not game.shooting,"Both mouse buttons release independently")
+	game.start_level(false)
 	tap(KEY_H)
 	for page in 8:
 		check(game.kit.page==page,"Read set "+str(page))

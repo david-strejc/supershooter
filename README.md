@@ -26,13 +26,13 @@ godot --screen 1 --path .
 | Move | A D or arrows | Left stick |
 | Jump, jump again in air | Space or W | A |
 | Drop through upper walkways | Down + jump | Stick down + A |
-| Dash, cancel into jump | Shift or right click | B |
+| Dash, cancel into jump | Shift | B |
 | Swap Rook and Kite | Tab | Left stick click |
 | Weapon stats and combinations | H | D-pad down |
 | Advance weapon set | X | Shoulder buttons inside Arsenal |
 | Cycle gun element | T | D-pad left/right inside Arsenal |
 | Show render rate | F3 | |
-| Bullet time | Hold B | Left trigger |
+| Bullet time | Hold right mouse button | Left trigger |
 | Attack straight ahead | Hold J or Z | Hold X or right trigger |
 | Aim and attack | Hold left click and point | Aim with right stick while attacking |
 | Cycle or select guns | Q E, wheel or 1–5 | Shoulder buttons |
@@ -57,7 +57,7 @@ A dash that passes through an enemy shot restores your dash, air jump and fuel, 
 
 **H** opens eight sets of five weapons. Browse with A/D or shoulder buttons. Pick a row with W/S or the D-pad and confirm with Enter or controller A. Number keys equip directly. **X** advances a set during play while keeping the same column. Each gun tracks its own upgrades, trait and recovery. The stats screen shows direct damage per hit, simultaneous hits, seconds per volley, range, theoretical direct DPS and signature effects. It excludes conditional multipliers, secondary targets and burn ticks.
 
-Hold **B** or the left trigger for up to 2.5 seconds of bullet time. Enemies, hostile shots, traps and moving decks run at 28% speed while your movement and attacks stay responsive. Release to recharge over 12 seconds. Kills and perfect dashes also restore time. In the Outlaw set, Dual Berettas fire twice per volley and deal double damage in bullet time.
+Hold the **right mouse button** or the left trigger for up to 2.5 seconds of bullet time. You can still aim and fire with the left mouse button or dash with Shift. Enemies, hostile shots, traps and moving decks run at 28% speed while your movement and attacks stay responsive. Release to recharge over 12 seconds. Kills and perfect dashes also restore time. In the Outlaw set, Dual Berettas fire twice per volley and deal double damage in bullet time.
 
 | Set | Distinctive play |
 |---|---|

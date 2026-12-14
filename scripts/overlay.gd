@@ -1,6 +1,10 @@
 extends Control
 
 const DARK = Color("10252b")
+const HUD = Color("0d202bcc")
+const MUTED = Color("bfd2d0")
+const TRACK = Color("ffffff38")
+const SEA = Color("89dfc4")
 const INK = Color("152f36")
 const SLATE = Color("53666e")
 const LINE = Color("cddad7")
@@ -139,8 +143,8 @@ func splash(won):
 	for i in 3:
 		var y = 585+i*35
 		words(["A / D    Move","LMB     Aim & fire","H          Arsenal"][i],80,y,16,INK)
-		words(["Space   Jump","Tab      Swap","G          Field kit"][i],236,y,16,SLATE)
-		words(["Shift   Dash","J         Attack","I          Archive"][i],381,y,15,SLATE)
+		words(["Space   Jump","RMB   Slow time","G          Field kit"][i],236,y,16,SLATE)
+		words(["Shift   Dash","Tab     Swap","I          Archive"][i],381,y,15,SLATE)
 
 const D = preload("dispatch.gd")
 
@@ -188,7 +192,7 @@ func archive():
 		draw_texture_rect(preload("res://art/cores.png"),Rect2(786,135,360,360),false)
 	else:
 		section = "FIELD GUIDE   /   COMBAT"
-		entry = ["SWAP CHAINS","Recover modified guns with R or D-pad up. Each replaces its matching model for this run. Perfect dash primes your next volley for 1.25 seconds.\n\nH opens the arsenal. T cycles elements on each gun. Hold B for bullet time. Katana kills drop hearts and shields.\n\nHit with a different gun within 1.42 seconds. Each switch adds 18% damage and returns 0.14 seconds of dash recovery, up to chain five."]
+		entry = ["SWAP CHAINS","Recover modified guns with R or D-pad up. Each replaces its matching model for this run. Perfect dash primes your next volley for 1.25 seconds.\n\nH opens the arsenal. T cycles elements on each gun. Hold the right mouse button for bullet time. Katana kills drop hearts and shields.\n\nHit with a different gun within 1.42 seconds. Each switch adds 18% damage and returns 0.14 seconds of dash recovery, up to chain five."]
 	words(section,146,101,21,GREEN)
 	draw_line(Vector2(65,145),Vector2(686,145),LINE,1)
 	words(entry[0],66,210,35,INK)
@@ -197,14 +201,17 @@ func archive():
 	words("%02d   /   %02d" % [index+1,D.RECORDS.size()+D.LETTERS.size()+D.BOOK.size()+3],70,640,20,GREEN)
 	words("A / D    TURN PAGE            I    CLOSE ARCHIVE",245,638,17,SLATE)
 
+func meter(x,y,w,h,fill,tint):
+	draw_rect(Rect2(x,y,w,h),TRACK)
+	draw_rect(Rect2(x,y,w*clampf(fill,0,1),h),tint)
+
 func status_strip():
-	var y = 160
+	var y = 121 if game.chain>=2 else 88
 	for id in game.effects_active:
-		var tint = D.TINT[id]
-		card(Rect2(24,y,204,34),DARK,8,false)
-		words(id,38,y+23,16,tint)
-		words("%.1fs" % game.effects_active[id],166,y+23,15,CREAM)
-		y += 39
+		card(Rect2(18,y,154,24),HUD,6,false)
+		words(id,27,y+17,13,D.TINT[id])
+		words("%.1fs" % game.effects_active[id],125,y+17,13,CREAM,false)
+		y += 28
 
 func atmosphere():
 	var t = game.clock
@@ -250,13 +257,13 @@ func _draw():
 		return
 	atmosphere()
 	if g.show_rate and rate_label!="":
-		card(Rect2(952,520,282,40),DARK,9,false)
-		words(rate_label,970,547,18,BLUE)
+		card(Rect2(1032,604,230,30),HUD,6,false)
+		words(rate_label,1046,625,15,MUTED)
 	if g.arsenal.slow:
-		draw_rect(Rect2(0,0,1280,720),Color(0.19,0.07,0.42,0.25))
+		draw_rect(Rect2(0,0,1280,720),Color(0.19,0.07,0.42,0.14))
 		for i in 36:
 			var ray = Vector2.from_angle(i*TAU/36)*Vector2(661,380)
-			draw_line(Vector2(640,360)+ray,Vector2(640,360)+ray*(0.78+0.12*sin(g.clock*16+i)),Color(0.74,0.56,1,0.32),2,true)
+			draw_line(Vector2(640,360)+ray,Vector2(640,360)+ray*(0.85+0.06*sin(g.clock*10+i)),Color(0.74,0.56,1,0.17),1.5,true)
 	for missile in g.arsenal.missiles:
 		draw_set_transform(project(missile.pos),-missile.dir.angle())
 		draw_texture_rect_region(g.Rack.ORBS,Rect2(-27,-22,54,44),g.kit.tile(2))
@@ -314,7 +321,7 @@ func _draw():
 		var age = g.clock-enemy.hit_time
 		if age<0.44:
 			var number = project(enemy.p)+Vector2(34,-39-84*age)
-			words(str(enemy.total),number.x,number.y,24 if enemy.total>=70 else 18,Color(enemy.tint,1-smoothstep(0.25,0.44,age)),true,4)
+			words(str(enemy.total),number.x,number.y,19 if enemy.total>=70 else 15,Color(enemy.tint,1-smoothstep(0.25,0.44,age)),true,4)
 		if enemy.hp<=0 or absf(enemy.p.x-g.position2.x)>19:
 			continue
 		if enemy==g.boss and g.duel.active():
@@ -344,110 +351,92 @@ func _draw():
 		if enemy!=g.boss and enemy.hp<enemy.max:
 			draw_rect(Rect2(point.x-27,point.y,54,8),DARK)
 			draw_rect(Rect2(point.x-25,point.y+2,50.0*enemy.hp/enemy.max,4),RED)
-	card(Rect2(24,22,319,87))
-	card(Rect2(35,30,72,72),MINT,36,false)
+	if g.mode!=g.Mode.RUN:
+		return
+	card(Rect2(18,16,243,64),HUD,10,false)
+	var portrait = Rect2(21,18,60,60)
 	if g.scene.melee:
-		draw_texture_rect(preload("res://art/portrait.png"),Rect2(29,18,87,87),false)
+		draw_texture_rect(preload("res://art/portrait.png"),portrait,false)
 	else:
-		draw_texture_rect_region(g.scene.Skins.ROOK,Rect2(29,18,87,87),Rect2(0,1024,1024,1024))
+		draw_texture_rect_region(g.scene.Skins.ROOK,portrait,Rect2(0,1024,1024,1024))
 	var cells = g.max_hp()
-	var step = 208.0/cells
-	words("KITE" if g.scene.melee else "ROOK",119,48,16,INK)
-	words("%02d / %02d" % [g.health,cells],261,47,14,GREEN)
+	var step = 164.0/cells
 	for i in cells:
-		var color = Color("cb3d38") if i<6 else Color("da8721")
-		draw_rect(Rect2(119+i*step,57,step-3,13),color if g.health>i else LINE)
-	for i in g.salvage.SHIELD_MAX:
-		var tint_cell = Color.WHITE if g.shield>i else Color(0.25,0.44,0.53,0.43)
-		draw_texture_rect_region(g.Rack.ORBS,Rect2(174+25*i,27,24,24),g.kit.tile(1),tint_cell)
-	words("DASH",119,94,13,SLATE)
-	draw_rect(Rect2(171,84,153,6),LINE)
-	draw_rect(Rect2(171,84,153*clampf(1-g.dash_lock/g.dash_delay,0,1),6),GREEN)
-	card(Rect2(972,22,284,87))
-	words("%02d" % [g.level+1],989,54,23,GREEN)
-	words(g.Canyon.TITLES[g.sector] if g.canyon else g.ROUTES[g.level],1035,54,21,INK)
-	draw_rect(Rect2(990,65,247,4),LINE)
-	draw_rect(Rect2(990,65,247*(g.sector+g.position2.x/g.finish)/10,4),GREEN)
-	words("PORTAL   %02d / 10" % (g.sector+1),990,93,14,SLATE)
-	words("%06d   PTS" % g.score,1137,93,15,GREEN)
+		var color = Color("ff796a") if i<6 else GOLD
+		draw_rect(Rect2(86+i*step,28,step-2,9),color if g.health>i else TRACK)
+	for i in g.shield:
+		draw_texture_rect_region(g.Rack.ORBS,Rect2(22+i*18,57,20,20),g.kit.tile(1))
+	words("DASH",86,54,11,MUTED)
+	meter(129,47,119,4,1-g.dash_lock/g.dash_delay,SEA)
+	words("RMB",86,70,11,MUTED)
+	meter(129,63,119,4,g.arsenal.focus,BLUE if g.arsenal.slow else Color("c4abe2"))
+	if g.kit.selected[0]==0 and g.kit.fuel<1:
+		meter(30,81,218,3,g.kit.fuel,GOLD)
+	card(Rect2(1055,16,207,55),HUD,9,false)
+	words(g.Canyon.TITLES[g.sector] if g.canyon else g.ROUTES[g.level],1069,38,15,CREAM)
+	words("%02d / 10" % (g.sector+1),1195,38,13,MUTED)
+	meter(1069,53,93,3,(g.sector+g.position2.x/g.finish)/10,SEA)
+	words("%06d" % g.score,1183,61,15,MUTED,false)
 	if g.postage.active>=0:
-		g.postage.icon(self,g.postage.active,353,25,48)
+		g.postage.icon(self,g.postage.active,268,18,32)
 		if g.postage.rally>0:
-			panel(353,78,48*g.postage.rally/2,5,RED)
+			meter(268,50,32,3,g.postage.rally/2,RED)
 	if g.chain>=2:
-		words("SWAP  x%d" % g.chain,36,141,25,GOLD,true,6)
-		panel(33,150,124*g.chain_time/1.42,5,GOLD)
+		card(Rect2(18,88,102,25),HUD,6,false)
+		words("SWAP  ×%d" % g.chain,30,105,14,GOLD)
+		meter(25,111,88,2,g.chain_time/1.42,GOLD)
 	status_strip()
-	card(Rect2(1002,571,254,124))
 	var orb = g.charges
-	draw_texture_rect_region(preload("res://art/cores.png"),Rect2(1010,577,66,66),g.kit.tile(orb.slot))
-	words(orb.NAMES[orb.slot],1087,604,18,INK)
-	words("F   THROW    C   NEXT" if orb.timer<=0 else "%.1f s" % orb.timer,1088,627,13,GREEN)
-	draw_line(Vector2(1020,645),Vector2(1239,645),LINE)
-	words("G",1020,671,15,HONEY)
-	words(g.kit.NAMES[0][g.kit.selected[0]],1046,671,15,GREEN)
-	words(g.kit.NAMES[1][g.kit.selected[1]],1153,671,15,INK)
-	if g.kit.selected[0]==0:
-		draw_rect(Rect2(1020,680,217*g.kit.fuel,4),GREEN)
+	card(Rect2(1111,648,151,54),HUD,9,false)
+	draw_texture_rect_region(preload("res://art/cores.png"),Rect2(1116,651,48,48),g.kit.tile(orb.slot))
+	words(orb.NAMES[orb.slot],1170,670,15,CREAM)
+	words("F   /   C" if orb.timer<=0 else "%.1f s" % orb.timer,1170,690,13,SEA,false)
 	if orb.fade>0:
-		words(orb.callout,34,358,24,GOLD,true,6)
+		words(orb.callout,22,316,18,GOLD,true,4)
 	if g.team.callout>0:
-		center("CROSSCUT   ×1.6",212,25,BLUE)
+		center("CROSSCUT   ×1.6",148,19,BLUE)
 	var slot = g.slot
-	card(Rect2(24,534,346,35),DARK,9,false)
-	words("B   BULLET TIME",39,557,14,CREAM)
-	draw_rect(Rect2(177,548,173,7),Color("495563"))
-	draw_rect(Rect2(177,548,173*g.arsenal.focus,7),BLUE if g.arsenal.slow else Color("ddaeff"))
 	var loot = g.salvage
 	var near_gun = loot.nearest(g)
 	if near_gun and near_gun[2] is Vector2i:
 		var gun = near_gun[2]
-		card(Rect2(376,563,528,67),DARK,10,false)
-		center("R / D-UP    "+loot.NAMES[gun.y]+" "+loot.title(g,gun.x)+"    replaces    "+loot.NAMES[loot.fitted[gun.x]],590,16,GOLD)
-		center(loot.TRAITS[gun.y],615,17)
+		card(Rect2(376,637,528,60),HUD,8,false)
+		center("R / D-UP    "+loot.NAMES[gun.y]+" "+loot.title(g,gun.x)+"    replaces    "+loot.NAMES[loot.fitted[gun.x]],661,15,GOLD)
+		center(loot.TRAITS[gun.y],683,15)
 	elif near_gun:
 		var id = g.team.BLADE if g.scene.melee else slot
-		card(Rect2(390,563,500,67),DARK,10,false)
-		center("R  /  D-UP     OPEN CACHE",590,19,GOLD)
+		card(Rect2(390,637,500,60),HUD,8,false)
+		center("R  /  D-UP     OPEN CACHE",661,16,GOLD)
 		var reward = loot.title(g,id)+" +10% DMG" if loot.ranks[id]<loot.MAX_RANK else "BARRIER"
-		center(reward+"    +1 HP    GRENADE READY",615,16)
-	card(Rect2(24,573,346,122))
-	words("TAB   "+("KITE  →  ROOK" if g.scene.melee else "ROOK  →  KITE"),40,597,14,SLATE)
-	words("H   STATS",207,597,14,SLATE)
-	if not g.scene.melee:
-		words("X   %d/8" % (slot/5+1),293,597,14,GREEN)
-	draw_line(Vector2(40,606),Vector2(354,606),LINE)
-	if loot.counter>0:
-		draw_rect(Rect2(40,604,314*loot.counter/1.25,4),GOLD)
+		center(reward+"    +1 HP    GRENADE READY",683,15)
+	card(Rect2(18,637,251,65),HUD,10,false)
 	var active = g.team.BLADE if g.scene.melee else slot
-	var variant = "KITE" if g.scene.melee else loot.NAMES[loot.fitted[slot]]
-	var rank = " +%d%%" % (loot.ranks[active]*10) if loot.ranks[active] else ""
-	card(Rect2(35,613,124,73),Color("ebeeea"),8,false)
 	if g.scene.melee:
-		draw_texture_rect(preload("res://art/katana.png"),Rect2(39,626,115,23),false)
+		draw_texture_rect(preload("res://art/katana.png"),Rect2(28,655,77,16),false)
 	else:
-		g.Rack.icon(self,slot,Rect2(38,610,118,60))
-	words(variant+rank,49,680,12,HONEY)
-	words(loot.title(g,active),171,633,18,INK)
+		g.Rack.icon(self,slot,Rect2(25,641,84,42))
+	words(loot.title(g,active),115,660,15,CREAM)
 	if not g.scene.melee:
-		g.kit.gem(self,g.kit.sockets[slot],Rect2(166,633,22,22))
-		words("T    "+g.kit.MODS[g.kit.sockets[slot]],191,649,12,GREEN)
+		var socket = g.kit.sockets[slot]
+		g.kit.gem(self,socket,Rect2(112,664,20,20))
+		words(g.kit.MODS[socket],136 if socket!=g.kit.NATIVE else 115,679,12,MUTED,false)
+		words("%d / 8" % (slot/5+1),219,679,12,MUTED,false)
+	else:
+		words("CUT   %d / 3" % (g.team.beat+1),115,679,12,MUTED,false)
+	if loot.counter>0:
+		meter(29,637,229,3,loot.counter/1.25,GOLD)
 	for i in (3 if g.scene.melee else 5):
 		var id = slot/5*5+i
 		var selected = g.team.beat==i if g.scene.melee else slot==id
-		var w = 62 if g.scene.melee else 37
-		var x = 170+i*w
-		card(Rect2(x,656,w-4,24),GREEN if selected else Color("e4ebe9"),5,false)
-		var label = str(roundi(g.team.CUTS[i]*loot.power(active)*g.power)) if g.scene.melee else str(i+1)
-		words(label,x+(17 if g.scene.melee else 12),674,15,Color.WHITE if selected else SLATE)
+		var w = 77 if g.scene.melee else 46
+		var x = 30+i*w
+		var ready = 1.0
 		if g.scene.melee:
-			if g.team.recovery>0 and i==posmod(g.team.beat-1,3):
-				draw_rect(Rect2(x,682,57*g.team.recovery/g.team.BEATS[i],3),HONEY)
+			if i==posmod(g.team.beat-1,3):
+				ready -= g.team.recovery/g.team.BEATS[i]
 		else:
-			if loot.fitted[id]:
-				draw_rect(Rect2(x,653,33,3),GOLD)
-			if g.locks[id]>0:
-				draw_rect(Rect2(x,682,33*minf(1,g.locks[id]/g.Rack.DATA[id][g.Rack.DELAY]),3),HONEY)
+			ready -= g.locks[id]/g.Rack.DATA[id][g.Rack.DELAY]
+		meter(x,688,w-5,4,ready,SEA if selected else Color("9bb2b288"))
 	if not g.defeated and (g.duel.active() or g.position2.x>g.finish-16):
 		card(Rect2(410,22,457,62),DARK,12,false)
 		center(g.boss_name,54,23,GOLD)
@@ -456,24 +445,19 @@ func _draw():
 		panel(427,64,419,10,Color("383444"))
 		panel(427,64,419.0*g.boss.hp/g.boss.max,10,RED)
 	elif g.banner_time>0 and (g.clock>1.6 or g.canyon):
-		center(g.banner,124,32,GOLD)
-	elif not near_gun and g.position2.x<8 and g.level==0 and g.clock>1.75:
-		card(Rect2(402,636,476,44),DARK,9,false)
-		words("X   SET      B   BULLET TIME      G   GEAR",437,665,19,GOLD)
-	if g.mode==g.Mode.RUN:
-		var area = g.canyon
-		if area:
-			if area.lane_enabled(g.position2.x):
-				card(Rect2(1006,150,224,38),DARK,9,false)
-				words("V    /    "+("BACK LANE" if area.lane else "FRONT LANE"),1028,176,17,BLUE)
-			if area.index in [7,9] and area.hazard_clock>1.6 and g.position2.x<g.finish-18:
-				var p = project(Vector2(area.warning_x,g.position2.y))
-				draw_line(Vector2(p.x,0),Vector2(p.x,720),Color(1,0.12,0.065,0.56),8)
-				words("!",p.x-9,p.y-160,36,RED,true,6)
-		if not near_gun and g.clock>1.7 and g.clock<5.4 and g.position2.x>=8:
-			card(Rect2(396,642,591,42),DARK,9,false)
-			words(("KITE   /   " if g.scene.melee else "ROOK   /   ")+(g.Canyon.GOALS[g.sector] if g.canyon else D.QUOTES[g.level]),411,669,15,CREAM,false)
-		return
+		center(g.banner,75,20,CREAM)
+	var area = g.canyon
+	if area:
+		if area.lane_enabled(g.position2.x):
+			card(Rect2(1102,78,160,29),HUD,7,false)
+			words("V    /    "+("BACK LANE" if area.lane else "FRONT LANE"),1116,98,14,SEA)
+		if area.index in [7,9] and area.hazard_clock>1.6 and g.position2.x<g.finish-18:
+			var p = project(Vector2(area.warning_x,g.position2.y))
+			draw_line(Vector2(p.x,0),Vector2(p.x,720),Color(1,0.12,0.065,0.56),8)
+			words("!",p.x-9,p.y-160,36,RED,true,6)
+	if not near_gun and g.clock>1.7 and g.clock<4.2 and g.position2.x>=8:
+		card(Rect2(345,666,590,34),HUD,8,false)
+		words(("KITE   /   " if g.scene.melee else "ROOK   /   ")+(g.Canyon.GOALS[g.sector] if g.canyon else D.QUOTES[g.level]),362,689,14,CREAM,false)
 
 func intermission(g):
 	if g.mode==g.Mode.TRANSIT:
@@ -501,10 +485,12 @@ func intermission(g):
 		words("SENDER",53,357,81,HONEY)
 	words("SECTOR   %02d / 10       •       %06d  PTS" % [g.sector+1,g.score],62,411,19,INK)
 	action(("RETRY CHECKPOINT" if g.checkpoint else "RETRY") if down else "RESUME")
-	card(Rect2(61,549,411,51 if down else 89),PAPER,10,false)
+	card(Rect2(61,549,411,51 if down else 132),PAPER,10,false)
 	words("ESC    Back to title" if down else "Q    Back to title",80,582,18,INK)
 	if not down:
-		words("Tab    Swap     H    Arsenal     Shift    Dash",80,616,16,SLATE)
+		words("RMB   Bullet time      Shift   Dash      J   Attack",80,610,15,SLATE)
+		words("Tab   Swap     H   Arsenal     X   Set     T   Mod",80,638,15,SLATE)
+		words("G   %s   /   %s" % [g.kit.NAMES[0][g.kit.selected[0]],g.kit.NAMES[1][g.kit.selected[1]]],80,666,15,GREEN)
 
 func dispatch_hint():
 	if game.feedback.update.notice:

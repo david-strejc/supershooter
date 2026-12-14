@@ -1,5 +1,13 @@
 extends RefCounted
 
+static func mouse(button,pressed,position=Vector2(650,350)):
+	var event = InputEventMouseButton.new()
+	event.position = position
+	event.button_index = button
+	event.pressed = pressed
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
 # Only the CI player chooses a target. Drive the same stick as a human player.
 static func point(direction):
 	for axis in [JOY_AXIS_RIGHT_X,JOY_AXIS_RIGHT_Y]:

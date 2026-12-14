@@ -29,9 +29,9 @@ func _process(_delta):
 		5, 6, 27, 38:
 			press(KEY_T)
 			press(KEY_T,false)
-		8: press(KEY_B)
+		8: preload("pilot.gd").mouse(MOUSE_BUTTON_RIGHT,true)
 		26: press(KEY_4)
-		34: press(KEY_B,false)
+		34: preload("pilot.gd").mouse(MOUSE_BUTTON_RIGHT,false)
 		90: press(KEY_X)
 		121: press(KEY_X)
 		49, 88, 140, 161:

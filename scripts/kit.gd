@@ -202,4 +202,4 @@ func stats(ui,g):
 	ui.status(MODS[selected_mod],611,583,132,true)
 	ui.words(HINT[selected_mod],612,632,16,ui.INK,false)
 	ui.words("COMBO     "+link[pick],65,671,17,ui.HONEY)
-	ui.words("B / LT   Bullet time      •      X   Next set",809,671,17,ui.SLATE)
+	ui.words("RMB / LT   Bullet time      •      X   Next set",792,671,17,ui.SLATE)
