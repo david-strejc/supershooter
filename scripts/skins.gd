@@ -1,6 +1,15 @@
 # Side projection on authored Sculta solids. The vector maps the illustrated
 # rectangle to model-local XY (centre and full width/height in metres).
+const ROOK = preload("res://art/rook_parts.png")
+const RIVALS = preload("res://art/rivals.png")
 const MAPS = {
+	"rook": [preload("res://art/rook.png"),Vector4(0.005,1.44,1.135,1.51)],
+	"gauntlet": [ROOK,Vector4(0.279,-0.099,0.96,0.764),Rect2(0,0,1024,1024)],
+	"trousers": [ROOK,Vector4(-0.035,-0.18,-0.61,0.61),Rect2(1024,0,1024,1024)],
+	"tails": [ROOK,Vector4(-0.292,-0.283,1.06,0.72),Rect2(1024,1024,1024,1024)],
+	"strongbox": [RIVALS,Vector4(0,0,1.68,1.68),Rect2(0,0,1024,1024)],
+	"bulwark": [RIVALS,Vector4(0,0,1.71,1.71),Rect2(1024,0,1024,1024)],
+	"kestrel": [RIVALS,Vector4(-0.016,0.025,1.64,1.64),Rect2(0,1024,1024,1024)],
 	"portal":[preload("res://art/gateway.png"),Vector4(0,0,4.14,4.14)],
 	"relay": [preload("res://art/stamp.png"),Vector4(0,1.03,1.49,2.26)],
 	"tram": [preload("res://art/tram.png"),Vector4(0,-1.56,16.35,4.08)],
@@ -39,7 +48,7 @@ const PLATES = {
 
 static func bind(mat, id, part):
 	var data = MAPS.get(id)
-	if id=="courier" and part=="belt":
+	if id in ["courier","rook"] and part=="belt":
 		return
 	var plate = PLATES.get(id+"/"+part)
 	if plate:

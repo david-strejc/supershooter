@@ -38,10 +38,7 @@ func project(p):
 
 func splash(won):
 	draw_rect(Rect2(0,0,1280,720),DARK)
-	draw_texture_rect(ARRIVAL if won else COVER,Rect2(0 if won else 272,0,1280,720),false)
-	if not won:
-		for x in range(272,720,2):
-			draw_rect(Rect2(x,0,2,720),Color(DARK,1.0-smoothstep(272,720,x)))
+	draw_texture_rect(ARRIVAL if won else COVER,Rect2(0,0,1280,720),false)
 	panel(61,101,278,34,GOLD)
 	words("S U P E R S H O O T E R",84,125,18,DARK)
 	for i in 3:
@@ -52,15 +49,15 @@ func splash(won):
 	words(first,48,258,116,CREAM,true,5)
 	words(second,53,369,98 if won else 111,DARK)
 	words(second,47,359,98 if won else 111,GOLD,true,6)
-	words("DELIVERED   /   %06d  PTS    %06.2f s" % [game.score,game.elapsed] if won else "One letter can put eight towns back on the map.",63,414,23,CREAM,false,4)
+	words("DELIVERED   /   %06d  PTS    %06.2f s" % [game.score,game.elapsed] if won else "Two couriers. One letter. Eight lost towns.",63,414,23,CREAM,false,4)
 	if won:
 		words(D.MESSAGES[2],63,447,17,BLUE,false,3)
 	panel(60,472,383,63,BLUE)
 	words("RUN AGAIN" if won else "START RUN",88,515,32,DARK)
 	words("[ SPACE ]",313,511,19,DARK)
 	words("A D   MOVE      SPACE   DOUBLE JUMP      SHIFT   DASH",63,599,16,CREAM,false,3)
-	words("J   AUTO AIM      LMB   AIM + FIRE      Q E  /  1–5   SWAP",63,631,16,CREAM,false,3)
-	words("G   GEAR      I   ARCHIVE      F   GRENADE      C   CYCLE      M   SOUND",63,663,15,BLUE,false,3)
+	words("J   ATTACK     LMB   AIM     TAB   TAG     1–5   GUNS",63,631,16,CREAM,false,3)
+	words("G   KIT      I   ARCHIVE      R   LOOT      F   GRENADE      M   SOUND",63,663,15,BLUE,false,3)
 
 const D = preload("dispatch.gd")
 
@@ -222,7 +219,10 @@ func _draw():
 	panel(38,26,302,43,DARK)
 	panel(37,54,277,35,DARK)
 	panel(48,72,112,30,DARK)
-	draw_texture_rect(preload("res://art/portrait.png"),Rect2(10,0,124,119),false)
+	if g.scene.melee:
+		draw_texture_rect(preload("res://art/portrait.png"),Rect2(10,0,124,119),false)
+	else:
+		draw_texture_rect_region(g.scene.Skins.ROOK,Rect2(10,0,124,119),Rect2(0,1024,1024,1024))
 	var cells = g.max_hp()
 	var step = 202.0/cells
 	for i in cells:

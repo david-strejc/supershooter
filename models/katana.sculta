@@ -1,0 +1,11 @@
+def arc(x) = 0.047*x*x
+def steel(w,z,t) = extrude2d([(0.195+0.078*(21-abs(i-21)),arc(0.195+0.078*(21-abs(i-21)))+z+w*(0.5+0.5*(i-20.5)/abs(i-20.5))) for i in range(43)],-t,t) | rot(90,0,0)
+blade = steel(0.092,-0.047,0.022) | color(0.065,0.238,0.411)
+edge = steel(0.026,-0.061,0.023) | color(0.14,1,1)
+bevel = steel(0.014,0.019,0.023) | color(0.69,0.9,1)
+grip = cyl(0.051,0.552,axis=x,segs=24,at=(-0.061,0,0)) | color(0.076,0.064,0.111)
+braid = cyl(0.056,0.022,segs=16,at=[(0,0,i*0.047) for i in range(11)]) | rot(0,90,0) | move(-0.299,0,0) | color(0.25,0.216,0.167)
+stud = cyl(0.011,0.119,axis=y,segs=4,at=[(-0.275+i*0.047,0,0) for i in range(10)]) | color(0.98,0.71,0.22)
+cap = cyl(0.06,0.037,axis=x,segs=24,at=(-0.343,0,0)) | color(0.96,0.64,0.16)
+guard = cyl(0.149,0.043,axis=x,segs=40,at=(0.195,0,0)) | color(0.98,0.72,0.23)
+collar = cyl(0.076,0.078,axis=x,segs=12,at=(0.25,0,0)) | color(0.81,0.46,0.09)

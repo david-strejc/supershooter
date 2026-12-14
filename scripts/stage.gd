@@ -81,7 +81,7 @@ func paint(color: Color, edged = true, id = "", part = ""):
 	return inks[key]
 
 func model(parent, id, pos = Vector3.ZERO):
-	var asset = "cache" if id in preload("dispatch.gd").POWER else id
+	var asset = "thigh" if id=="trousers" else "cache" if id in preload("dispatch.gd").POWER else id
 	if id in preload("charges.gd").NAMES:
 		asset = "core"
 	var node = load("res://models/" + asset + ".glb").instantiate()
@@ -115,6 +115,19 @@ func label3(parent, words, pos, height, color):
 	parent.add_child(sign)
 	sign.position = pos
 	return sign
+
+var blade
+var coat
+var rigs = [[],[]]
+var melee = false
+var slash = 0.0
+var reverse = false
+
+func swap(kite):
+	melee = kite
+	for i in 2:
+		for piece in rigs[i]:
+			piece.visible = i==int(kite)
 
 var scarf
 var dust
@@ -153,14 +166,21 @@ func joint(parent, pos = Vector3.ZERO):
 	return node
 
 func make_hero():
-	body = model(hero,"courier")
+	body = joint(hero)
+	rigs[0].append(model(body,"rook"))
+	rigs[1].append(model(body,"courier"))
 	wardrobe = {0:[],1:[]}
 	for part in body.find_children("*","MeshInstance3D",true,false):
 		if part.name in ["belt"]:
 			wardrobe[1].append(part.material_override)
-	scarf = model(body,"scarf",Vector3(0,1.49,0))
+	scarf = model(rigs[1][0],"scarf",Vector3(0,1.49,0))
+	coat = model(rigs[0][0],"tails",Vector3(-0.07,0.94,0))
 	for side in [-1,1]:
-		var upper = model(hero,"thigh",Vector3(0,0.86,0.147*side))
+		var upper = joint(hero,Vector3(0,0.86,0.147*side))
+		rigs[1].append(model(upper,"thigh"))
+		var trousers = model(upper,"trousers")
+		trousers.scale = Vector3(1.19,1,1.08)
+		rigs[0].append(trousers)
 		var boot = model(upper,"boot",Vector3(-0.055,-0.392,0))
 		for part in boot.find_children("*","MeshInstance3D",true,false):
 			if part.material_override not in wardrobe[0]:
@@ -170,9 +190,17 @@ func make_hero():
 	equip([0,0])
 	aim = joint(body,Vector3(-0.041,1.33,0))
 	for side in [-1,1]:
-		var arm = model(aim,"arm",Vector3(0,0,0.22*side))
+		var arm = model(aim,"gauntlet",Vector3(0,0,0.27*side))
+		rigs[0].append(arm)
 		if side<0:
 			arm.scale.x = 1.53
+		var sleeve = model(aim if side>0 else body,"arm",Vector3(0,0,0.216) if side>0 else Vector3(-0.02,1.34,-0.216))
+		if side<0:
+			sleeve.rotation.z = -1.61
+		rigs[1].append(sleeve)
+	blade = model(aim,"katana",Vector3(0.549,-0.064,0.218))
+	rigs[1].append(blade)
+	swap(false)
 	for id in GUNS:
 		guns.append(model(aim,id,Vector3(0.752,0.043,0)))
 	dust = sprite(hero,preload("res://art/dust.png"),Vector3(-0.88,0.22,0),1.88,1)
@@ -201,6 +229,7 @@ func pose(dt, pos, velocity, floor_y, grounded, facing, angle, slot, recoil, das
 	dust.visible = grounded and run>0.38
 	dust.modulate.a = 0.49+0.28*cos(stride*2)
 	dust.position.x = -1.03+0.13*sin(stride*2)
+	coat.rotation.z = -0.5*run+0.07*sin(stride)
 	scarf.rotation.z = 0.11*sin(stride)-0.07+0.8*(1-run)
 	body.position.y = -0.052*absf(sin(stride))*run if grounded else -0.08
 	body.rotation.z = -0.065*run
@@ -217,9 +246,23 @@ func pose(dt, pos, velocity, floor_y, grounded, facing, angle, slot, recoil, das
 			thigh.rotation.z = 1.23 if i else -0.32
 			shin.rotation.z = -1.32 if i else -0.86
 	aim.rotation.z = angle - body.rotation.z + recoil*0.05
+	if melee:
+		var sweep = (smoothstep(0,0.19,0.22-slash)*2-1)*(1 if reverse else -1)
+		var weight = smoothstep(0,0.07,slash)
+		aim.rotation.z = lerpf(-0.32,angle+sweep*0.79,weight)-body.rotation.z
+		blade.rotation.z = lerpf(1.12,sweep*0.39,weight)
+		body.rotation.z -= weight*0.14
 	for i in guns.size():
-		guns[i].visible = i==slot
+		guns[i].visible = i==slot and not melee
 		guns[i].position.x = 0.752-recoil*0.055
+
+func trim(tint):
+	if not inks.has(tint):
+		var mat = StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.albedo_color = tint
+		inks[tint] = mat
+	return inks[tint]
 
 func platform(left, right, y, catwalk, accent, panel):
 	var w = right-left
@@ -242,6 +285,14 @@ func platform(left, right, y, catwalk, accent, panel):
 		face.transparent = false
 		face.material_override = metal
 	var count = maxi(1,roundi(w/4.0))
+	var lip = ICE if catwalk else GOLD
+	var front = depth/2.0+0.05
+	box(base,Vector3(0,-0.279,front),Vector3(w,0.55,0.115),INK,true)
+	var inlay = box(base,Vector3(0,-0.028,front+0.085),Vector3(w,0.078,0.09),lip)
+	inlay.material_override = trim(lip)
+	for end in [-1,1]:
+		var cap = box(base,Vector3((w/2-0.09)*end,-0.23,front+0.09),Vector3(0.16,0.42,0.116),lip)
+		cap.material_override = trim(lip)
 	for i in count:
 		var x = (i+0.5)*w/count-w/2
 		var unit = joint(base,Vector3(x,0,0))
@@ -261,12 +312,11 @@ func platform(left, right, y, catwalk, accent, panel):
 				var skin = sprite(unit,panel,Vector3(2 if i+1<count else 0,-1.57,0.83),8.0 if i+1<count else 4.0)
 				skin.scale.y = 1.35 if i+1<count else 2.7
 				skin.transparent = false
-		var z = depth*0.5+0.01
-		box(unit,Vector3(0,-0.119,z),Vector3(3.88,0.192,0.047),Color("755144"),true)
-		box(unit,Vector3(-1.22,-0.121,z+0.036),Vector3(1.33,0.15,0.047),ICE if catwalk else GOLD)
-		for j in 5:
-			box(unit,Vector3(-1.73+0.26*j,-0.12,z+0.068),Vector3(0.124,0.185,0.038),INK).rotation.z = -0.5
-		box(unit,Vector3(1.76,-0.115,z+0.05),Vector3(0.16,0.099,0.041),accent)
+		var trim_face = sprite(unit,preload("res://art/edge.jpg"),Vector3(0,-0.295,front+0.065),4)
+		trim_face.transparent = false
+		trim_face.modulate = Color("87deff") if catwalk else Color("ffdb91")
+		for dx in [-1.86,1.86]:
+			box(unit,Vector3(dx,-0.31,front+0.084),Vector3(0.085,0.36,0.075),accent,true)
 	if not catwalk and int(left)%3!=0 and not moving:
 		box(base,Vector3(0,-11.6,-0.5),Vector3(w-0.15,22.6,2.4),Color("222239"),true)
 
@@ -290,6 +340,9 @@ func route(index, platforms, checkpoint, finish, saved, canyon):
 		var cycle = ["switchyard","foundry","hub","tower","crown","spire","storm","ore","cistern"]
 		horizon = canyon.BACKS[canyon.index] if index==0 else cycle[(canyon.index-1+3*(index-1))%9]
 	sky.build(horizon,false)
+	var wash = [Color("94a4bc"),Color("9490b8"),Color("7490b2")][index]
+	sky.surface.albedo_color = wash
+	skyline.surface.albedo_color = wash
 	skyline.visible = not canyon
 	if not canyon:
 		skyline.build(["ore","foundry","tower"][index],true)

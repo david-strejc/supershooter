@@ -22,19 +22,19 @@ func capture(title):
 	check(image.save_jpg("res://build/"+title+".jpg",0.89)==OK,"Save "+title)
 	if title=="mesa":
 		# A foreground canvas once covered every mesh while leaving the HUD intact.
-		var scarf = 0
+		var brass = 0
 		var rail = 0
 		for x in range(375,543):
 			for y in range(381,496):
 				var color = image.get_pixel(x,y)
-				if color.r>0.64 and color.g<0.31 and color.b<0.24:
-					scarf += 1
+				if color.r>0.55 and color.g>0.26 and color.b<0.31:
+					brass += 1
 		for x in range(320,901):
 			for y in range(507,570):
 				var color = image.get_pixel(x,y)
 				if color.r>0.85 and color.g>0.48 and color.b<0.32:
 					rail += 1
-		check(scarf>18 and rail>180,"Missing courier or platform")
+		check(brass>18 and rail>180,"Missing courier or platform")
 
 func key(code,pressed=true):
 	var event = InputEventKey.new()
