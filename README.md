@@ -29,6 +29,8 @@ godot --screen 1 --path .
 | Dash, cancel into jump | Shift or right click | B |
 | Swap Rook and Kite | Tab | Left stick click |
 | Weapon stats and combinations | H | D-pad down |
+| Advance weapon set | X | Shoulder buttons inside Arsenal |
+| Bullet time | Hold B | Left trigger |
 | Attack with automatic aim | Hold J | X or right trigger |
 | Manual aim and attack | Hold left click | |
 | Cycle or select guns | Q E, wheel or 1–5 | Shoulder buttons |
@@ -49,17 +51,36 @@ Each gun has its own recovery clock. Switch on a hit to build a five-link chain.
 
 A dash that passes through an enemy shot restores your dash, air jump and fuel, clears gun cooldowns and adds 75% damage to your next volley within 1.25 seconds. Save it for a piercing shot or spend it immediately on all six Buckshot pellets.
 
+### Arsenal and bullet time
+
+**H** opens eight sets of five weapons. Browse with A/D or shoulder buttons. Pick a row with W/S or the D-pad and confirm with Enter or controller A. Number keys equip directly. **X** advances a set during play while keeping the same column. Each gun tracks its own upgrades, trait and recovery. The stats screen shows direct damage per hit, simultaneous hits, seconds per volley, range, theoretical direct DPS and signature effects. It excludes conditional multipliers, secondary targets and burn ticks.
+
+Hold **B** or the left trigger for up to 2.5 seconds of bullet time. Enemies, hostile shots, traps and moving decks run at 28% speed while your movement and attacks stay responsive. Release to recharge over 12 seconds. Kills and perfect dashes also restore time. In the Outlaw set, Dual Berettas fire twice per volley and deal double damage in bullet time.
+
+| Set | Distinctive play |
+|---|---|
+| Dispatch | Rapid pulse, scatter, marking, direct explosion and chain lightning |
+| Outlaw | Twin sidearms, point-blank bonus, long-range bonus, seeker and magnetic links |
+| Glacier | Freeze patrols for 1.2s. Follow with fire for double damage |
+| Foundry | Burn for 2.1s, dealing 11 base damage every 0.35s |
+| Orbit | Bouncing shots, a three-ray bow, homing swarm and gravity chains |
+| Tempest | Stagger targets, mark them for conduction and spread strikes up to seven links |
+| Rift | Knockback, low-health execution, gravity and time recovery |
+| Relic | Refill bullet time, break frozen targets, launch homing fire and finish weakened foes |
+
+Katana kills release **both** a heart and a shield. Collect nearby to restore one health cell and bank one shield pip, up to three. Shield absorbs incoming damage before HP. Full resources leave matching drops available. Shield resets on sector entry or retry.
+
 ### Tag combat
 
-Rook starts with five ranged weapons. **Tab** switches to Kite, who carries a katana. Both share health, velocity, jumps, equipment and grenade charge. Hold attack for a three-cut sequence. Cut three clears nearby shots and refunds a dash if it parries one. Switching preserves attack cooldowns.
+Rook can select any of forty ranged weapons. **Tab** switches to Kite, who carries a katana. Both share health, velocity, jumps, equipment and grenade charge. Hold attack for a three-cut sequence. Cut three clears nearby shots and refunds a dash if it parries one. Switching preserves attack cooldowns.
 
 Hit the same target with the other courier within 1.65 seconds for **Crosscut**. It multiplies that hit by 1.6 and returns 0.65 seconds of grenade recovery. A gold ring shows the closing window. Bulwarks charge, then commit to one direction. Use Kite against them. Kestrels lock a three-shot fan. Use Rook against them. Each takes 2.25 times normal damage from its weakness and 35% from the other style.
 
-**H** lists damage, attack cycle, reach, direct DPS and follow-ups for all six weapons. Press **R** near a winged chest on an upper walkway to add 10% base damage to the active weapon, restore one health cell and recharge the grenade. A weapon at +40% grants a barrier instead. Caches stay opened through retries. Choose the weapon before opening. Gold rims mark solid routes, cyan rims mark drop-through platforms.
+**H** lists damage, attack cycle, reach, direct DPS and follow-ups for all forty ranged weapons and the katana. Press **R** near a winged chest on an upper walkway to add 10% base damage to the active weapon, restore one health cell and recharge the grenade. A weapon at +40% grants a barrier instead. Caches stay opened through retries. Choose the weapon before opening. Gold rims mark solid routes, cyan rims mark drop-through platforms.
 
 ### Field salvage and priority contracts
 
-The first kill and every fourth kill in a sector drop a modified gun from a patrol. Stand within two metres on its lane and press R. The recovered gun takes over its matching slot and stays equipped across retries. The five standard models keep every seal puzzle solvable even if you leave all drops behind.
+The first kill and every fourth kill in a sector drop a modified gun from a patrol. Stand within two metres on its lane and press R. The recovered gun takes over its matching slot and stays equipped across retries. Every set can break seals without loot.
 
 * **Relay** adds 55% damage to the first volley after changing from a different gun that landed a hit during the chain.
 * **Dynamo** cuts 1.25 seconds off grenade recovery on each gun kill.
@@ -104,7 +125,7 @@ The editable solid sources are beside their exports in `models/`. Rebuild one or
 node scripts/sculpt.mjs courier scarf
 ```
 
-High Line is an original 64-bar stereo drum and bass composition at 174 BPM. The score job renders `music/high-line.mjs` to Ogg Vorbis with FFmpeg when the composition changes. The game uses `music/high-line.ogg`. Godot synthesizes 19 effects at 44.1 kHz with short noise attacks, filtered tails, bass sweeps and small playback pitch variations.
+High Line is an original 64-bar stereo drum and bass composition at 174 BPM. The score job renders `music/high-line.mjs` to Ogg Vorbis with FFmpeg when the composition changes. The game uses `music/high-line.ogg`. Godot synthesizes combat effects at 44.1 kHz with short noise attacks, filtered tails, bass sweeps and small playback pitch variations.
 
 ## Verification
 

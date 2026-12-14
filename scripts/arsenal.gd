@@ -191,8 +191,10 @@ func fire(g,origin,aim):
 		var from = origin
 		if id==5:
 			from += Vector2.UP*(0.14 if n else -0.14)
-		var muzzle = from+dir*(1.15 if id==5 else 1.56)
-		g.line(muzzle,muzzle,color,0.061,-49 if family==0 else -72,id<5)
+		var muzzle_distance = 1.15 if id==5 else 1.56
+		var muzzle = from+dir*muzzle_distance
+		if n==0 or id==5:
+			g.line(muzzle,muzzle,color,0.061,-49 if family==0 else -72,id<5)
 		if id in SEEKERS:
 			launch(g,id,from,dir)
 			continue
@@ -211,7 +213,7 @@ func fire(g,origin,aim):
 				length = dist
 				contact = e
 		var end = from+dir*length
-		g.line(from+dir*minf(1.56,length),end,color,0.145 if family==2 else 0.093,7 if family>=2 else 4,id<5)
+		g.line(from+dir*minf(muzzle_distance,length),end,color,0.145 if family==2 else 0.093,7 if family>=2 else 4,id<5)
 		if family==3:
 			blast(g,end,id,g.salvage.volley)
 		elif contact:
@@ -228,12 +230,17 @@ func fire(g,origin,aim):
 
 # Build each item's solid silhouette once from its painted alpha. The two
 # outside faces share artwork and the thickness remains visible during recoil.
+static var masks = {}
+
 static func shell(id):
-	var art = SHEETS[id/8].get_image()
-	if art.is_compressed():
-		art.decompress()
-	var tile = art.get_region(Rect2i(region(id)))
-	tile.resize(160,80,Image.INTERPOLATE_LANCZOS)
+	var page = id/8
+	if not masks.has(page):
+		var art = SHEETS[page].get_image()
+		if art.is_compressed():
+			art.decompress()
+		art.resize(320,320,Image.INTERPOLATE_LANCZOS)
+		masks[page] = art
+	var tile = masks[page].get_region(Rect2i(id%2*160,id%8/2*80,160,80))
 	var mask = BitMap.new()
 	mask.create_from_image_alpha(tile,0.64)
 	var st = SurfaceTool.new()

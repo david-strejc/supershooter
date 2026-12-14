@@ -22,6 +22,7 @@ var active = false
 var arsenal = false
 var page = 0
 var pick = 0
+var starter = 0
 var fuel = 1.0
 var flying = false
 var third = true
@@ -59,6 +60,8 @@ func handle(g,key,pad):
 			if key>=KEY_1 and key<=KEY_5:
 				pick = key-KEY_1
 			g.equip(page*5+pick)
+			if g.mode==g.Mode.TITLE:
+				starter = g.slot
 			if g.scene.melee and g.mode==g.Mode.RUN:
 				g.team.swap(g)
 			active = false
@@ -68,8 +71,6 @@ func handle(g,key,pad):
 		return true
 	if key in [KEY_ESCAPE,KEY_SPACE,KEY_ENTER] or pad in [JOY_BUTTON_A,JOY_BUTTON_B]:
 		active = false
-		return true
-	if arsenal:
 		return true
 	if key in [KEY_W,KEY_UP,KEY_S,KEY_DOWN] or pad in [JOY_BUTTON_DPAD_UP,JOY_BUTTON_DPAD_DOWN]:
 		row = 1-row

@@ -171,6 +171,7 @@ func joint(parent, pos = Vector3.ZERO):
 
 const Rack = preload("arsenal.gd")
 var shells = {}
+var firing_arm
 var support_arm
 var rear_arm
 
@@ -192,8 +193,8 @@ func weapon(parent,id,pos):
 		piece.mesh = shells[id]
 		mount.add_child(piece)
 		if side:
-			piece.scale = Vector3.ONE*0.8
-			piece.position = Vector3(0.13 if side<0 else -0.07,-0.14*side,side*0.26)
+			piece.scale = Vector3.ONE*0.64
+			piece.position = Vector3(0.14 if side<0 else -0.04,-0.14*side,side*0.24)
 			piece.rotation.z = -side*0.075
 	return mount
 
@@ -226,6 +227,8 @@ func make_hero():
 		rigs[0].append(arm)
 		if side<0:
 			support_arm = arm
+		else:
+			firing_arm = arm
 		var sleeve = model(aim if side>0 else body,"arm",Vector3(0,0,0.216) if side>0 else Vector3(-0.02,1.34,-0.216))
 		if side<0:
 			rear_arm = sleeve
@@ -283,13 +286,14 @@ func pose(dt, pos, velocity, floor_y, grounded, facing, angle, slot, recoil, das
 	if melee:
 		sword_pose(run,grounded)
 	support_arm.scale.x = 1.26 if slot==5 else 1.53
-	support_arm.rotation.z = 0.16 if slot==5 else 0.0
+	support_arm.rotation.z = 0.21+recoil*0.06 if slot==5 else 0.0
+	firing_arm.rotation.z = -0.16+recoil*0.05 if slot==5 else 0.0
 	if not guns[slot]:
 		guns[slot] = weapon(aim,slot,Vector3(0.752,0.043,0))
 	for i in guns.size():
 		if guns[i]:
 			guns[i].visible = i==slot and not melee
-	guns[slot].position.x = 0.752-recoil*0.071
+	guns[slot].position.x = 0.752-recoil*0.051
 
 func trim(tint):
 	if not inks.has(tint):

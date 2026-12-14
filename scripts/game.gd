@@ -224,7 +224,7 @@ func _input(e):
 			sector = 0
 			saved_score = 0
 			elapsed = 0
-			slot = 0
+			slot = kit.starter
 			power = 1
 			dash_delay = 0.52
 			perk = -1
@@ -372,7 +372,7 @@ func spawn(kind, p, left, right):
 	var hp = (1100+level*580) if elite else (56 if kind=="wheel" else 45)+level*14+sector*4
 	if kind in ["bulwark","kestrel"]:
 		hp = (129 if kind=="bulwark" else 85)+level*22+sector*4
-	var enemy = {"mark_until":0.0,"cut_mark":false,"node":scene.model(scene.stage,kind,v3(p)),"type":kind,"p":p,"home":p,
+	var enemy = {"hit_time":-1.0,"total":0,"tint":GOLD,"mark_until":0.0,"cut_mark":false,"node":scene.model(scene.stage,kind,v3(p)),"type":kind,"p":p,"home":p,
 		"left":left,"right":right,"hp":hp,"max":hp,"timer":maxf(0.49,1.1-sector*0.09),"flash":0.0,"dir":-1,
 		"effect":-1,"remaining":0.0,"pulse":0.0,"lock":Vector2.ZERO,"tag":0.0,"radius":1.23 if elite else 0.59,"stun":0.0,"pattern":0}
 	foes.append(enemy)
@@ -558,12 +558,18 @@ func damage(enemy, amount, color, from_gun = true, blade = false, source = -1, v
 		enemy.tag = 1.7
 	elif enemy.tag>0:
 		boost *= 1.25
+	var before = enemy.hp
 	enemy.hp -= roundi(amount*power*boost*(1+0.18*maxi(0,chain-1)))
 	if enemy==boss:
 		duel.guard(self)
+	if clock!=enemy.hit_time:
+		enemy.total = 0
+	enemy.hit_time = clock
+	enemy.total += before-maxi(0,enemy.hp)
+	enemy.tint = color
 	enemy.flash = 0.085
 	var hit = enemy.p.move_toward(position2+CHEST,enemy.radius*0.77)
-	line(hit,hit,color,0.091,-78 if enemy.hp>0 else -144)
+	line(hit,hit,color,0.085,(-44 if blade else -74) if enemy.hp>0 else (-72 if blade else -131))
 	burst(hit,color,3)
 	if enemy.hp<=0:
 		enemy.node.hide()

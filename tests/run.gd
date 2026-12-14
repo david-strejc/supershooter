@@ -269,6 +269,41 @@ func builds():
 	game.equip(0)
 	game.start_level(false)
 
+func reactions():
+	game.start_level(false)
+	var rack = game.arsenal
+	var first = game.foes[0]
+	var second = game.foes[1]
+	var origin = game.position2+Vector2(0,1.27)
+	for unit in [first,second]:
+		unit.hp = 1000
+		unit.max = 1000
+	first.p = origin+Vector2(3,0)
+	second.p = origin+Vector2(5,0)
+	game.equip(12)
+	rack.fire(game,origin,Vector2.RIGHT)
+	check(first.hp==949 and second.hp==949,"Frozen piercing hit through both targets")
+	first.node.position = game.v3(first.p)
+	second.node.position = game.v3(second.p)
+	game.scene.pose(0,game.position2,Vector2.ZERO,0,true,1,0,12,0,0,0)
+	await capture("ice")
+	game.equip(18)
+	rack.fire(game,origin,Vector2.RIGHT)
+	check(first.hp==949-roundi(85*2*1.25*1.18) and first.hp==second.hp and first.effect==2,"Blast radius and thermal shock")
+	game.tick_enemies(0.36)
+	check(first.hp<698 and second.hp<698,"Burn deals damage over time")
+	game.scene.pose(0,game.position2,Vector2.ZERO,0,true,1,0,18,0,0,0)
+	await capture("fire")
+	game.equip(8)
+	first.p = origin+Vector2(7,0)
+	second.p = origin+Vector2(10,0)
+	rack.fire(game,origin,Vector2.RIGHT)
+	first.p.y += 2.4
+	rack.guide(game,0.06)
+	check(rack.missiles.front().dir.y>0.1,"Homing missile changes course")
+	game.equip(0)
+	game.start_level(false)
+
 func arsenal():
 	game.start_level(false)
 	var rack = game.arsenal
@@ -355,7 +390,7 @@ func arsenal():
 	check(victim.hp<=0,"Second cut")
 	var drops = game.drops.filter(func(d): return d[2] is String and d[2] in ["heart","shield"])
 	check(drops.size()==2,"Katana kill drops both pickups")
-	game.tick_pickups(0.19)
+	ticks(38)
 	await capture("vitals")
 	for i in 85:
 		game.tick_pickups(1.0/120)
@@ -876,6 +911,7 @@ func run():
 	encounters()
 	await builds()
 	await arsenal()
+	await reactions()
 	await tandem()
 	variants()
 	await machinery()

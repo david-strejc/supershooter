@@ -154,8 +154,9 @@ func vitals(g,enemy):
 		var texture = AtlasTexture.new()
 		texture.atlas = Rack.ORBS
 		texture.region = g.kit.tile(i)
-		var icon = g.scene.sprite(g.scene.stage,texture,g.v3(enemy.p),0.94,3)
-		var spot = enemy.p+Vector2(0.62 if i else -0.62,0)
+		var icon = g.scene.sprite(g.scene.stage,texture,g.v3(enemy.p),1.08,3)
+		icon.no_depth_test = true
+		var spot = enemy.p+Vector2(0.92 if i else -0.92,0)
 		var floor_y = g.floor_at(spot.x,spot.y)
 		if floor_y> -4:
 			spot.y = floor_y+0.65
@@ -166,9 +167,9 @@ func collect(g,d,dt):
 	var full = g.shield>=SHIELD_MAX if shield else g.health>=g.max_hp()
 	var target = g.position2+g.CHEST
 	d[5] += dt
-	var t = minf(1,d[5]/0.36)
+	var t = minf(1,d[5]/0.52)
 	if t<1:
-		d[0] = d[4].lerp(d[3],t)+Vector2.UP*sin(PI*t)*1.12
+		d[0] = d[4].lerp(d[3],1-(1-t)*(1-t))+Vector2.UP*sin(PI*t)*1.76
 	elif not full and target.distance_to(d[0])<3.6:
 		d[0] = d[0].move_toward(target,dt*12)
 	else:

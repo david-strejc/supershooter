@@ -212,6 +212,10 @@ func _draw():
 		draw_circle(p,9,color)
 		draw_circle(p,4,CREAM)
 	for enemy in g.foes:
+		var age = g.clock-enemy.hit_time
+		if age<0.44:
+			var number = project(enemy.p)+Vector2(34,-39-84*age)
+			words(str(enemy.total),number.x,number.y,24 if enemy.total>=70 else 18,Color(enemy.tint,1-smoothstep(0.25,0.44,age)),true,4)
 		if enemy.hp<=0 or absf(enemy.p.x-g.position2.x)>19:
 			continue
 		if enemy==g.boss and g.duel.active():
@@ -227,6 +231,10 @@ func _draw():
 		if enemy.lock!=Vector2.ZERO:
 			draw_line(project(enemy.p),project(enemy.p+enemy.lock*18),RED,2,true)
 		if enemy.remaining>0:
+			var radius = enemy.radius*(83+5*sin(g.clock*12))
+			var origin = project(enemy.p)-Vector2.ONE*radius
+			var tile = [0,2,1,3][enemy.effect]
+			draw_texture_rect_region(preload("res://art/elements.webp"),Rect2(origin,Vector2.ONE*radius*2),g.kit.tile(tile),Color(1,1,1,0.82*minf(1,enemy.remaining*3)))
 			draw_arc(project(enemy.p),enemy.radius*64,-PI/2,-PI/2+TAU*enemy.remaining/3.2,32,g.charges.TINT[enemy.effect],4,true)
 		if enemy.tag>0:
 			draw_arc(project(enemy.p),enemy.radius*58,0,TAU,24,Color("ff64c4"),2,true)
@@ -295,12 +303,15 @@ func _draw():
 		center("CROSSCUT   ×1.6",212,25,BLUE)
 	var slot = g.slot
 	var tint = g.Rack.tint(slot)
+	if not g.scene.melee:
+		panel(289,502,102,38)
+		words("X  %d/8" % (slot/5+1),309,527,17,tint)
 	var loot = g.salvage
 	var near_gun = loot.nearest(g)
 	if near_gun and near_gun[2] is Vector2i:
 		var gun = near_gun[2]
-		panel(390,563,500,67)
-		center("R / D-UP    "+loot.NAMES[gun.y]+" "+loot.title(g,gun.x)+"    replaces    "+loot.NAMES[loot.fitted[gun.x]],590,18,GOLD)
+		panel(361,563,558,67)
+		center("R / D-UP    "+loot.NAMES[gun.y]+" "+loot.title(g,gun.x)+"    replaces    "+loot.NAMES[loot.fitted[gun.x]],590,16,GOLD)
 		center(loot.TRAITS[gun.y],615,17)
 	elif near_gun:
 		var id = g.team.BLADE if g.scene.melee else slot
