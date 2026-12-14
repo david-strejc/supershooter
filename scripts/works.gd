@@ -34,7 +34,7 @@ func valley(g):
 		for j in profile.size():
 			var p = profile[j]
 			var ridge = sin(x*0.12+j*0.25+g.sector)+cos(x*0.21-j*0.7)
-			var y = p.y+ridge*2.35+rng.randf_range(-0.74,0.74)
+			var y = p.y-4.1+ridge*2.35+rng.randf_range(-0.74,0.74)
 			surface.add_vertex(Vector3(x,y,p.x+rng.randf_range(-0.93,0.93)))
 			if j>0 and x> -48:
 				var previous = index-profile.size()
