@@ -4,14 +4,14 @@ An original Godot 4.7.2 side-scrolling action game. Kite carries one paper lette
 
 ## Play
 
-Download the Windows or Linux build from [cartridgecode.com](https://cartridgecode.com/dead-letter). Both are single x86-64 executables with the game data embedded. On Linux:
+Download the Windows, macOS or Linux build from [cartridgecode.com](https://cartridgecode.com/dead-letter). Windows and Linux are single x86-64 executables with the game data embedded. macOS is a zipped universal app (Apple silicon and Intel), ad-hoc signed but not notarized: unzip it, then Control-click the app and choose Open (on macOS 15 and later, allow it under System Settings > Privacy & Security). On Linux:
 
 ```sh
 chmod +x DeadLetter.x86_64
 ./DeadLetter.x86_64 --screen 1
 ```
 
-CI builds both from every `main` pipeline: the **game** job artifacts hold `build/DeadLetter.x86_64` and `build/DeadLetter.exe`.
+CI builds all three from every `main` pipeline: the **game** job artifacts hold `build/DeadLetter.x86_64`, `build/DeadLetter.exe` and `build/DeadLetter-macOS.zip`.
 
 For source development, import `project.godot` in Godot 4.7.2. The first import generates the texture and glTF caches.
 
@@ -82,7 +82,7 @@ High Line is an original 64-bar stereo drum and bass composition at 174 BPM. The
 
 ## Verification
 
-GitLab CI imports the assets, drives live inputs, advances the campaign at 120 Hz, captures game frames, records an audiovisual sample, exports the embedded Linux and Windows builds and launches the Linux build in a virtual display. Godot is required for editing and CI, with Mesa, Xvfb and FFmpeg for automated video capture. The Linux and Windows export templates are in the private project package registry.
+GitLab CI imports the assets, drives live inputs, advances the campaign at 120 Hz, captures game frames, records an audiovisual sample, exports the embedded Linux and Windows builds and the macOS app and launches the Linux build in a virtual display. Godot is required for editing and CI, with Mesa, Xvfb and FFmpeg for automated video capture. The Linux, Windows and macOS export templates are in the private project package registry.
 
 Set the GitLab pipeline variable `RECORD_RUN` to `upper` or `lower` for desktop and phone recordings through the first gate. Set it to `campaign` for a continuous two-minute H.264 recording with stereo AAC. The campaign recording uses the same inputs as the automated playthrough, advancing four physics ticks per video frame.
 
@@ -98,4 +98,4 @@ Use **Ctrl+B** or **Feedback & scores** in the game menus. Play pauses until you
 
 The exported Linux game checks for newer builds on launch. It verifies an RSA signature over the version and SHA-256 digest, checks the downloaded bytes, then replaces the executable for the next launch. The install directory must be writable. A failed download leaves the existing game in place. To roll back, first withdraw the bad release manifest, then restore the executable from its adjacent `.previous` copy.
 
-After a successful GitLab game job run `web/publish.sh PIPELINE_IID build/DeadLetter.x86_64 build/DeadLetter.exe` with the matching exports, then copy the new files and `release.json` into the release directory of cartridgecode.com (`deploy/publish-release.sh` in that repository does both). Use the project-local pipeline number stamped into project.godot by CI. The signing key lives outside the repository in `~/.config/dead-letter/release.pem` or `DISPATCH_KEY`. Never distribute it. The game embeds only the corresponding public key. Older builds without the updater need a one-time manual installation.
+After a successful GitLab game job run `web/publish.sh PIPELINE_IID build/DeadLetter.x86_64 build/DeadLetter.exe build/DeadLetter-macOS.zip` with the matching exports, then copy the new files and `release.json` into the release directory of cartridgecode.com (`deploy/publish-release.sh` in that repository does both). Use the project-local pipeline number stamped into project.godot by CI. The signing key lives outside the repository in `~/.config/dead-letter/release.pem` or `DISPATCH_KEY`. Never distribute it. The game embeds only the corresponding public key. Older builds without the updater need a one-time manual installation.
