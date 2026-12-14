@@ -5,6 +5,8 @@ uniform sampler2D patina : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D stone : source_color, filter_linear_mipmap, repeat_enable;
 uniform bool rock;
 uniform bool night;
+uniform bool portrait;
+uniform sampler2D face_front : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D illustration : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec4 map_rect;
 uniform vec4 crop;
@@ -25,6 +27,11 @@ void fragment() {
     if (map_rect.z != 0.0) {
         vec2 st = (local.xy - map_rect.xy) * vec2(1.0, -1.0) / map_rect.zw + 0.5;
         vec4 paint = texture(illustration, crop.xy + clamp(st, 0.0, 1.0)*crop.zw);
+        if (portrait) {
+            // Wrap the second view around the bridge of the nose and the far lens.
+            vec4 front = texture(face_front,vec2(0.5-local.z/0.61,(2.12-local.y)/0.574));
+            paint = mix(paint,front,smoothstep(0.08,0.145,local.x)*front.a);
+        }
         float opacity = smoothstep(0.06,0.50,paint.a);
         ALBEDO = mix(ALBEDO, paint.rgb*(0.68 + 0.39*tone), opacity);
     }

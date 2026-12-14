@@ -765,6 +765,9 @@ func run():
 	game.hud.hide()
 	game.set_physics_process(false)
 	await capture("detail")
+	camera.position = game.scene.hero.position+Vector3(2.28,1.8,1.42)
+	camera.look_at(game.scene.hero.position+Vector3(0,1.73,0))
+	await capture("rook")
 	game.hud.show()
 	camera.transform = old
 	check(game.position2.x>3 and game.foes.any(func(e): return e.hp<e.max),"Live movement and damage")

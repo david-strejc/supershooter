@@ -51,6 +51,11 @@ const PLATES = {
 
 static func bind(mat, id, part):
 	var data = MAPS.get(id)
+	if id=="katana" and part in ["blade","grip","braid","guard"]:
+		data = [preload("res://art/katana.png"),Vector4(0.73,0.015,2.32,0.46)]
+	if id=="rook" and part in ["head","profile","bridge","hair","forelock"]:
+		mat.set_shader_parameter("portrait",true)
+		mat.set_shader_parameter("face_front",preload("res://art/rook_front.png"))
 	if id in ["courier","rook"] and part=="belt":
 		return
 	var plate = PLATES.get(id+"/"+part)
