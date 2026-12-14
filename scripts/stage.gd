@@ -165,6 +165,34 @@ func joint(parent, pos = Vector3.ZERO):
 	node.position = pos
 	return node
 
+const Rack = preload("arsenal.gd")
+var shells = {}
+var support_arm
+var rear_arm
+
+func weapon(parent,id,pos):
+	if id<5:
+		return model(parent,GUNS[id],pos)
+	var mount = joint(parent,pos)
+	if not shells.has(id):
+		var mesh = Rack.shell(id)
+		var mat = paint(INK,false).duplicate()
+		mat.set_shader_parameter("map_rect",Vector4(0,0,-1.76 if id in [8,17,19,21] else 1.76,0.72))
+		var rect = Rack.region(id)
+		mat.set_shader_parameter("crop",Vector4(rect.position.x/2048,rect.position.y/2048,0.5,0.25))
+		mat.set_shader_parameter("illustration",Rack.SHEETS[id/8])
+		mesh.surface_set_material(0,mat)
+		shells[id] = mesh
+	for side in ([-1,1] if id==5 else [0]):
+		var piece = MeshInstance3D.new()
+		piece.mesh = shells[id]
+		mount.add_child(piece)
+		if side:
+			piece.scale = Vector3.ONE*0.8
+			piece.position = Vector3(0.13 if side<0 else -0.07,-0.14*side,side*0.26)
+			piece.rotation.z = -side*0.075
+	return mount
+
 func make_hero():
 	body = joint(hero)
 	rigs[0].append(model(body,"rook"))
@@ -193,16 +221,15 @@ func make_hero():
 		var arm = model(aim,"gauntlet",Vector3(0,0,0.27*side))
 		rigs[0].append(arm)
 		if side<0:
-			arm.scale.x = 1.53
+			support_arm = arm
 		var sleeve = model(aim if side>0 else body,"arm",Vector3(0,0,0.216) if side>0 else Vector3(-0.02,1.34,-0.216))
 		if side<0:
-			sleeve.rotation.z = -1.61
+			rear_arm = sleeve
 		rigs[1].append(sleeve)
 	blade = model(aim,"katana",Vector3(0.549,-0.064,0.218))
 	rigs[1].append(blade)
 	swap(false)
-	for id in GUNS:
-		guns.append(model(aim,id,Vector3(0.752,0.043,0)))
+	guns.resize(Rack.DATA.size())
 	dust = sprite(hero,preload("res://art/dust.png"),Vector3(-0.88,0.22,0),1.88,1)
 	shadow = MeshInstance3D.new()
 	var disc = CylinderMesh.new()
@@ -249,12 +276,18 @@ func pose(dt, pos, velocity, floor_y, grounded, facing, angle, slot, recoil, das
 	if melee:
 		var sweep = (smoothstep(0,0.19,0.22-slash)*2-1)*(1 if reverse else -1)
 		var weight = smoothstep(0,0.07,slash)
+		rear_arm.rotation.z = -1.61
 		aim.rotation.z = lerpf(-0.32,angle+sweep*0.79,weight)-body.rotation.z
 		blade.rotation.z = lerpf(1.12,sweep*0.39,weight)
 		body.rotation.z -= weight*0.14
+	support_arm.scale.x = 1.26 if slot==5 else 1.53
+	support_arm.rotation.z = 0.16 if slot==5 else 0.0
+	if not guns[slot]:
+		guns[slot] = weapon(aim,slot,Vector3(0.752,0.043,0))
 	for i in guns.size():
-		guns[i].visible = i==slot and not melee
-		guns[i].position.x = 0.752-recoil*0.055
+		if guns[i]:
+			guns[i].visible = i==slot and not melee
+	guns[slot].position.x = 0.752-recoil*0.071
 
 func trim(tint):
 	if not inks.has(tint):

@@ -4,7 +4,8 @@ extends RefCounted
 # matching model until the next run. Rerolling a sector cannot stack bonuses.
 const NAMES = ["STOCK","RELAY","DYNAMO","HUNTER"]
 const TRAITS = ["","+55% on swap","Kills cut grenade cooldown by 1.25s","+40% vs marked or primed"]
-var fitted = [0,0,0,0,0]
+const Rack = preload("arsenal.gd")
+var fitted = []
 var rng = RandomNumberGenerator.new()
 var counter = 0.0
 var volley = 1.0
@@ -17,7 +18,7 @@ func reset(g):
 func drop(g,enemy):
 	if g.kit.kills!=1 and g.kit.kills%4!=0:
 		return
-	var slot = rng.randi_range(0,4)
+	var slot = rng.randi_range(0,Rack.DATA.size()-1)
 	var trait_id = rng.randi_range(1,3)
 	if fitted[slot]==trait_id:
 		trait_id = trait_id%3+1
@@ -35,10 +36,10 @@ func drop(g,enemy):
 			distance = d
 			at = point
 			deck = i
-	var node = g.scene.model(g.scene.stage,g.Stage.GUNS[slot],g.v3(at))
+	var node = g.scene.weapon(g.scene.stage,slot,g.v3(at))
 	node.rotation.z = 0.18
 	node.scale = Vector3.ONE*1.14
-	var tag = g.scene.label3(node,g.TITLES[slot],Vector3(0,0.74,0),0.29,g.COLORS[slot])
+	var tag = g.scene.label3(node,title(g,slot),Vector3(0,0.74,0),0.29,Rack.tint(slot))
 	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	g.drops.append([at,node,Vector2i(slot,trait_id),deck,at.x-g.platforms[deck].x,enemy.p,0.0])
 	g.sound.play_fx("loot",-12)
@@ -73,8 +74,8 @@ func take(g):
 	fitted[gun.x] = gun.y
 	g.equip(gun.x)
 	g.locks[gun.x] = 0
-	g.announce(NAMES[gun.y]+"   /   "+g.TITLES[gun.x])
-	g.burst(d[0],g.COLORS[gun.x],12)
+	g.announce(NAMES[gun.y]+"   /   "+title(g,gun.x))
+	g.burst(d[0],Rack.tint(gun.x),12)
 	g.sound.play_fx("loot")
 	d[1].queue_free()
 	g.drops.erase(d)
@@ -86,7 +87,14 @@ func fire(g):
 	counter = 0
 
 # Ranks belong to the weapon family, so replacing a variant keeps the upgrade.
-var ranks = [0,0,0,0,0,0]
+var ranks = []
+
+func _init():
+	fitted.resize(Rack.DATA.size())
+	fitted.fill(0)
+	ranks.resize(Rack.DATA.size()+1)
+	ranks.fill(0)
+
 var opened = {}
 const MAX_RANK = 4
 
@@ -126,7 +134,7 @@ func unseal(g,d):
 	g.drops.erase(d)
 
 func title(g,id):
-	return "KATANA" if id==g.team.BLADE else g.TITLES[id]
+	return "KATANA" if id==g.team.BLADE else Rack.DATA[id][Rack.NAME]
 
 func stats(g,id):
 	var factor = power(id)*g.power
@@ -134,5 +142,45 @@ func stats(g,id):
 		var strikes = g.team.CUTS.map(func(n): return roundi(n*factor))
 		var cycle = g.team.BEATS[0]+g.team.BEATS[1]+g.team.BEATS[2]
 		return ["%d / %d / %d" % strikes,cycle,g.team.REACH,roundi((strikes[0]+strikes[1]+strikes[2])/cycle)]
-	var damage = roundi(g.DAMAGE[id]*factor)
-	return [str(damage)+(" × 6" if id==1 else ""),g.DELAY[id],g.REACH[id],roundi(damage*(6 if id==1 else 1)/g.DELAY[id])]
+	var spec = Rack.DATA[id]
+	var damage = roundi(spec[Rack.HIT]*factor)
+	var count = spec[Rack.COUNT]
+	return [str(damage)+(" × "+str(count) if count>1 else ""),spec[Rack.DELAY],spec[Rack.RANGE],roundi(damage*count/spec[Rack.DELAY])]
+
+const SHIELD_MAX = 3
+
+func vitals(g,enemy):
+	for i in 2:
+		var texture = AtlasTexture.new()
+		texture.atlas = Rack.ORBS
+		texture.region = g.kit.tile(i)
+		var icon = g.scene.sprite(g.scene.stage,texture,g.v3(enemy.p),0.94,3)
+		var spot = enemy.p+Vector2(0.62 if i else -0.62,0)
+		var floor_y = g.floor_at(spot.x,spot.y)
+		if floor_y> -4:
+			spot.y = floor_y+0.65
+		g.drops.append([enemy.p,icon,"shield" if i else "heart",spot,enemy.p,0.0])
+
+func collect(g,d,dt):
+	var shield = d[2]=="shield"
+	var full = g.shield>=SHIELD_MAX if shield else g.health>=g.max_hp()
+	var target = g.position2+g.CHEST
+	d[5] += dt
+	var t = minf(1,d[5]/0.36)
+	if t<1:
+		d[0] = d[4].lerp(d[3],t)+Vector2.UP*sin(PI*t)*1.12
+	elif not full and target.distance_to(d[0])<3.6:
+		d[0] = d[0].move_toward(target,dt*12)
+	else:
+		d[0] = d[3]+Vector2.UP*sin(d[5]*5)*0.1
+	d[1].position = g.v3(d[0])
+	if t<1 or full or target.distance_to(d[0])>0.6:
+		return false
+	if shield:
+		g.shield += 1
+	else:
+		g.health += 1
+	g.sound.play_fx("loot",-12,1.3 if shield else 0.9)
+	g.burst(d[0],g.CYAN if shield else g.RED,6)
+	d[1].queue_free()
+	return true

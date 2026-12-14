@@ -57,7 +57,7 @@ func splash(won):
 	words("[ SPACE ]",313,511,19,DARK)
 	words("A D   MOVE      SPACE   DOUBLE JUMP      SHIFT   DASH",63,599,16,CREAM,false,3)
 	words("J   ATTACK     LMB   AIM     TAB   TAG     1–5   GUNS",63,631,16,CREAM,false,3)
-	words("G   KIT      H   STATS      R   LOOT      F   GRENADE      M   SOUND",63,663,15,BLUE,false,3)
+	words("H   ARSENAL     X   SET     B   BULLET TIME     R   LOOT     G   KIT",63,663,15,BLUE,false,3)
 
 const D = preload("dispatch.gd")
 
@@ -102,7 +102,7 @@ func archive():
 		draw_texture_rect(preload("res://art/cores.png"),Rect2(786,135,360,360),false)
 	else:
 		section = "FIELD GUIDE   /   COMBAT"
-		entry = ["SWAP CHAINS","Recover modified guns with R or D-pad up. Each replaces its matching model for this run. Perfect dash primes your next volley for 1.25 seconds.\n\nHit with a different gun within 1.42 seconds. Each switch adds 18% damage and returns 0.14 seconds of dash recovery, up to chain five.\n\nZipline fires rapidly. Buckshot hits six times up close. Needle pierces and marks targets for 25% bonus damage from other guns. Comet bursts on contact. Volt chains between enemies and briefly stuns patrols."]
+		entry = ["SWAP CHAINS","Recover modified guns with R or D-pad up. Each replaces its matching model for this run. Perfect dash primes your next volley for 1.25 seconds.\n\nH opens 40 ranged weapons. A/D browse sets. Hold B for bullet time. Katana kills drop hearts and shields.\n\nHit with a different gun within 1.42 seconds. Each switch adds 18% damage and returns 0.14 seconds of dash recovery, up to chain five."]
 	panel(60,79,572,48,GOLD)
 	words(section,79,112,23,DARK)
 	words(entry[0],64,217,38,CREAM)
@@ -158,6 +158,15 @@ func _draw():
 		dispatch_hint()
 		return
 	atmosphere()
+	if g.arsenal.slow:
+		draw_rect(Rect2(0,0,1280,720),Color(0.19,0.07,0.42,0.25))
+		for i in 36:
+			var ray = Vector2.from_angle(i*TAU/36)*Vector2(661,380)
+			draw_line(Vector2(640,360)+ray,Vector2(640,360)+ray*(0.78+0.12*sin(g.clock*16+i)),Color(0.74,0.56,1,0.32),2,true)
+	for missile in g.arsenal.missiles:
+		draw_set_transform(project(missile.pos),-missile.dir.angle())
+		draw_texture_rect_region(g.Rack.ORBS,Rect2(-27,-22,54,44),g.kit.tile(2))
+	draw_set_transform(Vector2.ZERO)
 	g.team.draw_arc(self,g)
 	if g.duel.active():
 		g.duel.draw(self)
@@ -244,6 +253,15 @@ func _draw():
 		panel(119,68,149*fill,10,BLUE)
 		panel(121,69,147*fill,3,Color("aaffff"))
 	words("DASH",113,96,14)
+	for i in g.salvage.SHIELD_MAX:
+		var tint_cell = Color.WHITE if g.shield>i else Color(0.32,0.46,0.59,0.65)
+		draw_texture_rect_region(g.Rack.ORBS,Rect2(174+31*i,79,32,32),g.kit.tile(1),tint_cell)
+	panel(23,501,267,39)
+	draw_texture_rect_region(g.Rack.ORBS,Rect2(28,501,40,40),g.kit.tile(3))
+	words("B   /   BULLET TIME",76,521,15,Color("d9a8ff"))
+	panel(71,526,200,7,Color("45325d"))
+	if g.arsenal.focus>0:
+		panel(71,526,200*g.arsenal.focus,7,BLUE if g.arsenal.slow else Color("be78ff"))
 	panel(981,19,259,56,DARK)
 	words("0%d" % (g.level+1),1005,55,26,GOLD)
 	words("/  "+(g.Canyon.TITLES[g.sector] if g.canyon else g.ROUTES[g.level]),1054,55,22)
@@ -276,13 +294,13 @@ func _draw():
 	if g.team.callout>0:
 		center("CROSSCUT   ×1.6",212,25,BLUE)
 	var slot = g.slot
-	var tint = g.COLORS[slot]
+	var tint = g.Rack.tint(slot)
 	var loot = g.salvage
 	var near_gun = loot.nearest(g)
 	if near_gun and near_gun[2] is Vector2i:
 		var gun = near_gun[2]
 		panel(390,563,500,67)
-		center("R / D-UP    "+loot.NAMES[gun.y]+" "+g.TITLES[gun.x]+"    replaces    "+loot.NAMES[loot.fitted[gun.x]],590,18,GOLD)
+		center("R / D-UP    "+loot.NAMES[gun.y]+" "+loot.title(g,gun.x)+"    replaces    "+loot.NAMES[loot.fitted[gun.x]],590,18,GOLD)
 		center(loot.TRAITS[gun.y],615,17)
 	elif near_gun:
 		var id = g.team.BLADE if g.scene.melee else slot
@@ -300,7 +318,7 @@ func _draw():
 	var variant = "KITE" if g.scene.melee else loot.NAMES[loot.fitted[slot]]
 	var rank = "   +%d%%" % (loot.ranks[active]*10) if loot.ranks[active] else ""
 	words(variant+rank,193,604,18,GOLD)
-	panel(72,612,263,45,DARK)
+	panel(72,612,320,45,DARK)
 	panel(71,646,320,40,DARK)
 	panel(18,601,162,94,DARK)
 	panel(23,606,151,84,GOLD)
@@ -311,9 +329,9 @@ func _draw():
 	if g.scene.melee:
 		draw_texture_rect(preload("res://art/katana.png"),Rect2(-81,-15,162,30),false)
 	else:
-		draw_texture_rect_region(preload("res://art/blasters.png"),Rect2(-75,-28,150,56),g.scene.Skins.gun_region(slot))
+		g.Rack.icon(self,slot,Rect2(-77,-39,154,78))
 	draw_set_transform(Vector2.ZERO)
-	words(loot.title(g,active),193,642,27,BLUE if g.scene.melee else tint)
+	words(loot.title(g,active),193,642,19 if loot.title(g,active).length()>9 else 25,BLUE if g.scene.melee else tint)
 	if g.scene.melee:
 		for i in 3:
 			panel(182+i*64,652,57,25,BLUE if g.team.beat==i else Color("393842"))
@@ -321,12 +339,13 @@ func _draw():
 				panel(182+i*64,680,57*g.team.recovery/g.team.BEATS[i],3,BLUE)
 			words(str(roundi(g.team.CUTS[i]*loot.power(active)*g.power)),197+i*64,671,17,DARK if g.team.beat==i else CREAM)
 	for i in (0 if g.scene.melee else 5):
-		panel(176+i*41,652,35,25,tint if slot==i else Color("393842"))
-		words(str(i+1),190+i*41,671,17,DARK if slot==i else CREAM)
-		if loot.fitted[i]:
+		var id = slot/5*5+i
+		panel(176+i*41,652,35,25,tint if slot==id else Color("393842"))
+		words(str(i+1),190+i*41,671,17,DARK if slot==id else CREAM)
+		if loot.fitted[id]:
 			panel(176+i*41,648,35,3,GOLD)
-		if g.locks[i]>0:
-			panel(176+i*41,680,35*g.locks[i]/g.DELAY[i],3,g.COLORS[i])
+		if g.locks[id]>0:
+			panel(176+i*41,680,35*minf(1,g.locks[id]/g.Rack.DATA[id][g.Rack.DELAY]),3,g.Rack.tint(id))
 	if not g.defeated and (g.duel.active() or g.position2.x>g.finish-16):
 		panel(410,22,457,62)
 		center(g.boss_name,54,23,GOLD)
@@ -338,7 +357,7 @@ func _draw():
 		center(g.banner,124,32,GOLD)
 	elif not near_gun and g.position2.x<8 and g.level==0 and g.clock>1.75:
 		panel(402,636,476,44)
-		words("TAB   TAG      H   STATS      G   GEAR",437,665,19,GOLD)
+		words("X   SET      B   BULLET TIME      G   GEAR",437,665,19,GOLD)
 	if g.mode==g.Mode.RUN:
 		var area = g.canyon
 		words("PORTAL   %02d / 10" % (g.sector+1),1088,138,15,CREAM,true,4)

@@ -1,6 +1,6 @@
 extends RefCounted
 
-const BLADE = 5
+const BLADE = preload("arsenal.gd").DATA.size()
 const CUTS = [36,48,88]
 const BEATS = [0.21,0.24,0.42]
 const REACH = 2.45

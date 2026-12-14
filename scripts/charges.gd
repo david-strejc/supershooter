@@ -51,11 +51,11 @@ func detonate(g,id,at):
 			enemy.stun = 1.25
 		g.damage(enemy,38,TINT[id],false)
 
-func combo(g,enemy):
+func combo(g,enemy,family):
 	if enemy.remaining<=0:
 		return 1.0
 	var id = enemy.effect
-	if g.slot!=[1,4,0,3][id]:
+	if family!=[1,4,0,3][id]:
 		return 1.0
 	callout = FINISH[id]
 	fade = 0.84

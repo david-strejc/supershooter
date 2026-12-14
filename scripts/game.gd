@@ -8,11 +8,8 @@ const Overlay = preload("overlay.gd")
 const Sound = preload("sound.gd")
 const ROUTES = ["RED MESA", "SWITCHYARD", "NIGHT SHIFT"]
 const BOSSES = ["THE SORTER", "EXPRESS", "POSTMASTER"]
-const TITLES = ["ZIPLINE", "BUCKSHOT", "NEEDLE", "COMET", "VOLT"]
-const COLORS = [Color("31fafa"),Color("ffb22b"),Color("ff59bc"),Color("b1ff4b"),Color("87bfff")]
-const DELAY = [0.087,0.44,0.31,0.55,0.205]
-const DAMAGE = [10,12,39,65,21]
-const REACH = [12.5,6.6,17.0,12.0,8.5]
+const Rack = preload("arsenal.gd")
+const COLORS = Rack.TYPES
 const RED = Color("ff3053")
 const GOLD = Color("ffbf24")
 const CYAN = Color("39efff")
@@ -22,6 +19,8 @@ const CHECKS = Routes.CHECKS
 const EXITS = Routes.EXITS
 enum Mode { TITLE, RUN, PAUSE, DOWN, TRANSIT, END }
 
+var arsenal = Rack.new()
+var shield = 0
 var team = preload("tandem.gd").new()
 var postage = preload("postage.gd").new()
 var works
@@ -67,7 +66,7 @@ var double_jump = true
 var immune = 0.0
 var drop_time = 0.0
 var slot = 0
-var locks = [0.0,0.0,0.0,0.0,0.0]
+var locks = []
 var recoil = 0.0
 var angle = 0.0
 var health = 6
@@ -95,6 +94,8 @@ var armor = 0
 var lane_count = 0
 
 func _ready():
+	locks.resize(Rack.DATA.size())
+	locks.fill(0.0)
 	add_child(scene)
 	add_child(sound)
 	feedback.game = self
@@ -186,10 +187,13 @@ func _input(e):
 		if key in [KEY_SHIFT,KEY_K] or pad==JOY_BUTTON_B or (e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_RIGHT):
 			dodge_buffer = 0.12
 		if key >= KEY_1 and key <= KEY_5:
-			equip(key-KEY_1)
+			equip(slot/5*5+key-KEY_1)
+		if key==KEY_X:
+			equip((slot+5)%Rack.DATA.size())
+			announce(Rack.PAGES[slot/5])
 		if key in [KEY_Q,KEY_E] or pad in [JOY_BUTTON_LEFT_SHOULDER,JOY_BUTTON_RIGHT_SHOULDER] or (e is InputEventMouseButton and e.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]):
 			var back = key==KEY_Q or pad==JOY_BUTTON_LEFT_SHOULDER or (e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_WHEEL_UP)
-			equip(posmod(slot + (-1 if back else 1),5))
+			equip(slot/5*5+posmod(slot + (-1 if back else 1),5))
 	elif mode == Mode.TRANSIT:
 		if key in [KEY_1,KEY_2,KEY_3] or accept or pad in [JOY_BUTTON_X,JOY_BUTTON_Y]:
 			perk = key-KEY_1 if key in [KEY_1,KEY_2,KEY_3] else (1 if pad==JOY_BUTTON_X else 2 if pad==JOY_BUTTON_Y else 0)
@@ -239,6 +243,8 @@ func start_level(saved):
 	get_window().title = "Dead Letter - "+ROUTES[level]
 	checkpoint = saved
 	salvage.reset(self)
+	arsenal = Rack.new()
+	shield = 0
 	team = preload("tandem.gd").new()
 	scene.slash = 0
 	defeated = false
@@ -515,10 +521,10 @@ func tick_blasts(dt):
 		if blasts[i][1]>=0.56:
 			blasts.remove_at(i)
 
-func damage(enemy, amount, color, from_gun = true, blade = false):
+func damage(enemy, amount, color, from_gun = true, blade = false, source = -1, volley = -1.0):
 	if enemy.hp<=0 or (enemy==boss and duel.active()):
 		return
-	var weapon = team.BLADE if blade else slot
+	var weapon = team.BLADE if blade else (source if source>=0 else slot)
 	if (from_gun or blade) and last_slot != weapon:
 		chain = mini(5,chain+1)
 		last_slot = weapon
@@ -536,19 +542,19 @@ func damage(enemy, amount, color, from_gun = true, blade = false):
 	var boost = 1.4 if effects_active.has("OVERDRIVE") else 1.0
 	if kit.selected[1]==0 and chain>=3:
 		boost *= 1.15
-	if enemy!=boss and enemy.type=="bastion" and enemy.dir*(position2.x-enemy.p.x)>0 and not blade and slot!=2 and enemy.stun<=0:
+	if enemy!=boss and enemy.type=="bastion" and enemy.dir*(position2.x-enemy.p.x)>0 and not blade and weapon%5!=2 and enemy.stun<=0:
 		boost *= 0.3
 	if from_gun or blade:
 		boost *= team.multiplier(self,enemy,blade)*salvage.power(weapon)
 	if from_gun:
-		if salvage.fitted[slot]==3 and (enemy.tag>0 or enemy.remaining>0):
+		if salvage.fitted[weapon]==3 and (enemy.tag>0 or enemy.remaining>0):
 			boost *= 1.4
-		boost *= salvage.volley*charges.combo(self,enemy)
+		boost *= (volley if volley>=0 else salvage.volley)*charges.combo(self,enemy,weapon%5)
 	if from_gun and postage.active==postage.FLARE and chain>=3 and enemy.remaining<=0:
 		enemy.effect = 2
 		enemy.remaining = 3.2
 		enemy.pulse = 0.35
-	if slot==2 and from_gun:
+	if weapon%5==2 and from_gun:
 		enemy.tag = 1.7
 	elif enemy.tag>0:
 		boost *= 1.25
@@ -562,9 +568,12 @@ func damage(enemy, amount, color, from_gun = true, blade = false):
 	if enemy.hp<=0:
 		enemy.node.hide()
 		kit.kills += 1
+		arsenal.focus = minf(1,arsenal.focus+(0.14 if blade else 0.045))
+		if blade:
+			salvage.vitals(self,enemy)
 		if enemy!=boss:
 			salvage.drop(self,enemy)
-			if from_gun and salvage.fitted[slot]==2:
+			if from_gun and salvage.fitted[weapon]==2:
 				charges.timer = maxf(0,charges.timer-1.25)
 		if effects_active.has("SIPHON") or (kit.selected[1]==3 and kit.kills%4==0):
 			health = mini(health+1,max_hp())
@@ -616,7 +625,7 @@ func combat(dt):
 		if absf(aim_dir.x)>0.01:
 			facing = signf(aim_dir.x)
 	else:
-		var victim = target(origin,0 if absf(speed.x)<0.2 else facing,team.REACH+0.62 if scene.melee else REACH[slot])
+		var victim = target(origin,0 if absf(speed.x)<0.2 else facing,team.REACH+0.62 if scene.melee else Rack.DATA[slot][Rack.RANGE])
 		if victim:
 			aim_dir = origin.direction_to(victim.p)
 			if absf(aim_dir.x)>0.01:
@@ -630,65 +639,23 @@ func combat(dt):
 		return
 	if locks[slot]>0:
 		return
-	locks[slot] = DELAY[slot]*(0.5 if effects_active.has("RUSH") else 1.75 if effects_active.has("JAM") else 1.0)
-	salvage.fire(self)
-	recoil = 1
-	sound.play_fx(Stage.GUNS[slot])
-	var muzzle = origin+aim_dir*1.68
-	line(muzzle,muzzle,COLORS[slot],0.077,-56 if slot==0 else -79,true)
-	for pellet in (6 if slot==1 else 1):
-		var dir = aim_dir.rotated((pellet-2.5)*0.085 if slot==1 else 0.0)
-		var length = REACH[slot]
-		var contact = null
-		for enemy in foes:
-			if enemy.hp<=0:
-				continue
-			var delta = enemy.p-origin
-			var dist = delta.dot(dir)
-			if dist < -0.15 or dist>length or absf(delta.cross(dir))>enemy.radius:
-				continue
-			if slot==2:
-				damage(enemy,DAMAGE[slot],COLORS[slot])
-			else:
-				length = dist
-				contact = enemy
-		var end = origin+dir*length
-		var tint = COLORS[slot]
-		var start = origin+dir*minf(1.56,length)
-		line(start,end,tint,0.145 if slot==2 else 0.093,7 if slot>=2 else 4,true)
-		if slot in [0,4] and (not canyon or canyon.lane==0):
-			var corner = start.lerp(end,0.42)+dir.orthogonal()*0.128
-			line(start.lerp(end,0.28),corner,tint,0.072,2)
-			line(corner,start.lerp(end,0.65),tint,0.072,2)
-		if slot==3:
-			for enemy in foes:
-				if enemy.p.distance_to(end)<2.64:
-					damage(enemy,DAMAGE[slot],tint)
-			explode(end)
-			burst(end,tint,14)
-		elif contact:
-			damage(contact,DAMAGE[slot],tint)
-			if slot==4:
-				var previous = [contact]
-				for i in 3:
-					contact.stun = 0.17 if contact!=boss else 0.0
-					var next = target(contact.p,0,9.0 if contact.remaining>0 and contact.effect==1 else 5.75,previous)
-					if not next:
-						break
-					line(contact.p,next.p,tint,0.156,8)
-					damage(next,DAMAGE[slot],tint)
-					contact = next
-					previous.append(next)
+	arsenal.fire(self,origin,aim_dir)
 
 func hurt(status = ""):
 	if immune>0 or health<=0 or effects_active.has("BARRIER"):
 		return
-	health = maxi(0,health-(2 if effects_active.has("CORROSION") else 1))
+	var cost = 2 if effects_active.has("CORROSION") else 1
+	var absorbed = mini(shield,cost)
+	shield -= absorbed
+	health = maxi(0,health-cost+absorbed)
+	if absorbed:
+		sound.play_fx("ice")
+		burst(position2+CHEST,CYAN,7)
 	effects_active.erase("CORROSION")
 	if status!="":
 		effects_active[status] = 3.0 if status=="JAM" else 4.0
 	immune = 1.08
-	if postage.active==postage.HEART:
+	if postage.active==postage.HEART and cost>absorbed:
 		postage.rally = 2.0
 	chain = 0
 	last_slot = -1
@@ -818,6 +785,10 @@ func tick_pickups(dt):
 		var item = drop[2]
 		if item is String and item=="strongbox":
 			continue
+		if item is String and item in ["heart","shield"]:
+			if salvage.collect(self,drop,dt):
+				drops.remove_at(i)
+			continue
 		if item is Vector2i:
 			salvage.animate(self,drop,dt)
 		if absf(position2.x-drop[0].x)>15:
@@ -890,6 +861,7 @@ func tick_enemies(dt):
 				if postage.active==postage.STORM:
 					charges.timer = 0
 					charges.requested = true
+				arsenal.focus = minf(1,arsenal.focus+0.25)
 				salvage.counter = 1.25
 				locks.fill(0.0)
 				sound.play_fx("counter")
@@ -909,8 +881,9 @@ func _physics_process(dt):
 	if hit_stop>0:
 		scene.follow(dt,position2,grounded,finish)
 		return
-	clock += dt
-	tick_blasts(dt)
+	var world_dt = dt*arsenal.time_scale(self,dt)
+	clock += world_dt
+	tick_blasts(world_dt)
 	step_timer -= dt
 	if not sound.music.playing:
 		sound.music.play()
@@ -932,9 +905,9 @@ func _physics_process(dt):
 	var previous_train = scene.mesa.train if scene.mesa else 0.0
 	move_player(dt,axis,held,Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN) or Input.get_joy_axis(0,JOY_AXIS_LEFT_Y)>0.5)
 	if scene.mesa:
-		scene.mesa.tick(self,dt)
+		scene.mesa.tick(self,world_dt)
 	elif canyon:
-		canyon.tick(self,dt)
+		canyon.tick(self,world_dt)
 	# Resolve motion in the platform's frame after gates and carriers constrain it.
 	var carried = scene.mesa.train-previous_train if scene.mesa else 0.0
 	if absf(position2.x-previous_x-carried)<0.0001:
@@ -945,12 +918,13 @@ func _physics_process(dt):
 		step_timer = 0.165
 	if dash>0 and postage.active==postage.WINGS:
 		postage.dash(self)
-	works.tick(self,dt)
+	works.tick(self,world_dt)
 	if mode!=Mode.RUN:
 		return
 	charges.tick(self,dt)
 	combat(dt)
-	tick_enemies(dt)
+	arsenal.guide(self,dt)
+	tick_enemies(world_dt)
 	if mode!=Mode.RUN:
 		return
 	tick_pickups(dt)
