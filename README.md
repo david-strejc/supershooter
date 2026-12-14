@@ -30,6 +30,8 @@ godot --screen 1 --path .
 | Fire with automatic aim | Hold J | X or right trigger |
 | Manual aim and fire | Hold left click | |
 | Cycle or select guns | Q E, wheel or 1–5 | Shoulder buttons |
+| Recover nearby gun | R | D-pad up |
+| Sign contract in field kit | Q or E | Shoulder buttons |
 | Throw / cycle grenade | F / C | Y / D-pad right |
 | Shift depth where indicated | V | D-pad left |
 | Open field kit | G | Right stick click |
@@ -43,7 +45,19 @@ godot --screen 1 --path .
 
 Each gun has its own recovery clock. Switch on a hit to build a five-link chain. Read the archive for counters, power cells and the six lost letters. Letters stay unlocked while the game is open. Checkpoints apply to retries within a run.
 
-A dash that passes through an enemy shot restores your dash, air jump and fuel. Use the extra jump to change direction over gaps.
+A dash that passes through an enemy shot restores your dash, air jump and fuel, clears gun cooldowns and adds 75% damage to your next volley within 1.25 seconds. Save it for a piercing shot or spend it immediately on all six Buckshot pellets.
+
+### Field salvage and priority contracts
+
+The first kill and every fourth kill in a sector drop a modified gun from a patrol. Stand within two metres on its lane and press R. The recovered gun takes over its matching slot and stays equipped across retries. The five standard models keep every seal puzzle solvable even if you leave all drops behind.
+
+* **Relay** adds 55% damage to the first volley after changing from a different gun that landed a hit during the chain.
+* **Dynamo** cuts 1.25 seconds off grenade recovery on each gun kill.
+* **Hunter** deals 40% extra damage against targets marked by Needle or primed by a grenade.
+
+Open G during play for two offers based on the route seed. Signing doubles kill points and costs two maximum health cells for the run. Replace the stamp once each sector without paying again. Tailwind damages enemies along a dash. Fire Mail ignites targets at chain three, setting up Zipline. Second Wind recovers a cell on a kill within two seconds of taking damage. Live Wire launches a grenade after a perfect dash.
+
+Watch the lit floor and warning for 0.82 seconds before each machine activates. Dash under a press, jump a travelling saw or clear both expanding pulse fronts. Later sectors shorten the rest between cycles. When a rear lane exists, it bypasses front-lane machinery.
 
 ### Breaking a keeper's guard
 
@@ -70,7 +84,7 @@ The camera keeps a fixed angle and zoom. Brief reversals, normal jumps and comba
 
 ## Art and sound
 
-The gameplay camera tracks 3D terrain. Sculta solids carry side-projected ImageMaker artwork, with ink contours, textured edges and lighting. The hero uses animated limb joints. ImageMaker depth maps back-project twelve panoramas onto terrain meshes. Screen-space rays trace visible reflections on metal plates. The HUD, smoke, sparks and distant sky retain illustrated layers. Red Mesa branches into the High Line and the falling span, climbs a mine cage and crosses the quarry on a moving train.
+The gameplay camera tracks 3D terrain. Sculta solids carry side-projected ImageMaker artwork, with ink contours, textured edges and lighting. Kite uses animated limb joints. Behind the decks, freight cabins move along sloping cables past rotating turbines, stepped sorting halls and solid cliffs. ImageMaker depth maps back-project twelve panoramas onto terrain meshes. Screen-space rays trace visible reflections on metal plates. The HUD, smoke, sparks and distant sky retain illustrated layers. Red Mesa branches into the High Line and the falling span, climbs a mine cage and crosses the quarry on a moving train.
 
 The editable solid sources are beside their exports in `models/`. Rebuild one or more with Node and Sculta 0.4.6 on PATH. The script starts Sculta MCP over stdio.
 
@@ -78,7 +92,7 @@ The editable solid sources are beside their exports in `models/`. Rebuild one or
 node scripts/sculpt.mjs courier scarf
 ```
 
-High Line is an original 64-bar stereo drum and bass composition at 174 BPM. The score job renders `music/high-line.mjs` to Ogg Vorbis with FFmpeg when the composition changes. The game uses `music/high-line.ogg`. Sound effects are synthesized in Godot.
+High Line is an original 64-bar stereo drum and bass composition at 174 BPM. The score job renders `music/high-line.mjs` to Ogg Vorbis with FFmpeg when the composition changes. The game uses `music/high-line.ogg`. Godot synthesizes 19 effects at 44.1 kHz with short noise attacks, filtered tails, bass sweeps and small playback pitch variations.
 
 ## Verification
 

@@ -37,7 +37,8 @@ func drop(g,enemy):
 			deck = i
 	var node = g.scene.model(g.scene.stage,g.Stage.GUNS[slot],g.v3(at))
 	node.rotation.z = 0.18
-	var tag = g.scene.label3(node,g.TITLES[slot],Vector3(0,0.64,0),0.29,g.COLORS[slot])
+	node.scale = Vector3.ONE*1.14
+	var tag = g.scene.label3(node,g.TITLES[slot],Vector3(0,0.74,0),0.29,g.COLORS[slot])
 	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	g.drops.append([at,node,Vector2i(slot,trait_id),deck,at.x-g.platforms[deck].x,enemy.p,0.0])
 	g.sound.play_fx("loot",-12)

@@ -534,7 +534,7 @@ func damage(enemy, amount, color, from_gun = true):
 		enemy.tag = 1.7
 	elif enemy.tag>0:
 		boost *= 1.25
-	enemy.hp -= roundi(amount*power*boost*(1+0.18*(chain-1)))
+	enemy.hp -= roundi(amount*power*boost*(1+0.18*maxi(0,chain-1)))
 	if enemy==boss:
 		duel.guard(self)
 	enemy.flash = 0.085

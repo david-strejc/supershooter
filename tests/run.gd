@@ -269,6 +269,32 @@ func builds():
 	game.equip(0)
 	game.start_level(false)
 
+func variants():
+	game.start_level(false)
+	game.equip(0)
+	var loot = game.salvage
+	var bot = game.foes[0]
+	bot.hp = 500
+	loot.fitted[0] = 1
+	game.last_slot = 2
+	loot.fire(game)
+	game.damage(bot,100,Color.RED)
+	check(bot.hp==345,"Relay swap")
+	loot.fire(game)
+	check(loot.volley==1,"Relay needs another swap")
+	loot.fitted[0] = 3
+	bot.remaining = 1
+	bot.effect = 1
+	game.damage(bot,100,Color.RED)
+	check(bot.hp==205,"Hunter bonus")
+	loot.fitted[0] = 2
+	game.charges.timer = 3
+	game.damage(bot,300,Color.RED)
+	check(game.charges.timer==1.75,"Dynamo returns charge")
+	game.start_level(false)
+	check(loot.fitted[0]==2,"Recovered gun survives retry")
+	loot.fitted.fill(0)
+
 func contracts():
 	game.start_level(false)
 	var job = game.postage
@@ -348,6 +374,10 @@ func machinery():
 			game.position2.x += 0.65
 		game.works.tick(game,0)
 		check(game.health==hp-1,"Hazard contact "+str(trap.kind))
+		if trap.kind in [1,2]:
+			game.scene.follow(0,game.position2,true,game.finish)
+			game.scene.pose(0,game.position2,Vector2.ZERO,game.position2.y,true,1,0,0,0,0,0)
+			await capture("saw" if trap.kind==1 else "pulse")
 	game.start_level(false)
 
 func moving_platforms():
@@ -661,6 +691,7 @@ func run():
 	handling()
 	encounters()
 	await builds()
+	variants()
 	await machinery()
 	await contracts()
 	moving_platforms()

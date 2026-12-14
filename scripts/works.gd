@@ -105,7 +105,7 @@ func make_trap(g,origin,kind):
 
 func tick(g,dt):
 	for car in cabins:
-		var t = 0.5+0.46*sin(g.clock*0.52)
+		var t = 0.5+0.46*sin(g.clock*0.52+car[1].x*0.13)
 		car[0].position = car[1]+car[2]*t-Vector3.UP*2
 	for hub in rotors:
 		hub[0].rotation.z += dt*hub[1]
