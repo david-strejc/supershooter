@@ -41,6 +41,7 @@ func detonate(g,id,at):
 	for enemy in g.foes:
 		if enemy.hp<=0 or enemy.p.distance_to(at)>4.4:
 			continue
+		enemy.primer = -1
 		enemy.effect = id
 		enemy.remaining = 3.2
 		enemy.pulse = 0.35
@@ -51,11 +52,11 @@ func detonate(g,id,at):
 			enemy.stun = 1.25
 		g.damage(enemy,38,TINT[id],false)
 
-func combo(g,enemy,family):
-	if enemy.remaining<=0:
+func combo(g,enemy,weapon):
+	if enemy.remaining<=0 or enemy.primer==weapon:
 		return 1.0
 	var id = enemy.effect
-	if family!=[1,4,0,3][id]:
+	if weapon%5!=[1,4,0,3][id]:
 		return 1.0
 	callout = FINISH[id]
 	fade = 0.84

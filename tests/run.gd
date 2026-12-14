@@ -316,7 +316,7 @@ func arsenal():
 		var entry = rack.DATA[id]
 		names[entry[0]] = true
 		victim.hp = 5000
-		victim.p = origin+Vector2(2,0)
+		victim.p = origin+Vector2(1.35 if id==11 else 2,0)
 		victim.effect = -1
 		victim.remaining = 0
 		victim.tag = 0
@@ -341,6 +341,8 @@ func arsenal():
 			check(victim.hp==4972 and s.guns[id].get_child_count()==2,"Both pistols fire")
 		if id/5==2:
 			check(victim.effect==0 and victim.stun>0,"Freeze "+entry[0])
+			if id==11:
+				check(victim.hp==4930,"Whiteout cannot repeatedly shatter itself")
 		if id/5==3:
 			check(victim.effect==2 and victim.remaining>0,"Burn "+entry[0])
 		if id%5==3:
@@ -391,6 +393,9 @@ func arsenal():
 	var drops = game.drops.filter(func(d): return d[2] is String and d[2] in ["heart","shield"])
 	check(drops.size()==2,"Katana kill drops both pickups")
 	ticks(38)
+	for drop in drops:
+		check(drop[0].y>victim.p.y+1 and drop[1].position.y>victim.p.y+1,"Vital arcs above deck")
+	check(game.drops.back()[0].y>victim.p.y,"Gun arcs above deck")
 	await capture("vitals")
 	for i in 85:
 		game.tick_pickups(1.0/120)

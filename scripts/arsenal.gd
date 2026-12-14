@@ -125,6 +125,7 @@ func strike(g,e,id,volley):
 			e.pulse = 0.35
 		e.remaining = [1.2,2.4,2.1,1.6][element]
 		e.effect = element
+		e.primer = id
 	if e==g.boss:
 		return
 	if element==0:

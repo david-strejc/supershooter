@@ -22,20 +22,9 @@ func drop(g,enemy):
 	var trait_id = rng.randi_range(1,3)
 	if fitted[slot]==trait_id:
 		trait_id = trait_id%3+1
-	# Snap to nearest reachable ledge, including enemies defeated above pits.
-	var distance = INF
-	var at = enemy.p
-	var deck = 0
-	for i in g.platforms.size():
-		var p = g.platforms[i]
-		if p.z < -4:
-			continue
-		var point = Vector2(clampf(enemy.p.x,p.x+0.65,p.y-0.65),p.z+0.8)
-		var d = point.distance_squared_to(enemy.p)
-		if d<distance:
-			distance = d
-			at = point
-			deck = i
+	var landing = ledge(g,enemy.p)
+	var at = landing[0]
+	var deck = landing[1]
 	var node = g.scene.weapon(g.scene.stage,slot,g.v3(at))
 	node.rotation.z = 0.18
 	node.scale = Vector3.ONE*1.14
@@ -44,10 +33,27 @@ func drop(g,enemy):
 	g.drops.append([at,node,Vector2i(slot,trait_id),deck,at.x-g.platforms[deck].x,enemy.p,0.0])
 	g.sound.play_fx("loot",-12)
 
+func ledge(g,origin):
+	# Snap to the closest reachable ledge, including kills over pits.
+	var distance = INF
+	var at = origin
+	var deck = 0
+	for i in g.platforms.size():
+		var p = g.platforms[i]
+		if p.z < -4:
+			continue
+		var point = Vector2(clampf(origin.x,p.x+0.65,p.y-0.65),p.z+0.8)
+		var d = point.distance_squared_to(origin)
+		if d<distance:
+			distance = d
+			at = point
+			deck = i
+	return [at,deck]
+
 func animate(g,d,dt):
 	var span = g.platforms[d[3]]
 	d[6] = minf(1,d[6]+dt*2.7)
-	d[0] = d[5].lerp(Vector2(span.x+d[4],span.z+0.8),d[6])+Vector2.UP*sin(PI*d[6])*1.15
+	d[0] = d[5].lerp(Vector2(span.x+d[4],span.z+0.8),d[6])+Vector2(0,sin(PI*d[6])*1.15)
 	d[1].position = g.v3(d[0])
 
 func nearest(g):
@@ -150,30 +156,31 @@ func stats(g,id):
 const SHIELD_MAX = 3
 
 func vitals(g,enemy):
+	var landing = ledge(g,enemy.p)
+	var span = g.platforms[landing[1]]
 	for i in 2:
 		var texture = AtlasTexture.new()
 		texture.atlas = Rack.ORBS
 		texture.region = g.kit.tile(i)
 		var icon = g.scene.sprite(g.scene.stage,texture,g.v3(enemy.p),1.08,3)
 		icon.no_depth_test = true
-		var spot = enemy.p+Vector2(0.92 if i else -0.92,0)
-		var floor_y = g.floor_at(spot.x,spot.y)
-		if floor_y> -4:
-			spot.y = floor_y+0.65
-		g.drops.append([enemy.p,icon,"shield" if i else "heart",spot,enemy.p,0.0])
+		var x = clampf(landing[0].x-span.x,1.15,span.y-span.x-1.15)
+		g.drops.append([enemy.p,icon,"shield" if i else "heart",landing[1],x+(0.95 if i else -0.95),enemy.p,0.0])
 
 func collect(g,d,dt):
 	var shield = d[2]=="shield"
 	var full = g.shield>=SHIELD_MAX if shield else g.health>=g.max_hp()
 	var target = g.position2+g.CHEST
-	d[5] += dt
-	var t = minf(1,d[5]/0.52)
+	var span = g.platforms[d[3]]
+	var spot = Vector2(span.x+d[4],span.z+0.65)
+	d[6] += dt
+	var t = minf(1,d[6]/0.52)
 	if t<1:
-		d[0] = d[4].lerp(d[3],1-(1-t)*(1-t))+Vector2.UP*sin(PI*t)*1.76
-	elif not full and target.distance_to(d[0])<3.6:
-		d[0] = d[0].move_toward(target,dt*12)
+		d[0] = d[5].lerp(spot,1-(1-t)*(1-t))+Vector2(0,sin(PI*t)*1.76)
+	elif not full and target.distance_to(d[0])<4.8:
+		d[0] = d[0].move_toward(target,dt*16)
 	else:
-		d[0] = d[3]+Vector2.UP*sin(d[5]*5)*0.1
+		d[0] = spot+Vector2(0,sin(d[6]*5)*0.1)
 	d[1].position = g.v3(d[0])
 	if t<1 or full or target.distance_to(d[0])>0.6:
 		return false

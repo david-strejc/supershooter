@@ -374,7 +374,7 @@ func spawn(kind, p, left, right):
 		hp = (129 if kind=="bulwark" else 85)+level*22+sector*4
 	var enemy = {"hit_time":-1.0,"total":0,"tint":GOLD,"mark_until":0.0,"cut_mark":false,"node":scene.model(scene.stage,kind,v3(p)),"type":kind,"p":p,"home":p,
 		"left":left,"right":right,"hp":hp,"max":hp,"timer":maxf(0.49,1.1-sector*0.09),"flash":0.0,"dir":-1,
-		"effect":-1,"remaining":0.0,"pulse":0.0,"lock":Vector2.ZERO,"tag":0.0,"radius":1.23 if elite else 0.59,"stun":0.0,"pattern":0}
+		"primer":-1,"effect":-1,"remaining":0.0,"pulse":0.0,"lock":Vector2.ZERO,"tag":0.0,"radius":1.23 if elite else 0.59,"stun":0.0,"pattern":0}
 	foes.append(enemy)
 	return enemy
 
@@ -549,8 +549,9 @@ func damage(enemy, amount, color, from_gun = true, blade = false, source = -1, v
 	if from_gun:
 		if salvage.fitted[weapon]==3 and (enemy.tag>0 or enemy.remaining>0):
 			boost *= 1.4
-		boost *= (volley if volley>=0 else salvage.volley)*charges.combo(self,enemy,weapon%5)
+		boost *= (volley if volley>=0 else salvage.volley)*charges.combo(self,enemy,weapon)
 	if from_gun and postage.active==postage.FLARE and chain>=3 and enemy.remaining<=0:
+		enemy.primer = -1
 		enemy.effect = 2
 		enemy.remaining = 3.2
 		enemy.pulse = 0.35
