@@ -29,7 +29,7 @@ func _ready():
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	for font in [heavy,regular]:
 		font.base_font = ThemeDB.fallback_font
-		font.variation_embolden = 1.25 if font==heavy else 0.62
+		font.variation_embolden = 1.08 if font==heavy else 0.18
 		font.variation_transform = Transform2D(Vector2(0.96,0.0),Vector2(0,1),Vector2.ZERO)
 
 func _process(_dt):
@@ -117,7 +117,8 @@ func masthead(title):
 	draw_line(Vector2(62,115),Vector2(485,115),Color("8b9b8e"),1)
 
 func action(label):
-	card(Rect2(61,464,411,65),GREEN,12,false)
+	var bounds = Rect2(61,464,411,65)
+	card(bounds,Color("0c493c") if bounds.has_point(get_local_mouse_position()) else GREEN,12,false)
 	words(label,86,506,22 if label.length()>12 else 26,Color.WHITE)
 	card(Rect2(354,480,96,33),MINT,7,false)
 	words("SPACE",376,503,17,GREEN)
@@ -138,8 +139,8 @@ func splash(won):
 	for i in 3:
 		var y = 585+i*35
 		words(["A / D    Move","LMB     Aim & fire","H          Arsenal"][i],80,y,16,INK)
-		words(["Space    Jump","Tab       Swap","G           Field kit"][i],251,y,16,SLATE)
-		words(["Shift   Dash","J    Attack","I    Archive"][i],387,y,15,SLATE)
+		words(["Space   Jump","Tab      Swap","G          Field kit"][i],236,y,16,SLATE)
+		words(["Shift   Dash","J         Attack","I          Archive"][i],381,y,15,SLATE)
 
 const D = preload("dispatch.gd")
 
@@ -200,7 +201,7 @@ func status_strip():
 	var y = 160
 	for id in game.effects_active:
 		var tint = D.TINT[id]
-		panel(24,y,204,34,DARK)
+		card(Rect2(24,y,204,34),DARK,8,false)
 		words(id,38,y+23,16,tint)
 		words("%.1fs" % game.effects_active[id],166,y+23,15,CREAM)
 		y += 39
@@ -249,7 +250,7 @@ func _draw():
 		return
 	atmosphere()
 	if g.show_rate and rate_label!="":
-		panel(952,520,282,40)
+		card(Rect2(952,520,282,40),DARK,9,false)
 		words(rate_label,970,547,18,BLUE)
 	if g.arsenal.slow:
 		draw_rect(Rect2(0,0,1280,720),Color(0.19,0.07,0.42,0.25))
@@ -401,12 +402,12 @@ func _draw():
 	var near_gun = loot.nearest(g)
 	if near_gun and near_gun[2] is Vector2i:
 		var gun = near_gun[2]
-		panel(376,563,528,67)
+		card(Rect2(376,563,528,67),DARK,10,false)
 		center("R / D-UP    "+loot.NAMES[gun.y]+" "+loot.title(g,gun.x)+"    replaces    "+loot.NAMES[loot.fitted[gun.x]],590,16,GOLD)
 		center(loot.TRAITS[gun.y],615,17)
 	elif near_gun:
 		var id = g.team.BLADE if g.scene.melee else slot
-		panel(390,563,500,67)
+		card(Rect2(390,563,500,67),DARK,10,false)
 		center("R  /  D-UP     OPEN CACHE",590,19,GOLD)
 		var reward = loot.title(g,id)+" +10% DMG" if loot.ranks[id]<loot.MAX_RANK else "BARRIER"
 		center(reward+"    +1 HP    GRENADE READY",615,16)
@@ -448,7 +449,7 @@ func _draw():
 			if g.locks[id]>0:
 				draw_rect(Rect2(x,682,33*minf(1,g.locks[id]/g.Rack.DATA[id][g.Rack.DELAY]),3),HONEY)
 	if not g.defeated and (g.duel.active() or g.position2.x>g.finish-16):
-		panel(410,22,457,62)
+		card(Rect2(410,22,457,62),DARK,12,false)
 		center(g.boss_name,54,23,GOLD)
 		if g.sector in [4,9] and g.canyon.seals:
 			center("TAG OR SWAP   /   %d SEALS" % g.canyon.seals,117,21,BLUE)
@@ -457,20 +458,20 @@ func _draw():
 	elif g.banner_time>0 and (g.clock>1.6 or g.canyon):
 		center(g.banner,124,32,GOLD)
 	elif not near_gun and g.position2.x<8 and g.level==0 and g.clock>1.75:
-		panel(402,636,476,44)
+		card(Rect2(402,636,476,44),DARK,9,false)
 		words("X   SET      B   BULLET TIME      G   GEAR",437,665,19,GOLD)
 	if g.mode==g.Mode.RUN:
 		var area = g.canyon
 		if area:
 			if area.lane_enabled(g.position2.x):
-				panel(1006,150,224,38)
+				card(Rect2(1006,150,224,38),DARK,9,false)
 				words("V    /    "+("BACK LANE" if area.lane else "FRONT LANE"),1028,176,17,BLUE)
 			if area.index in [7,9] and area.hazard_clock>1.6 and g.position2.x<g.finish-18:
 				var p = project(Vector2(area.warning_x,g.position2.y))
 				draw_line(Vector2(p.x,0),Vector2(p.x,720),Color(1,0.12,0.065,0.56),8)
 				words("!",p.x-9,p.y-160,36,RED,true,6)
 		if not near_gun and g.clock>1.7 and g.clock<5.4 and g.position2.x>=8:
-			panel(396,642,591,42,Color(0.06,0.05,0.12,0.86))
+			card(Rect2(396,642,591,42),DARK,9,false)
 			words(("KITE   /   " if g.scene.melee else "ROOK   /   ")+(g.Canyon.GOALS[g.sector] if g.canyon else D.QUOTES[g.level]),411,669,15,CREAM,false)
 		return
 
@@ -481,9 +482,11 @@ func intermission(g):
 		status("DISTRICT CLEAR",159,314,178)
 		words(D.MESSAGES[g.level],368,335,19,SLATE,false)
 		words("CHOOSE A PERK",158,391,37,INK)
+		var pointer = get_local_mouse_position()
+		var selection = clampi(int((pointer.x-145)/330),0,2) if pointer.y>=410 and pointer.y<=570 else 0
 		for index in 3:
 			var x = 145+index*330
-			card(Rect2(x,410,305,160),MINT if index==0 else Color("eef2f1"),10,false)
+			card(Rect2(x,410,305,160),MINT if index==selection else Color("eef2f1"),10,false)
 			badge(index,Rect2(x+8,416,107,107))
 			words("0%d" % (index+1),x+120,459,17,HONEY)
 			words(["OVERDRIVE","QUICKSTEP","ARMOR"][index],x+120,493,23,GREEN)
@@ -498,9 +501,10 @@ func intermission(g):
 		words("SENDER",53,357,81,HONEY)
 	words("SECTOR   %02d / 10       •       %06d  PTS" % [g.sector+1,g.score],62,411,19,INK)
 	action(("RETRY CHECKPOINT" if g.checkpoint else "RETRY") if down else "RESUME")
-	words("ESC    Back to title" if down else "Q    Back to title",63,576,18,INK)
+	card(Rect2(61,549,411,51 if down else 89),PAPER,10,false)
+	words("ESC    Back to title" if down else "Q    Back to title",80,582,18,INK)
 	if not down:
-		words("Tab    Swap     H    Arsenal     Shift    Dash",63,618,17,SLATE)
+		words("Tab    Swap     H    Arsenal     Shift    Dash",80,616,16,SLATE)
 
 func dispatch_hint():
 	if game.feedback.update.notice:

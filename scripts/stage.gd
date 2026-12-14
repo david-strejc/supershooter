@@ -280,7 +280,7 @@ func light_decks(g):
 			flare = Vector4(at.x,at.y,at.z,-power if blast[3] else power)
 	metal.set_shader_parameter("flare",flare)
 
-func pose(dt, pos, velocity, _floor_y, grounded, facing, angle, slot, recoil, dash, invincible):
+func pose(dt, pos, velocity, grounded, facing, angle, slot, recoil, dash, invincible):
 	var run = minf(1,absf(velocity.x)/8.0)
 	stride += dt*run*19.0
 	breath += dt*3.6

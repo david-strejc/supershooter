@@ -19,7 +19,7 @@ func swap(g):
 	g.recoil = 0
 	g.burst(g.position2+g.CHEST,g.CYAN if g.scene.melee else g.GOLD,9)
 	g.sound.play_fx("swap",-8,1.3 if g.scene.melee else 0.83)
-	g.scene.pose(0,g.position2,g.speed,g.floor_at(g.position2.x,g.position2.y),g.grounded,g.facing,g.angle,g.slot,0,g.dash,g.immune)
+	g.scene.pose(0,g.position2,g.speed,g.grounded,g.facing,g.angle,g.slot,0,g.dash,g.immune)
 
 var pending = false
 var direction = Vector2.RIGHT

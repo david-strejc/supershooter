@@ -176,7 +176,8 @@ func discard():
 	status.text = ""
 
 func _process(_delta):
-	shortcut.visible = not panel.visible and game.mode!=game.Mode.RUN and not game.archive and not game.kit.active
+	var collapsing = game.mode==game.Mode.DOWN and game.collapse>0.18
+	shortcut.visible = not panel.visible and game.mode!=game.Mode.RUN and not collapsing and not game.archive and not game.kit.active
 	if started:
 		var left = 30-int((Time.get_ticks_msec()-started)/1000)
 		status.text = "Recording · %d s left" % left

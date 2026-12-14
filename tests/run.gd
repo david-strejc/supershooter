@@ -340,7 +340,7 @@ func reactions():
 	check(first.hp==949 and second.hp==949,"Frozen piercing hit through both targets")
 	first.node.position = game.v3(first.p)
 	second.node.position = game.v3(second.p)
-	game.scene.pose(0,game.position2,Vector2.ZERO,0,true,1,0,12,0,0,0)
+	game.scene.pose(0,game.position2,Vector2.ZERO,true,1,0,12,0,0,0)
 	await capture("ice")
 	game.equip(18)
 	rack.fire(game,origin,Vector2.RIGHT)
@@ -348,7 +348,7 @@ func reactions():
 	check(first.stun==0 and second.stun==0,"Thermal shock thaws frozen patrols")
 	game.tick_enemies(0.36)
 	check(first.hp<698 and second.hp<698,"Burn deals damage over time")
-	game.scene.pose(0,game.position2,Vector2.ZERO,0,true,1,0,18,0,0,0)
+	game.scene.pose(0,game.position2,Vector2.ZERO,true,1,0,18,0,0,0)
 	await capture("fire")
 	game.equip(8)
 	first.p = origin+Vector2(7,0)
@@ -481,7 +481,7 @@ func arsenal():
 		game.equip(id)
 		game.effects.clear()
 		game.combat(0.01)
-		s.pose(0,game.position2,Vector2.ZERO,0,true,1,0,id,0,0,0)
+		s.pose(0,game.position2,Vector2.ZERO,true,1,0,id,0,0,0)
 		check(s.guns[id].visible and s.guns[id].get_child_count()>0,"Rendered weapon "+entry[0])
 		rack.fire(game,origin,Vector2.RIGHT)
 		check(game.locks[id]>0 and game.salvage.stats(game,id)[3]>0,"Cooldown and DPS "+entry[0])
@@ -602,7 +602,7 @@ func tandem():
 	check(ground.hp==hp-roundi(36*2.25*1.6*1.18) and game.chain==2 and team.callout>0,"Crosscut executes after gun mark")
 	check(is_equal_approx(game.charges.timer,2.35),"Crosscut grenade refund")
 	team.tick(game,0.01)
-	s.pose(0,before,game.speed,0,true,1,game.angle,game.slot,0,0,0)
+	s.pose(0,before,game.speed,true,1,game.angle,game.slot,0,0,0)
 	await capture("crosscut")
 	tap(KEY_TAB)
 	tap(KEY_TAB)
@@ -617,7 +617,7 @@ func tandem():
 	var chest = game.drops.filter(func(d): return d[2] is String and d[2]=="strongbox").front()
 	game.position2 = chest[0]-Vector2(0,0.47)
 	s.follow(0,game.position2,true,game.finish)
-	s.pose(0,game.position2,Vector2.ZERO,game.position2.y,true,1,0,game.slot,0,0,0)
+	s.pose(0,game.position2,Vector2.ZERO,true,1,0,game.slot,0,0,0)
 	await capture("chest")
 	tap(KEY_R)
 	check(game.salvage.ranks[team.BLADE]==1 and chest not in game.drops,"Open chest for katana")
@@ -722,7 +722,7 @@ func machinery():
 	game.position2 = d[0]-Vector2(0,0.8)
 	game.scene.hero.position = game.v3(game.position2)
 	game.scene.follow(0,game.position2,true,game.finish)
-	game.scene.pose(0,game.position2,Vector2.ZERO,game.position2.y,true,1,0,0,0,0,0)
+	game.scene.pose(0,game.position2,Vector2.ZERO,true,1,0,0,0,0,0)
 	game.effects.clear()
 	game.blasts.clear()
 	await capture("salvage")
@@ -743,7 +743,7 @@ func machinery():
 		if trap.kind==0:
 			game.banner_time = 0
 			game.scene.follow(0,game.position2,true,game.finish)
-			game.scene.pose(0,game.position2,Vector2.ZERO,game.position2.y,true,1,0,0,0,0,0)
+			game.scene.pose(0,game.position2,Vector2.ZERO,true,1,0,0,0,0,0)
 			await capture("press")
 		game.clock += 0.625
 		if trap.kind==2:
@@ -752,7 +752,7 @@ func machinery():
 		check(game.health==hp-1,"Hazard contact "+str(trap.kind))
 		if trap.kind in [1,2]:
 			game.scene.follow(0,game.position2,true,game.finish)
-			game.scene.pose(0,game.position2,Vector2.ZERO,game.position2.y,true,1,0,0,0,0,0)
+			game.scene.pose(0,game.position2,Vector2.ZERO,true,1,0,0,0,0,0)
 			await capture("saw" if trap.kind==1 else "pulse")
 	game.start_level(false)
 
@@ -1049,6 +1049,10 @@ func run():
 	tap(KEY_I)
 	tap(KEY_ENTER)
 	await capture("mesa")
+	var railway = game.works.city.trains.front()
+	check(railway[0].is_inside_tree() and railway[1].size()==8,"Express and steam present in Red Mesa")
+	var initial_train = railway[0].position.x
+	var initial_steam = railway[1][0].position
 	check(game.scene.metal.get_shader_parameter("caster_count")>=3,"Courier casts shadows on the deck")
 	check(game.scene.batched>20,"Repeated deck meshes batched")
 	check(ProjectSettings.get_setting("application/run/max_fps")==120 and ProjectSettings.get_setting("display/window/vsync/vsync_mode")==0,"120 frame target without VSync")
@@ -1068,6 +1072,7 @@ func run():
 		Pilot.aim(game)
 		await physics_frame
 	await capture("combat")
+	check(railway[0].position.x>initial_train and railway[1][0].position!=initial_steam,"Express travel and rising steam")
 	key(KEY_J,false)
 	key(KEY_D,false)
 	Pilot.point(Vector2.ZERO)

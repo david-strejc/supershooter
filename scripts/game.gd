@@ -385,7 +385,7 @@ func start_level(saved):
 	scene.beacon.text = "SAVED" if saved else "SAVE"
 	scene.hero.show()
 	scene.follow(0,position2,true,finish)
-	scene.pose(0,position2,speed,position2.y,true,1,0,slot,0,0,0)
+	scene.pose(0,position2,speed,true,1,0,slot,0,0,0)
 	works.tick(self,0)
 	announce("%02d   /   %s" % [sector+1,Canyon.TITLES[sector] if canyon else ROUTES[level]])
 	sound.play_fx("save")
@@ -1041,5 +1041,5 @@ func _physics_process(dt):
 			return
 		mode = Mode.TRANSIT if level<2 else Mode.END
 		sound.play_fx("save")
-	scene.pose(dt,position2,speed,floor_at(position2.x,position2.y),grounded,facing,angle,slot,recoil,dash,immune)
+	scene.pose(dt,position2,speed,grounded,facing,angle,slot,recoil,dash,immune)
 	scene.follow(dt,position2,grounded,finish)

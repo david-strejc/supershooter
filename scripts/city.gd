@@ -1,7 +1,7 @@
 extends RefCounted
 
 # The second UV channel selects a tile and animation for each piece of a landmark.
-const HAZE = [Color("add6da"),Color("e4a181"),Color("427ba3")]
+const HAZE = [Color("f7dfb9"),Color("eeb58d"),Color("37719a")]
 const LANDMARKS = ["terminal","aqueduct","pump","windmill","spire","spillway","viaduct","kiln","antenna","orrery"]
 var batch = SurfaceTool.new()
 var tiles = PackedVector2Array()
@@ -77,8 +77,15 @@ func terminal(tile):
 	for side in [-1,1]:
 		block(Vector3(side*3.4,-5,2.9),Vector3(1.24,15,2.2),14)
 		block(Vector3(side*3.4,2.8,2.9),Vector3(1.45,0.8,2.49),1)
+		drum(Vector3(side*2.7,-2.5,4.0),0.38,12.7,1)
+		for y in [-7,-1,3.55]:
+			drum(Vector3(side*2.7,y,4.0),0.48,0.25,5)
 	block(Vector3(0,1.74,4.72),Vector3(4.2,4.2,0.88),2)
 	hoop(Vector3(0,1.74,5.22),2.08,0.15,5,Vector3(PI/2,0,0))
+	for i in 12:
+		var a = TAU*i/12
+		block(Vector3(1.94*sin(a),1.74+1.94*cos(a),5.36),Vector3(0.085,0.29,0.12),5,Vector3(0,0,-a))
+	drum(Vector3(0,1.74,5.48),0.16,0.22,5,-1,Vector3(PI/2,0,0))
 	block(Vector3(0,-2.14,4.8),Vector3(3.9,2.94,0.62),3)
 
 func bridge(water):
@@ -142,10 +149,17 @@ func assembly(kind):
 				block(Vector3(x,0.86,0),Vector3(6.34,0.18,2.11),1)
 				for dx in [-2.2,-1.47,1.47,2.2]:
 					drum(Vector3(x+dx,-0.87,0),0.34,2,7,-1,Vector3(PI/2,0,0))
+			block(Vector3(17.5,0,0),Vector3(2.2,1.6,1.8),1)
+			block(Vector3(19.45,0.28,0),Vector3(1.34,1.72,1.86),8)
+			drum(Vector3(22.5,0.49,0),0.58,4.7,1,-1,Vector3(0,0,PI/2))
+			drum(Vector3(24.4,1.12,0),0.14,0.62,5,0.21)
+			block(Vector3(21,-0.41,0),Vector3(9.42,0.29,1.7),7)
+			for x in [17.02,18.05,19.5,21.04,22.06,23.12,24.01,25.15]:
+				drum(Vector3(x,-0.79,0),0.42,1.92,7,-1,Vector3(PI/2,0,0))
 		"hands":
 			for i in 2:
 				var a = i*1.78
-				block(Vector3(sin(a),cos(a),0)*0.79,Vector3(0.135,1.71-i*0.43,0.12),7,Vector3(0,0,-a))
+				block(Vector3(sin(a),cos(a),0)*0.75,Vector3(0.12,1.71-i*0.43,0.12),5,Vector3(0,0,-a))
 		"rotor":
 			hoop(Vector3.ZERO,3.2,0.19,5,Vector3(PI/2,0,0))
 			for i in 12:
@@ -200,14 +214,29 @@ func build(g):
 		elif kind in ["pump","windmill","kiln","spillway","antenna"]:
 			drives.append([place(hall,"rotor",Vector3(0,1,3)),0.46 if kind=="pump" else -0.7])
 		var span = place(g.scene.stage,"viaduct" if district or g.sector==6 else "aqueduct",Vector3(x,-3.3,-43))
-		if i%4==0 and (district or g.sector==6):
-			trains.append(place(g.scene.stage,"coach",Vector3(x,0.5,-43)))
+		if i%4==0:
+			var train = place(g.scene.stage,"coach",Vector3(i*21-19,0.5,-43))
+			var engine = g.scene.sprite(train,preload("res://art/locomotive.webp"),Vector3(21,0.1,1.1),10.6)
+			engine.modulate = Color("a0bcda") if district==2 else Color("fff3dc")
+			var puffs = []
+			for j in 8:
+				puffs.append(g.scene.sprite(train,preload("res://art/steam.webp"),Vector3.ZERO,3.8))
+			trains.append([train,puffs])
 		span.scale.x = 1.05
 		count += 1
 
 func tick(g):
 	for i in trains.size():
-		trains[i].position.x = fposmod(g.clock*(5.2+district)+i*84,84*trains.size())-24
+		var train = trains[i][0]
+		train.position.x = fposmod(g.clock*(5.2+district)+i*84,84*trains.size())-19
+		if absf(train.position.x+20-g.position2.x)>35:
+			continue
+		for j in 8:
+			var puff = trains[i][1][j]
+			var u = fposmod(g.clock*0.49+j*0.125,1.0)
+			puff.position = Vector3(24.4-12*u,1.6+3.1*sqrt(u)+0.23*sin(j*9+g.clock*2),0.9)
+			puff.scale = Vector3.ONE*(0.26+u*1.29)
+			puff.modulate.a = (1-u)*0.63
 	for drive in drives:
 		var obj = drive[0]
 		if absf(obj.global_position.x-g.position2.x)<30:

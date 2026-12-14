@@ -126,6 +126,6 @@ func draw(ui):
 			ui.draw_rect(Rect2(left,0,right-left,720),wash)
 		for edge in [left,right]:
 			ui.draw_dashed_line(Vector2(edge,0),Vector2(edge,720),tint,5,19)
-	ui.panel(429,92,416,46)
+	ui.card(Rect2(432,92,416,46),ui.DARK,10,false)
 	ui.center(CUES[attack],123,22,ui.CREAM)
 	ui.panel(425,137,416*impact,6,tint)
