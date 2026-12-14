@@ -269,6 +269,65 @@ func builds():
 	game.equip(0)
 	game.start_level(false)
 
+func tandem():
+	game.start_level(false)
+	var team = game.team
+	var s = game.scene
+	var ground = game.foes.filter(func(e): return e.type=="bulwark").front()
+	var air = game.foes.filter(func(e): return e.type=="kestrel").front()
+	check(s.rigs[0][0].visible and s.guns[game.slot].visible and not s.blade.visible,"Rook starts with a gun")
+	check(team.multiplier(game,ground,false)==0.35 and team.multiplier(game,air,false)==2.25,"Gun matchups")
+	game.clock += 2
+	check(team.multiplier(game,ground,true)==2.25 and team.multiplier(game,air,true)==0.35,"Blade matchups")
+	game.clock += 2
+	game.position2 = ground.p+Vector2(-1.6,-0.74)
+	game.speed = Vector2(6,3)
+	game.grounded = false
+	var before = game.position2
+	game.charges.timer = 3
+	game.damage(ground,20,game.GOLD)
+	var hp = ground.hp
+	check(hp==ground.max-7,"Shield resists shots")
+	tap(KEY_TAB)
+	check(s.melee and s.blade.visible and not s.guns[game.slot].visible and s.rigs[1][0].visible,"Kite draws katana")
+	check(game.position2==before and game.speed==Vector2(6,3) and not game.grounded,"Air tag keeps momentum")
+	s.follow(0,before,true,game.finish)
+	await capture("rivals")
+	game.charges.timer = 3
+	key(KEY_J)
+	game.combat(0.01)
+	key(KEY_J,false)
+	check(ground.hp==hp-roundi(36*2.25*1.6*1.18) and game.chain==2 and team.callout>0,"Crosscut executes after gun mark")
+	check(is_equal_approx(game.charges.timer,2.35),"Crosscut grenade refund")
+	team.tick(game,0.11)
+	s.pose(0,before,game.speed,0,true,1,game.angle,game.slot,0,0,0)
+	await capture("crosscut")
+	tap(KEY_TAB)
+	tap(KEY_TAB)
+	check(team.recovery>0,"Tag does not erase recovery")
+	team.tick(game,0.15)
+	team.cut(game,before+game.CHEST,Vector2.RIGHT)
+	team.tick(game,0.26)
+	game.shots.append([before+game.CHEST,Vector2.LEFT,1.0,""])
+	team.cut(game,before+game.CHEST,Vector2.RIGHT)
+	check(team.beat==0 and game.shots.is_empty(),"Third cut parries")
+	var chest = game.drops.filter(func(d): return d[2] is String and d[2]=="strongbox").front()
+	game.position2 = chest[0]-Vector2(0,0.47)
+	s.follow(0,game.position2,true,game.finish)
+	s.pose(0,game.position2,Vector2.ZERO,game.position2.y,true,1,0,game.slot,0,0,0)
+	await capture("chest")
+	tap(KEY_R)
+	check(game.salvage.ranks[5]==1 and chest not in game.drops,"Open chest for katana")
+	tap(KEY_H)
+	check(game.kit.arsenal and game.kit.active and game.salvage.stats(game,5)[0]=="40 / 53 / 97","Stats follow rank")
+	await capture("arsenal")
+	tap(KEY_H)
+	game.start_level(false)
+	check(not game.drops.any(func(d): return d[2] is String and d[2]=="strongbox" and d[3]==chest[3]),"Cannot farm opened chest")
+	game.title_screen()
+	tap(KEY_ENTER)
+	check(not s.melee and game.salvage.ranks.max()==0,"Reset couriers and upgrades")
+
 func variants():
 	game.start_level(false)
 	game.equip(0)
@@ -697,6 +756,7 @@ func run():
 	handling()
 	encounters()
 	await builds()
+	await tandem()
 	variants()
 	await machinery()
 	await contracts()

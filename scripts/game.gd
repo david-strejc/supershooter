@@ -22,6 +22,7 @@ const CHECKS = Routes.CHECKS
 const EXITS = Routes.EXITS
 enum Mode { TITLE, RUN, PAUSE, DOWN, TRANSIT, END }
 
+var team = preload("tandem.gd").new()
 var postage = preload("postage.gd").new()
 var works
 var salvage = preload("salvage.gd").new()
@@ -169,6 +170,8 @@ func _input(e):
 			title_screen()
 		return
 	if mode == Mode.RUN:
+		if key==KEY_TAB or pad==JOY_BUTTON_LEFT_STICK:
+			team.swap(self)
 		if key==KEY_R or pad==JOY_BUTTON_DPAD_UP:
 			salvage.take(self)
 		if canyon and (key==KEY_V or pad==JOY_BUTTON_DPAD_LEFT):
@@ -184,7 +187,7 @@ func _input(e):
 			dodge_buffer = 0.12
 		if key >= KEY_1 and key <= KEY_5:
 			equip(key-KEY_1)
-		if key in [KEY_Q,KEY_E,KEY_TAB] or pad in [JOY_BUTTON_LEFT_SHOULDER,JOY_BUTTON_RIGHT_SHOULDER] or (e is InputEventMouseButton and e.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]):
+		if key in [KEY_Q,KEY_E] or pad in [JOY_BUTTON_LEFT_SHOULDER,JOY_BUTTON_RIGHT_SHOULDER] or (e is InputEventMouseButton and e.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]):
 			var back = key==KEY_Q or pad==JOY_BUTTON_LEFT_SHOULDER or (e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_WHEEL_UP)
 			equip(posmod(slot + (-1 if back else 1),5))
 	elif mode == Mode.TRANSIT:
@@ -211,7 +214,8 @@ func _input(e):
 		else:
 			level = 0
 			postage = preload("postage.gd").new()
-			salvage.fitted.fill(0)
+			scene.swap(false)
+			salvage = preload("salvage.gd").new()
 			route_seed = randi_range(10000,99999)
 			sector = 0
 			saved_score = 0
@@ -235,6 +239,8 @@ func start_level(saved):
 	get_window().title = "Dead Letter - "+ROUTES[level]
 	checkpoint = saved
 	salvage.reset(self)
+	team = preload("tandem.gd").new()
+	scene.slash = 0
 	defeated = false
 	score = saved_score
 	postage.deal(self)
@@ -309,6 +315,12 @@ func start_level(saved):
 		if i%4 == 0 and p.x>position2.x:
 			var spot = Vector2(p.x+0.78,p.z+0.58)
 			drops.append([spot,scene.model(scene.stage,"medkit",v3(spot)),"medkit"])
+	for i in [1, lane_count-2]:
+		var p = platforms[i]
+		var x = p.x+(p.y-p.x)*0.45
+		if x>position2.x:
+			spawn("bulwark",Vector2(x,p.z+0.74),p.x+0.9,p.y-0.9)
+			spawn("kestrel",Vector2(x+4,p.z+4.1),x+2,x+6)
 	if scene.mesa:
 		for i in 5:
 			spawn(["frost","wasp","bomber","medic","lancer"][i],Vector2(154+12*i,11.8),150,215)
@@ -322,6 +334,7 @@ func start_level(saved):
 		canyon.setup(self)
 	works = preload("works.gd").new()
 	works.build(self)
+	salvage.place(self)
 	var guardian = Canyon.SKINS[sector] if canyon else ["sorter","express","warden"][level]
 	duel = preload("duel.gd").new(level,sector)
 	boss = spawn(guardian,Vector2(finish-5,2.9),finish-11,finish-2)
@@ -351,7 +364,9 @@ func v3(p):
 func spawn(kind, p, left, right):
 	var elite = kind in ["sorter","express","warden"]
 	var hp = (1100+level*580) if elite else (56 if kind=="wheel" else 45)+level*14+sector*4
-	var enemy = {"node":scene.model(scene.stage,kind,v3(p)),"type":kind,"p":p,"home":p,
+	if kind in ["bulwark","kestrel"]:
+		hp = (129 if kind=="bulwark" else 85)+level*22+sector*4
+	var enemy = {"mark_until":0.0,"cut_mark":false,"node":scene.model(scene.stage,kind,v3(p)),"type":kind,"p":p,"home":p,
 		"left":left,"right":right,"hp":hp,"max":hp,"timer":maxf(0.49,1.1-sector*0.09),"flash":0.0,"dir":-1,
 		"effect":-1,"remaining":0.0,"pulse":0.0,"lock":Vector2.ZERO,"tag":0.0,"radius":1.23 if elite else 0.59,"stun":0.0,"pattern":0}
 	foes.append(enemy)
@@ -500,18 +515,19 @@ func tick_blasts(dt):
 		if blasts[i][1]>=0.56:
 			blasts.remove_at(i)
 
-func damage(enemy, amount, color, from_gun = true):
+func damage(enemy, amount, color, from_gun = true, blade = false):
 	if enemy.hp<=0 or (enemy==boss and duel.active()):
 		return
-	if from_gun and last_slot != slot:
+	var weapon = team.BLADE if blade else slot
+	if (from_gun or blade) and last_slot != weapon:
 		chain = mini(5,chain+1)
-		last_slot = slot
+		last_slot = weapon
 		if chain>1:
 			dash_lock = maxf(0,dash_lock-0.14)
 	chain_time = 1.42
 	if enemy==boss and sector in [4,9] and canyon.seals>0:
-		if from_gun and canyon.key_slot!=slot:
-			canyon.key_slot = slot
+		if (from_gun or blade) and canyon.key_slot!=weapon:
+			canyon.key_slot = weapon
 			canyon.seals -= 1
 			sound.play_fx("swap")
 			burst(enemy.p,CYAN,7)
@@ -520,8 +536,10 @@ func damage(enemy, amount, color, from_gun = true):
 	var boost = 1.4 if effects_active.has("OVERDRIVE") else 1.0
 	if kit.selected[1]==0 and chain>=3:
 		boost *= 1.15
-	if enemy!=boss and enemy.type=="bastion" and enemy.dir*(position2.x-enemy.p.x)>0 and slot!=2 and enemy.stun<=0:
+	if enemy!=boss and enemy.type=="bastion" and enemy.dir*(position2.x-enemy.p.x)>0 and not blade and slot!=2 and enemy.stun<=0:
 		boost *= 0.3
+	if from_gun or blade:
+		boost *= team.multiplier(self,enemy,blade)*salvage.power(weapon)
 	if from_gun:
 		if salvage.fitted[slot]==3 and (enemy.tag>0 or enemy.remaining>0):
 			boost *= 1.4
@@ -583,6 +601,7 @@ func target(origin, direction, radius, ignore = []):
 	return nearest
 
 func combat(dt):
+	team.tick(self,dt)
 	for i in locks.size():
 		locks[i] -= dt
 	recoil = maxf(0,recoil-dt*9)
@@ -597,14 +616,19 @@ func combat(dt):
 		if absf(aim_dir.x)>0.01:
 			facing = signf(aim_dir.x)
 	else:
-		var victim = target(origin,0 if absf(speed.x)<0.2 else facing,REACH[slot])
+		var victim = target(origin,0 if absf(speed.x)<0.2 else facing,team.REACH+0.62 if scene.melee else REACH[slot])
 		if victim:
 			aim_dir = origin.direction_to(victim.p)
 			if absf(aim_dir.x)>0.01:
 				facing = signf(aim_dir.x)
 	angle = atan2(aim_dir.y,absf(aim_dir.x))
 	var fire = shooting or Input.is_key_pressed(KEY_J) or Input.is_key_pressed(KEY_Z) or Input.is_joy_button_pressed(0,JOY_BUTTON_X) or Input.get_joy_axis(0,JOY_AXIS_TRIGGER_RIGHT)>0.2
-	if not fire or locks[slot]>0 or dash>0:
+	if not fire or dash>0:
+		return
+	if scene.melee:
+		team.cut(self,origin,aim_dir)
+		return
+	if locks[slot]>0:
 		return
 	locks[slot] = DELAY[slot]*(0.5 if effects_active.has("RUSH") else 1.75 if effects_active.has("JAM") else 1.0)
 	salvage.fire(self)
@@ -680,6 +704,9 @@ func hurt(status = ""):
 
 func tick_patrol(enemy, center, dt):
 	var kind = enemy.type
+	if kind in ["bulwark","kestrel"]:
+		team.patrol(self,enemy,center,dt)
+		return
 	var ground = kind in D.GROUND
 	var radius = 4.1+level*0.49
 	if ground:
@@ -789,6 +816,8 @@ func tick_pickups(dt):
 	for i in range(drops.size()-1,-1,-1):
 		var drop = drops[i]
 		var item = drop[2]
+		if item is String and item=="strongbox":
+			continue
 		if item is Vector2i:
 			salvage.animate(self,drop,dt)
 		if absf(position2.x-drop[0].x)>15:
@@ -831,7 +860,7 @@ func tick_enemies(dt):
 				tick_patrol(enemy,center,dt)
 		enemy.node.position = v3(enemy.p)
 		enemy.node.scale = Vector3.ONE*((boss_scale() if enemy==boss else 1.0)+maxf(0,enemy.flash))
-		if enemy.stun>0 or (canyon and canyon.lane and enemy.type in D.GROUND and enemy!=boss):
+		if enemy.stun>0 or (canyon and canyon.lane and (enemy.type in D.GROUND or enemy.type=="bulwark") and enemy!=boss):
 			continue
 		if absf(center.x-enemy.p.x)<enemy.radius+0.21 and absf(center.y-enemy.p.y)<enemy.radius+0.56:
 			hurt()

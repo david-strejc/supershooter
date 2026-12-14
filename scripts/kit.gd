@@ -19,6 +19,7 @@ const DESCRIPTIONS = [
 var selected = [0,0]
 var row = 0
 var active = false
+var arsenal = false
 var fuel = 1.0
 var flying = false
 var third = true
@@ -29,17 +30,25 @@ static func tile(id):
 	return Rect2((id%2)*512,(id/2)*512,512,512)
 
 func handle(g,key,pad):
+	if key==KEY_H or (not active and pad==JOY_BUTTON_DPAD_DOWN):
+		active = not (active and arsenal)
+		arsenal = active
+		g.shooting = false
+		return true
 	if key==KEY_G or pad==JOY_BUTTON_RIGHT_STICK:
+		arsenal = false
 		active = not active
 		g.shooting = false
 		return true
 	if not active:
 		return false
-	if key in [KEY_Q,KEY_E] or pad in [JOY_BUTTON_LEFT_SHOULDER,JOY_BUTTON_RIGHT_SHOULDER]:
+	if not arsenal and (key in [KEY_Q,KEY_E] or pad in [JOY_BUTTON_LEFT_SHOULDER,JOY_BUTTON_RIGHT_SHOULDER]):
 		g.postage.choose(g,int(key==KEY_E or pad==JOY_BUTTON_RIGHT_SHOULDER))
 		return true
 	if key in [KEY_ESCAPE,KEY_SPACE,KEY_ENTER] or pad in [JOY_BUTTON_A,JOY_BUTTON_B]:
 		active = false
+		return true
+	if arsenal:
 		return true
 	if key in [KEY_W,KEY_UP,KEY_S,KEY_DOWN] or pad in [JOY_BUTTON_DPAD_UP,JOY_BUTTON_DPAD_DOWN]:
 		row = 1-row
@@ -64,6 +73,9 @@ func refill():
 
 func draw(ui):
 	ui.draw_texture_rect(preload("res://art/equipment.jpg"),Rect2(0,0,1280,720),false)
+	if arsenal:
+		stats(ui,ui.game)
+		return
 	if ui.game.mode==ui.game.Mode.RUN:
 		ui.game.postage.draw(ui,ui.game)
 	ui.words("FIELD KIT",46,91,61,ui.GOLD,true,6)
@@ -80,3 +92,36 @@ func draw(ui):
 			ui.draw_texture_rect_region(BOOTS if group==0 else COATS,Rect2(x+20,y+18,109,109),tile(index))
 			ui.words(NAMES[group][index],x+21,y+141,16,ui.GOLD if chosen else ui.CREAM)
 		ui.words(DESCRIPTIONS[group][selected[group]],50,y+187,17,ui.CREAM,false,3)
+
+func stats(ui,g):
+	var loot = g.salvage
+	ui.draw_rect(Rect2(0,0,1280,720),Color(0.022,0.038,0.083,0.9))
+	ui.words("ARSENAL",60,86,54,ui.GOLD)
+	ui.words("H / ESC    CLOSE",1040,73,17,ui.CREAM)
+	ui.words("Direct damage at current rank. DPS assumes all pellets connect. Cycle time covers all three cuts.",63,120,18,ui.CREAM,false)
+	for item in [[73,"WEAPON"],[348,"HIT"],[511,"CYCLE"],[638,"REACH"],[747,"DPS"],[835,"FOLLOW-UP"]]:
+		ui.words(item[1],item[0],163,16,ui.BLUE)
+	var notes = ["Cinder   /   Flash Fire","Rime   /   Shatter","Mark   /   +25% on follow-up","Gravity   /   Implosion","Arc   /   Overload","Third cut clears nearby shots"]
+	for i in 6:
+		var y = 176+66*i
+		var blade = i==g.team.BLADE
+		var data = loot.stats(g,i)
+		var tint = ui.BLUE if blade else g.COLORS[i]
+		var equipped = blade if g.scene.melee else i==g.slot
+		ui.panel(54,y,1160,60,Color("223551") if equipped else Color("111929"))
+		if equipped:
+			ui.panel(54,y,5,60,tint)
+		if blade:
+			ui.draw_texture_rect(preload("res://art/katana.png"),Rect2(72,y+18,100,23),false)
+		else:
+			ui.draw_texture_rect_region(preload("res://art/blasters.png"),Rect2(72,y+10,100,38),g.scene.Skins.gun_region(i))
+		ui.words(loot.title(g,i),186,y+28,19,tint)
+		ui.words("%s  +%d%%" % ["KITE" if blade else loot.NAMES[loot.fitted[i]],loot.ranks[i]*10],186,y+49,14,ui.CREAM)
+		ui.words(data[0],348,y+37,18,ui.CREAM)
+		ui.words("%.3fs" % data[1],511,y+37,18,ui.CREAM)
+		ui.words("%.2fm" % data[2],638,y+37,18,ui.CREAM)
+		ui.words(str(data[3]),747,y+37,19,ui.GOLD)
+		ui.words(notes[i],835,y+37,18,ui.CREAM,false)
+	ui.words("CROSSCUT",65,615,23,ui.GOLD)
+	ui.words("Hit the same target with the other courier within 1.65s for 1.6× damage and 0.65s off grenade recovery.",226,614,17,ui.CREAM,false)
+	ui.words("Tab / LS   Swap couriers      •      BLADE vs Bulwark      •      GUN vs Kestrel      •      2.25× weakness  /  0.35× resistance",65,661,18,ui.BLUE)

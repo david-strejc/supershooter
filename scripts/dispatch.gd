@@ -18,6 +18,8 @@ const LETTERS = [
 	["NO FORWARDING ADDRESS","Kite, I am on the water train. I will be wherever it stops first. Leave the letter with Pip. He has been saving a seat for every name in the register.   — M."],
 ]
 const FIELD = {
+	"bulwark":["BULWARK","Kite deals 2.25x damage through the shield. Guns deal 35%. Watch for the charge, cross over its head, then strike while it turns."],
+	"kestrel":["KESTREL","Rook deals 2.25x damage to the flight core. The katana deals 35%. Dodge the three-way burst once the red sight line locks."],
 	"wheel":["RATCHET","Old rail inspectors patrol a fixed span. Jump over them or dash through the hub. They cannot follow you over a gap."],
 	"wasp":["HORNET","These winged couriers carry expired warrants. A warning mark precedes each shot. Change height as it fires."],
 	"bastion":["BULWARK","Armored mail carts guard the route. Frontal hits lose 70% damage. Needle pierces the plate. Volt disables it while the cart is stunned."],

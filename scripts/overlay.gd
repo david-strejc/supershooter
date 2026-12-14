@@ -85,6 +85,8 @@ func archive():
 		var sheet = skin[0] if skin else preload("res://art/air.png") if kind in D.AIR else preload("res://art/ground.png")
 		var slot = D.AIR.find(kind)-1 if kind in D.AIR else D.GROUND.find(kind)-1
 		var crop = Rect2(Vector2.ZERO,sheet.get_size()) if skin else Rect2((slot%2)*512,(slot/2)*512,512,512)
+		if skin and skin.size()>2:
+			crop = skin[2]
 		panel(792,153,370,370,DARK)
 		draw_texture_rect_region(sheet,Rect2(812,173,330,330),crop)
 	elif index==D.RECORDS.size()+D.LETTERS.size()+D.FIELD.size():
@@ -156,6 +158,7 @@ func _draw():
 		dispatch_hint()
 		return
 	atmosphere()
+	g.team.draw_arc(self,g)
 	if g.duel.active():
 		g.duel.draw(self)
 	for f in g.effects:
@@ -163,7 +166,7 @@ func _draw():
 		var a = project(f[0])
 		var b = project(f[1])
 		if f[6]>=0:
-			if f[6]!=g.slot:
+			if g.scene.melee or f[6]!=g.slot:
 				continue
 			var tip = g.scene.guns[g.slot].to_global(Vector3(0.99 if g.slot==2 else 0.82,0,0))
 			a = g.scene.camera.unproject_position(tip)
@@ -205,6 +208,13 @@ func _draw():
 		if enemy==g.boss and g.duel.active():
 			continue
 		var point = project(enemy.p)+Vector2(0,-71)
+		if enemy.type in ["bulwark","kestrel"]:
+			var needs_blade = enemy.type=="bulwark"
+			var color = BLUE if needs_blade else GOLD
+			panel(point.x-36,point.y-47,66,21,DARK)
+			words("BLADE" if needs_blade else "GUN",point.x-25,point.y-31,14,color)
+		if enemy.mark_until>g.clock and enemy.cut_mark!=g.scene.melee:
+			draw_arc(project(enemy.p),enemy.radius*72,0,TAU*(enemy.mark_until-g.clock)/g.team.WINDOW,32,GOLD,4,true)
 		if enemy.lock!=Vector2.ZERO:
 			draw_line(project(enemy.p),project(enemy.p+enemy.lock*18),RED,2,true)
 		if enemy.remaining>0:
@@ -263,19 +273,32 @@ func _draw():
 	words("F   THROW    C   NEXT" if orb.timer<=0 else "%.1f s" % orb.timer,1088,624,13)
 	if orb.fade>0:
 		words(orb.callout,34,358,24,GOLD,true,6)
+	if g.team.callout>0:
+		center("CROSSCUT   ×1.6",212,25,BLUE)
 	var slot = g.slot
 	var tint = g.COLORS[slot]
 	var loot = g.salvage
 	var near_gun = loot.nearest(g)
-	if near_gun:
+	if near_gun and near_gun[2] is Vector2i:
 		var gun = near_gun[2]
 		panel(390,563,500,67)
 		center("R / D-UP    "+loot.NAMES[gun.y]+" "+g.TITLES[gun.x]+"    replaces    "+loot.NAMES[loot.fitted[gun.x]],590,18,GOLD)
 		center(loot.TRAITS[gun.y],615,17)
+	elif near_gun:
+		var id = g.team.BLADE if g.scene.melee else slot
+		panel(390,563,500,67)
+		center("R  /  D-UP     OPEN CACHE",590,19,GOLD)
+		var reward = loot.title(g,id)+" +10% DMG" if loot.ranks[id]<loot.MAX_RANK else "BARRIER"
+		center(reward+"    +1 HP    GRENADE READY",615,16)
 	if loot.counter>0:
 		panel(26,577,290*loot.counter/1.25,7,BLUE)
-	panel(171,580,164,32)
-	words(loot.NAMES[loot.fitted[slot]],193,604,18,GOLD)
+	panel(23,550,340,31)
+	words("TAB / LS    "+("KITE   →   ROOK" if g.scene.melee else "ROOK   →   KITE"),42,572,17,BLUE)
+	words("H   STATS",277,571,14,CREAM)
+	panel(171,580,208,32)
+	var active = g.team.BLADE if g.scene.melee else slot
+	var variant = "ARC" if g.scene.melee else loot.NAMES[loot.fitted[slot]]
+	words("%s    +%d%%" % [variant,loot.ranks[active]*10],193,604,18,GOLD)
 	panel(72,612,263,45,DARK)
 	panel(71,646,320,40,DARK)
 	panel(18,601,162,94,DARK)
@@ -284,10 +307,17 @@ func _draw():
 		for col in 24:
 			draw_circle(Vector2(36+col*5.7-row*0.6,610+row*6),0.9,Color("c4841b"))
 	draw_set_transform(Vector2(104,649),-0.18)
-	draw_texture_rect_region(preload("res://art/blasters.png"),Rect2(-75,-28,150,56),g.scene.Skins.gun_region(slot))
+	if g.scene.melee:
+		draw_texture_rect(preload("res://art/katana.png"),Rect2(-81,-15,162,30),false)
+	else:
+		draw_texture_rect_region(preload("res://art/blasters.png"),Rect2(-75,-28,150,56),g.scene.Skins.gun_region(slot))
 	draw_set_transform(Vector2.ZERO)
-	words(g.TITLES[slot],193,642,27,tint)
-	for i in 5:
+	words(loot.title(g,active),193,642,27,BLUE if g.scene.melee else tint)
+	if g.scene.melee:
+		for i in 3:
+			panel(182+i*64,652,57,25,BLUE if g.team.beat==i else Color("393842"))
+			words(str(roundi(g.team.CUTS[i]*loot.power(active)*g.power)),197+i*64,671,17,DARK if g.team.beat==i else CREAM)
+	for i in (0 if g.scene.melee else 5):
 		panel(176+i*41,652,35,25,tint if slot==i else Color("393842"))
 		words(str(i+1),190+i*41,671,17,DARK if slot==i else CREAM)
 		if loot.fitted[i]:
@@ -298,14 +328,14 @@ func _draw():
 		panel(410,22,457,62)
 		center(g.boss_name,54,23,GOLD)
 		if g.sector in [4,9] and g.canyon.seals:
-			center("SWAP GUNS   /   %d SEALS" % g.canyon.seals,117,21,BLUE)
+			center("TAG OR SWAP   /   %d SEALS" % g.canyon.seals,117,21,BLUE)
 		panel(427,64,419,10,Color("383444"))
 		panel(427,64,419.0*g.boss.hp/g.boss.max,10,RED)
 	elif g.banner_time>0 and (g.clock>1.6 or g.canyon):
 		center(g.banner,124,32,GOLD)
-	elif g.position2.x<8 and g.level==0 and g.clock>1.75:
+	elif not near_gun and g.position2.x<8 and g.level==0 and g.clock>1.75:
 		panel(402,636,476,44)
-		words("G   /   GEAR + PRIORITY CONTRACTS",437,665,19,GOLD)
+		words("TAB   TAG      H   STATS      G   GEAR",437,665,19,GOLD)
 	if g.mode==g.Mode.RUN:
 		var area = g.canyon
 		words("PORTAL   %02d / 10" % (g.sector+1),1088,138,15,CREAM,true,4)
@@ -319,7 +349,7 @@ func _draw():
 				words("!",p.x-9,p.y-160,36,RED,true,6)
 		if not near_gun and g.clock>1.7 and g.clock<5.4 and g.position2.x>=8:
 			panel(225,554,810,40,Color(0.06,0.05,0.12,0.86))
-			words("KITE   /   "+(g.Canyon.GOALS[g.sector] if g.canyon else D.QUOTES[g.level]),239,581,18,CREAM,false)
+			words(("KITE   /   " if g.scene.melee else "ROOK   /   ")+(g.Canyon.GOALS[g.sector] if g.canyon else D.QUOTES[g.level]),239,581,18,CREAM,false)
 		return
 	draw_rect(Rect2(0,0,1280,720),Color(0.04,0.03,0.13,0.83))
 	dispatch_hint()
@@ -338,7 +368,7 @@ func _draw():
 		center("ROUTE   %05d     /     %s     /     %02d OF 10" % [g.route_seed,g.ROUTES[g.level],g.sector+1],234,19,BLUE)
 		center("RETURN TO SENDER" if down else "PAUSED",324,63,GOLD)
 		center("SPACE   /   RETRY CHECKPOINT" if down and g.checkpoint else "SPACE   /   RETRY" if down else "SPACE   /   RESUME       Q   /   TITLE",397,26)
-		center("ESC   /   TITLE" if down else "A D   MOVE     SPACE   JUMP     SHIFT   DASH     J   FIRE     Q E   SWAP",472,18,BLUE)
+		center("ESC   /   TITLE" if down else "TAB   TAG      H   STATS      SHIFT   DASH      J   ATTACK      R   LOOT",472,18,BLUE)
 
 func dispatch_hint():
 	if game.feedback.update.notice:
