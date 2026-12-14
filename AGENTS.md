@@ -7,7 +7,7 @@ controls and CI; this file covers how a new version reaches players. We release 
 ## Repositories
 
 - GitLab `dstrejc/supershooter` (project 1219) is the source of truth: push here, CI runs here.
-- GitHub `david-strejc/supershooter` (private) is a mirror of the whole repo, artwork included. GitLab
+- GitHub `david-strejc/supershooter` (public) is a mirror of the whole repo, artwork included. GitLab
   push-mirrors every branch to it over SSH (remote mirror 6, write deploy key on GitHub), so never push
   to GitHub directly. Check it with `glab api projects/1219/remote_mirrors/6` (`update_status`
   `finished`, `last_error` null).
