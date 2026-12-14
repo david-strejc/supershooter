@@ -152,6 +152,7 @@ func _draw():
 		return
 	if g.mode in [g.Mode.TITLE,g.Mode.END]:
 		splash(g.mode==g.Mode.END)
+		dispatch_hint()
 		return
 	atmosphere()
 	if g.duel.active():
@@ -300,6 +301,7 @@ func _draw():
 			words("KITE   /   "+(g.Canyon.GOALS[g.sector] if g.canyon else D.QUOTES[g.level]),239,581,18,CREAM,false)
 		return
 	draw_rect(Rect2(0,0,1280,720),Color(0.04,0.03,0.13,0.83))
+	dispatch_hint()
 	if g.mode==g.Mode.TRANSIT:
 		center("DISTRICT CLEAR",240,68,GOLD)
 		center(D.MESSAGES[g.level],291,21)
@@ -316,3 +318,8 @@ func _draw():
 		center("RETURN TO SENDER" if down else "PAUSED",324,63,GOLD)
 		center("SPACE   /   RETRY CHECKPOINT" if down and g.checkpoint else "SPACE   /   RETRY" if down else "SPACE   /   RESUME       Q   /   TITLE",397,26)
 		center("ESC   /   TITLE" if down else "A D   MOVE     SPACE   JUMP     SHIFT   DASH     J   FIRE     Q E   SWAP",472,18,BLUE)
+
+func dispatch_hint():
+	panel(820,638,432,60)
+	words("CTRL + B    /    FEEDBACK   +   SHARE SCORE",840,663,16,BLUE)
+	words(game.feedback.update.notice,840,686,15,GOLD)

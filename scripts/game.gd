@@ -26,6 +26,7 @@ var charges = preload("charges.gd").new()
 var kit = preload("kit.gd").new()
 var scene = Stage.new()
 var hud = Overlay.new()
+var feedback = preload("feedback.gd").new()
 var sound = Sound.new()
 var mode = Mode.TITLE
 var level = 0
@@ -92,6 +93,8 @@ var lane_count = 0
 func _ready():
 	add_child(scene)
 	add_child(sound)
+	feedback.game = self
+	add_child(feedback)
 	var layer = CanvasLayer.new()
 	layer.layer = 5
 	add_child(layer)
@@ -111,6 +114,8 @@ func max_hp():
 	return 6+armor+(2 if kit.selected[1]==1 else 0)
 
 func _input(e):
+	if feedback.panel.visible:
+		return
 	if e is InputEventKey and e.echo:
 		return
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
@@ -824,6 +829,8 @@ func tick_enemies(dt):
 			shots.remove_at(i)
 
 func _physics_process(dt):
+	if feedback.panel.visible:
+		return
 	if mode!=Mode.RUN or archive or kit.active:
 		return
 	elapsed += dt

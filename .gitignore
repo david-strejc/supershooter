@@ -3,3 +3,4 @@
 .godot/
 build/
 *.log
+/web/data/

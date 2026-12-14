@@ -35,6 +35,7 @@ godot --screen 1 --path .
 | Select perk | 1–3 | A, X, Y |
 | Archive and page turn | I then A D | Back then shoulders |
 | Pause | Esc | Start |
+| Feedback and score sharing | Ctrl + B | |
 | Return to title while paused | Q | Y |
 | Sound / fullscreen | M / F11 | |
 

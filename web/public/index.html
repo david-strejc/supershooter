@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dead Letter • Dispatch</title><link rel="stylesheet" href="/site.css">
+<header><nav><strong>✉ &nbsp; SUPERSHOOTER</strong><a href="#scores">Leaderboard</a><a href="#board">Dispatches</a></nav></header>
+<main>
+<section class="hero"><small>RED MESA &nbsp; / &nbsp; COURIER NETWORK</small>
+<h1>DEAD<br><em>LETTER</em></h1>
+<p>Eight towns went silent. One courier still runs the line.</p>
+<button id="write">Send feedback ↗</button></section>
+<div class="columns">
+<section id="scores"><small>01 &nbsp; / &nbsp; BEST RUNS</small><h2>Leaderboard</h2>
+<table><thead><tr><th>#</th><th>Courier</th><th>Sector</th><th>Score</th></tr></thead><tbody></tbody></table>
+<p id="rankNote">Loading…</p><p>Share your best run from the game with <kbd>Ctrl + B</kbd>.</p></section>
+<section id="board"><small>02 &nbsp; / &nbsp; COMMUNITY</small><h2>Dispatches</h2>
+<div id="filters"><button value="" aria-pressed="true">All</button><button value="bug">Bugs</button><button value="feature">Feature requests</button></div>
+<div id="list" aria-live="polite">Loading…</div><button hidden id="more">Load older posts</button>
+</section></div></main>
+<dialog><form><small>PUBLIC DISPATCH</small><h2>Send feedback</h2>
+<label>Category<select id="kind"><option value="bug">Bug report</option><option value="feature">Feature request</option></select></label>
+<label>Message<textarea rows="5" maxlength="1500" placeholder="What happened? What would you change?"></textarea></label>
+<button type="button" id="record">● Record voice</button> <button type="button" hidden id="clear">Remove</button>
+<audio controls hidden></audio>
+<p>Text and voice will be public. Leave out personal details. Voice limit 30 seconds.</p>
+<p role="status"></p><button id="submit">Publish ↗</button> <button type="button" id="close">Cancel</button>
+</form></dialog><script type="module" src="/site.js"></script></html>

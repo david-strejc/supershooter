@@ -1,0 +1,56 @@
+extends Node
+
+const KEY = preload("release_key.gd").PUBLIC_KEY
+var notice = ""
+var client = HTTPRequest.new()
+
+func check(server):
+	if not OS.has_feature("template") or OS.get_name()!="Linux":
+		return
+	add_child(client)
+	client.max_redirects = 0
+	client.timeout = 12
+	client.body_size_limit = 4096
+	if client.request(server+"/api/release")!=OK:
+		return
+	var response = await client.request_completed
+	if response[0]!=HTTPRequest.RESULT_SUCCESS or response[1]!=200:
+		return
+	var release = JSON.parse_string(response[3].get_string_from_utf8())
+	if not trusted(release,KEY,int(ProjectSettings.get_setting("application/config/version","0"))):
+		return
+	var path = OS.get_executable_path()
+	var staged = path+".new"
+	notice = "Downloading signed update…"
+	client.download_file = staged
+	client.timeout = 180
+	client.body_size_limit = int(release.bytes)
+	if client.request(server+"/api/linux/"+str(int(release.version)))==OK:
+		response = await client.request_completed
+		if response[0]==HTTPRequest.RESULT_SUCCESS and response[1]==200 and install(path,release):
+			notice = "Update installed · restart to play"
+			return
+	notice = "Update failed · retry on next launch"
+
+static func trusted(data,key_pem,current):
+	if not data is Dictionary or not data.get("sha256") is String or not data.get("signature") is String:
+		return false
+	if typeof(data.get("version")) not in [TYPE_FLOAT,TYPE_INT] or typeof(data.get("bytes")) not in [TYPE_FLOAT,TYPE_INT]:
+		return false
+	if data.version<=current or data.version!=int(data.version) or data.bytes<=0 or data.bytes>250000000 or data.sha256.length()!=64:
+		return false
+	var key = CryptoKey.new()
+	if key.load_from_string(key_pem,true)!=OK:
+		return false
+	var digest = ("%d:%s" % [int(data.version),data.sha256]).sha256_buffer()
+	return Crypto.new().verify(HashingContext.HASH_SHA256,digest,Marshalls.base64_to_raw(data.signature),key)
+
+static func install(path,release):
+	var staged = path+".new"
+	if FileAccess.get_sha256(staged)!=release.sha256:
+		return false
+	if FileAccess.set_unix_permissions(staged,493)!=OK:
+		return false
+	if DirAccess.copy_absolute(path,path+".previous")!=OK:
+		return false
+	return DirAccess.rename_absolute(staged,path)==OK
