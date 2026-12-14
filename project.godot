@@ -1,12 +1,14 @@
 config_version=5
 
 [application]
+run/max_fps=120
 config/version="0"
 config/name="SuperShooter - Dead Letter"
 run/main_scene="res://main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [display]
+window/vsync/vsync_mode=0
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"

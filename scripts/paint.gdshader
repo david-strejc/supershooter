@@ -3,6 +3,7 @@ render_mode unshaded;
 uniform vec4 pigment : source_color;
 uniform sampler2D patina : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D stone : source_color, filter_linear_mipmap, repeat_enable;
+uniform vec3 haze_color : source_color;
 uniform bool rock;
 uniform bool night;
 uniform bool portrait;
@@ -43,8 +44,8 @@ void fragment() {
     float edge = smoothstep(0.39,0.93,dot(n, normalize(vec3(0.91,0.6,0.07))));
     ALBEDO = ALBEDO * (night ? vec3(0.82,0.91,1.05) : vec3(1.0,0.96,0.96)) + sun*edge*0.28;
     float depth = -(MODEL_MATRIX * vec4(local,1.0)).z;
-    float haze = smoothstep(11.9, 29.0, depth);
+    float haze = smoothstep(9.0, 27.0, depth);
     float luma = dot(ALBEDO, vec3(0.299,0.587,0.114));
-    ALBEDO = mix(ALBEDO,vec3(luma)*vec3(0.59,0.66,0.78),haze*0.82);
-    ALBEDO = mix(ALBEDO, night ? vec3(0.10,0.20,0.36) : vec3(0.38,0.43,0.55),haze*0.47);
+    ALBEDO = mix(ALBEDO,vec3(luma)*vec3(0.76,0.84,0.91),haze*0.46);
+    ALBEDO = mix(ALBEDO, haze_color,haze*0.67);
 }

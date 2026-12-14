@@ -800,7 +800,8 @@ func campaign():
 					await capture("freight")
 			if game.checkpoint and not visited:
 				visited = true
-				if level==0 or section==9:
+				check(game.works.city.count>=10 and game.works.city.landmark==game.works.city.LANDMARKS[section],"Modeled skyline "+str(section_index))
+				if not recording:
 					await capture("district"+str(section_index))
 			ticks(1)
 			if camera.basis!=basis or camera.position.z!=distance or camera.fov!=lens:

@@ -3,6 +3,7 @@ extends RefCounted
 const ATLAS = preload("res://art/forge.jpg")
 const STEEL = Color("394056")
 const BRASS = Color("c57939")
+var city = preload("city.gd").new()
 var cabins = []
 var rotors = []
 var traps = []
@@ -34,7 +35,7 @@ func valley(g):
 		for j in profile.size():
 			var p = profile[j]
 			var ridge = sin(x*0.12+j*0.25+g.sector)+cos(x*0.21-j*0.7)
-			var y = p.y-4.1+ridge*2.35+rng.randf_range(-0.74,0.74)
+			var y = p.y-6.1+ridge*2.08+rng.randf_range(-0.74,0.74)
 			surface.add_vertex(Vector3(x,y,p.x+rng.randf_range(-0.93,0.93)))
 			if j>0 and x> -48:
 				var previous = index-profile.size()
@@ -49,6 +50,7 @@ func valley(g):
 
 func build(g):
 	valley(g)
+	city.build(g)
 	var s = g.scene
 	# A second railway crosses the valley behind the playable switchbacks.
 	# Its cable grade follows the terrain at both ends of each span.
@@ -56,7 +58,7 @@ func build(g):
 	for i in range(-1,ceili(g.finish/24.0)+2):
 		var x = i*24.0
 		var h = maxf(0,g.floor_at(x,30))
-		var at = Vector3(x,h+7+2.7*sin(i*1.73),-22+3*cos(i*2.35))
+		var at = Vector3(x,h+7+2.7*sin(i*1.73),-16+2*cos(i*2.35))
 		var station = s.joint(s.stage,at)
 		station.rotation.y = 0.47*sin(i+g.sector)
 		s.box(station,Vector3(0,-13,0),Vector3(1.15,27,1.15),STEEL)
@@ -69,24 +71,6 @@ func build(g):
 			s.box(cabin,Vector3(0,1.59,0),Vector3(0.24,0.8,0.26),STEEL)
 			cabins.append([cabin,last,delta])
 		last = at
-		# Stagger solid cliff buttresses with terraced sorting halls and shafts.
-		var block = s.joint(s.stage,Vector3(x+7,h-1.6,-32-5*sin(i)))
-		block.rotation.y = 0.55*cos(i*1.44)
-		if (i+g.sector)%3==0 or g.level==0 and i%2==0:
-			var cliff = s.model(block,"mesa")
-			cliff.scale = Vector3(3,2.6+sin(i),3)
-			cliff.rotation.y = i*2.11
-		else:
-			for j in 3:
-				var y = -10+j*5.8
-				var hall = panel(s,block,Vector3(0,y,-j*1.7),Vector3(9,5.8,8),2)
-				s.box(hall,Vector3(0,2.88,0),Vector3(9.4,0.39,8.4),BRASS)
-			var housing = panel(s,block,Vector3(5,-1,3),Vector3(5,5,4),1)
-			var hub = s.joint(housing,Vector3(0,0,2.15))
-			for j in 4:
-				s.box(hub,Vector3.ZERO,Vector3(3.44,0.14,0.17),BRASS).rotation.z = j*PI/4
-			rotors.append([hub,1.4])
-			s.box(block,Vector3(5,-10,2),Vector3(4,14,4),STEEL)
 	for i in range(1,g.lane_count-1):
 		var span = g.platforms[i]
 		var x = (span.x+span.y)*0.5
@@ -134,6 +118,7 @@ func make_trap(g,origin,kind):
 	traps.append({"at":origin,"head":head,"kind":kind,"sign":sign,"strip":strip,"fuse":fuse,"phase":-1.0})
 
 func tick(g,dt):
+	city.tick(g)
 	for car in cabins:
 		var t = 0.5+0.46*sin(g.clock*0.52+car[1].x*0.13)
 		car[0].position = car[1]+car[2]*t-Vector3.UP*2

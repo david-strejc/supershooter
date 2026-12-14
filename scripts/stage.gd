@@ -58,7 +58,8 @@ func _ready():
 	add_child(key_light)
 	key_light.rotation_degrees = Vector3(-29,44,0)
 	key_light.shadow_enabled = true
-	key_light.directional_shadow_max_distance = 68
+	key_light.directional_shadow_max_distance = 51
+	key_light.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	key_light.shadow_opacity = 0.74
 	add_child(stage)
 	add_child(hero)
@@ -74,6 +75,7 @@ func paint(color: Color, edged = true, id = "", part = ""):
 		mat.set_shader_parameter("rock",id=="mesa")
 		mat.set_shader_parameter("stone",preload("res://art/sandstone.jpg"))
 		mat.set_shader_parameter("night",district==2)
+		mat.set_shader_parameter("haze_color",preload("city.gd").HAZE[district])
 		Skins.bind(mat,id,part)
 		if edged:
 			mat.next_pass = distant_ink if id in ["viaduct","crane","pier","tower","depot","mesa","bracket"] else outline
@@ -89,7 +91,10 @@ func model(parent, id, pos = Vector3.ZERO):
 	node.position = pos
 	for part in node.find_children("*", "MeshInstance3D", true, false):
 		var source = part.get_active_material(0)
-		part.material_override = paint(source.albedo_color,true,id,part.name)
+		var distant = id in ["tower","depot","crane","viaduct","mesa","tank"]
+		part.material_override = paint(source.albedo_color,not distant,id,part.name)
+		if distant:
+			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return node
 
 func box(parent, pos, size, color, edge = false):
@@ -319,7 +324,7 @@ func platform(left, right, y, catwalk, accent, panel):
 		var face = sprite(base,preload("res://art/wet.jpg") if district==2 else preload("res://art/deck.jpg"),Vector3((i+0.5)*w/panels-w/2,0,0),w/panels)
 		face.rotation.x = -PI/2
 		face.scale.y = depth*4*panels/w
-		face.modulate = [Color("fff1dc"),Color("f4c3b4"),Color("b1dcff")][district]
+		face.modulate = Color.WHITE
 		face.shaded = true
 		face.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		face.transparent = false
@@ -328,7 +333,7 @@ func platform(left, right, y, catwalk, accent, panel):
 	var lip = ICE if catwalk else GOLD
 	var rim = 0.184 if catwalk else 0.554
 	var front = depth/2.0+0.05
-	var inlay = box(base,Vector3(0,-0.028,front+0.085),Vector3(w,0.078,0.09),lip)
+	var inlay = box(base,Vector3(0,-0.038,front+0.085),Vector3(w,0.104,0.09),lip)
 	inlay.material_override = trim(lip)
 	for end in [-1,1]:
 		var cap = box(base,Vector3((w/2-0.09)*end,-rim*0.42,front+0.09),Vector3(0.16,rim*0.8,0.116),lip)
@@ -380,7 +385,7 @@ func route(index, platforms, checkpoint, finish, saved, canyon):
 		var cycle = ["switchyard","foundry","hub","tower","crown","spire","storm","ore","cistern"]
 		horizon = canyon.BACKS[canyon.index] if index==0 else cycle[(canyon.index-1+3*(index-1))%9]
 	sky.build(horizon,false)
-	var wash = [Color("94a4bc"),Color("9490b8"),Color("7490b2")][index]
+	var wash = [Color("ffecca"),Color("ffb697"),Color("81badf")][index]
 	sky.surface.albedo_color = wash
 	skyline.surface.albedo_color = wash
 	skyline.visible = not canyon
@@ -400,21 +405,19 @@ func route(index, platforms, checkpoint, finish, saved, canyon):
 			var height = -4.4+sin(i*1.71)*1.49
 			if x>89 and x<225:
 				height += 4.1
-			var rock = model(stage,"mesa",Vector3(x,height,-12.2-(i%3)*3.6))
-			rock.scale = Vector3(1.65,1.1,1.05+sin(i*2.7)*0.35)
+			var rock = model(stage,"mesa",Vector3(x,height-1,-14.5-(i%3)*3.6))
+			rock.scale = Vector3(1.65,0.93,1.05+sin(i*2.7)*0.35)
 			rock.rotation.y = i*1.72
 			box(rock,Vector3(0,-9,0),Vector3(5,9,2.91),Color("8b4232"))
 		model(stage,"pipe",Vector3(-2.39,6.27,5.1)).rotation.x = PI
 		model(stage,"main",Vector3(-2.39,12.27,5.1)).rotation.z = PI/2
-	if canyon and canyon.index==4:
-		district = 2
 	skyline_models(finish,horizon)
 	for i in range(-1,int(finish/9)+2):
 		var x = i*9.0
 		var h = [-0.5,1.67,-1.25,2.46][posmod(i+index,4)]
 		if canyon or x>finish-16 or absf(x-checkpoint)<6 or (mesa and x>29 and x<228):
 			continue
-		if (i+index)%5 == 0:
+		if (i+index)%5 == 0 and x>12:
 			model(stage,"tank",Vector3(x-0.5,h+0.7,-5.5)).scale = Vector3.ONE*1.61
 		elif (i+index)%5 == 1 and i>1:
 			var ad = Sprite3D.new()
@@ -493,7 +496,7 @@ func skyline_models(length,horizon):
 			if i%2==0:
 				model(stage,"tank",Vector3(x+drift,-1.7,-16)).scale = Vector3.ONE*1.82
 		elif district==2:
-			if i%3!=0:
+			if i%4==1:
 				var tower = model(stage,"tower",Vector3(x+drift,-4.8+drift+2.7*sin(i*1.77),-16-(i%3)*3.1))
 				tower.rotation.y = 0.32*cos(i)
 				tower.scale.y = 0.68+0.23*sin(i*2.7)
@@ -504,7 +507,7 @@ func skyline_models(length,horizon):
 				var crane = model(stage,"crane",Vector3(x+drift,-0.98 if i<9 else 2.2,-17.8+drift))
 				box(crane,Vector3(0,-12.3,0),Vector3(2.15,9.6,2.67),Color("543536"))
 				crane.rotation.y = 0.34 if i%2 else 2.79
-			if i%4==3:
+			if i%6==4:
 				var depot = model(stage,"depot",Vector3(x+drift,-1.7+drift,-13.1))
 				depot.rotation.y = sin(i)*0.34
 				box(depot,Vector3(0,-9.12,0),Vector3(13.71,14.1,5.68),Color("654042"))
