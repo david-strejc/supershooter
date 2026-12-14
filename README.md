@@ -128,7 +128,9 @@ Jetstream boots turn a held second jump into powered flight. Flash speeds dash r
 
 See [design analysis](DESIGN.md) for combat timing, build choices and difficulty tradeoffs.
 
-## Camera
+## Physics and camera
+
+Godot's built-in Jolt Physics runs the 3D world at 120 Hz. Explosion fragments and detached enemy parts are rigid bodies that tumble and bounce on deck colliders, including moving spans, the lift and the train. They follow bullet time and pause with play. The courier keeps the existing platform controller for jumps, dashes and lane changes.
 
 The render cap and physics rate are both 120 Hz. VSync defaults to off. F3 measures gameplay in one-second windows and logs the frame count and elapsed microseconds. P95 shows the frame interval that 95% of rendered frames meet or beat. At 120 FPS each frame has 8.33 ms. Display refresh limits visible frames. CI checks the Linux export at its shipped cap in real time using software rendering. The campaign and video checks use fixed simulation steps. GPU performance needs a hardware run.
 

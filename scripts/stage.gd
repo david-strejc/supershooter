@@ -347,6 +347,15 @@ func platform(left, right, y, catwalk, accent, panel):
 		support.scale.x = w/4.6
 	var moving = mesa and int(left) in [42,59,97,145]
 	var thickness = 0.145 if catwalk else 0.246
+	var floor_body = AnimatableBody3D.new() if moving else StaticBody3D.new()
+	if moving:
+		floor_body.sync_to_physics = false
+	var collider = CollisionShape3D.new()
+	collider.shape = BoxShape3D.new()
+	collider.shape.size = Vector3(w,thickness,depth)
+	collider.position.y = -thickness/2
+	floor_body.add_child(collider)
+	base.add_child(floor_body)
 	box(base,Vector3(0,-thickness/2-0.004,0),Vector3(w,thickness,depth),Color("50382d"),true)
 	var panels = maxi(1,roundi(w/8.0))
 	for i in panels:

@@ -9,6 +9,7 @@ godot --headless --export-release Linux > export.log 2>&1 || { tail -40 export.l
 godot --headless --export-release "Windows Desktop" > export-windows.log 2>&1 || { tail -40 export-windows.log; exit 1; }
 godot --headless --export-release macOS > export-macos.log 2>&1 || { tail -40 export-macos.log; exit 1; }
 timeout 45 xvfb-run -a -s '-screen 0 1280x720x24 -screen 1 1280x720x24' bash tests/play.sh 2>&1 | tee release.log
+grep -q '^3D physics: Jolt Physics' release.log
 awk '/^Gameplay frames=/ {
     split($2, frames, "=")
     split($3, elapsed, "=")

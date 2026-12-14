@@ -87,6 +87,25 @@ func manual_attacks():
 	check(not game.shooting and game.locks[0]<=0,"Mouse release stops fire")
 	game.start_level(false)
 
+func debris_contact():
+	check(ProjectSettings.get_setting("physics/3d/physics_engine")=="Jolt Physics","Jolt selected")
+	var chip = game.scene.box(game.scene.stage,Vector3(3,0.5,0),Vector3.ONE*0.16,game.GOLD)
+	game.fragment(chip,Vector3.DOWN*3,1.0)
+	var body = game.debris.back()[0]
+	body.angular_velocity = Vector3.ZERO
+	var bounced = false
+	for i in 32:
+		await physics_frame
+		if body.linear_velocity.y>0.15 and body.position.y>0:
+			bounced = true
+			break
+	check(bounced,"Explosion fragments rebound from the Red Mesa deck")
+	game.debris_speed(0.28)
+	check(is_equal_approx(body.gravity_scale,2.35*0.28*0.28),"Bullet time scales rigid body gravity")
+	game.debris_speed(1.0)
+	game.tick_blasts(1.1)
+	check(game.debris.is_empty(),"Expired physics bodies leave the stage")
+
 func steady_camera():
 	var camera = game.scene.camera
 	var initial = camera.transform
@@ -1060,6 +1079,7 @@ func run():
 	camera.transform = old
 	check(game.position2.x>3 and game.foes.any(func(e): return e.hp<e.max),"Live movement and damage")
 	game.start_level(false)
+	await debris_contact()
 	manual_attacks()
 	steady_camera()
 	handling()

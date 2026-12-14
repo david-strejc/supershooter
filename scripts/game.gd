@@ -52,6 +52,9 @@ var archive = false
 var page = 0
 var effects = []
 var debris = []
+var debris_rate = 1.0
+var physics_active = true
+var scrap = PhysicsMaterial.new()
 var blasts = []
 var step_timer = 0.0
 var position2 = Vector2(2,0)
@@ -97,6 +100,9 @@ var armor = 0
 var lane_count = 0
 
 func _ready():
+	print("3D physics: ",ProjectSettings.get_setting("physics/3d/physics_engine")," / ",get_world_3d().direct_space_state.get_class())
+	scrap.bounce = 0.48
+	scrap.friction = 0.62
 	locks.resize(Rack.DATA.size())
 	locks.fill(0.0)
 	add_child(scene)
@@ -322,6 +328,7 @@ func start_level(saved):
 	effects_active.clear()
 	effects.clear()
 	debris.clear()
+	debris_rate = 1.0
 	blasts.clear()
 	for i in lane_count:
 		var p = platforms[i]
@@ -516,12 +523,41 @@ func burst(p,color,count):
 		var d = Vector2.from_angle(randf()*TAU)
 		line(p+d*0.11,p+d*randf_range(0.22,1.06),color,randf_range(0.085,0.24),randf_range(2,7))
 
+func fragment(part,impulse,life):
+	var bounds = part.get_aabb()
+	var body = RigidBody3D.new()
+	# Fragments collide with the decks, never with each other or the courier.
+	body.collision_layer = 0
+	body.physics_material_override = scrap
+	body.continuous_cd = true
+	body.gravity_scale = 2.35*debris_rate*debris_rate
+	body.linear_velocity = impulse*debris_rate
+	body.angular_velocity = Vector3(11,0,15)*debris_rate
+	var shape = CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	shape.shape.size = (bounds.size*part.global_basis.get_scale().abs()).max(Vector3.ONE*0.05)
+	body.add_child(shape)
+	body.transform = Transform3D(part.global_basis.orthonormalized(),part.to_global(bounds.get_center()))
+	scene.stage.add_child(body)
+	part.reparent(body)
+	debris.append([body,life])
+
+func debris_speed(rate):
+	if rate==debris_rate:
+		return
+	for bit in debris:
+		var body = bit[0]
+		body.linear_velocity *= rate/debris_rate
+		body.angular_velocity *= rate/debris_rate
+		body.gravity_scale = 2.35*rate*rate
+	debris_rate = rate
+
 func explode(at, big = false, plasma = false):
 	var count = 18 if big else 7
 	for i in count:
 		var chip = scene.box(scene.stage,v3(at),Vector3(0.126,0.082,0.117),[GOLD,RED,Color("483335")][i%3])
 		var impulse = Vector3(randf_range(-6,6),randf_range(1,8),randf_range(-2,2))
-		debris.append([chip,impulse,randf_range(0.28,0.62)])
+		fragment(chip,impulse,randf_range(0.48,0.85))
 	blasts.append([at,0.0,2.1 if big else 1.0,plasma])
 	sound.play_fx("boom",-6.5,0.72 if big else randf_range(0.93,1.15))
 	if big:
@@ -532,12 +568,8 @@ func explode(at, big = false, plasma = false):
 func tick_blasts(dt):
 	for i in range(debris.size()-1,-1,-1):
 		var bit = debris[i]
-		bit[2] -= dt
-		bit[1].y -= 23*dt
-		bit[0].position += bit[1]*dt
-		bit[0].rotate_x(dt*11)
-		bit[0].rotate_z(dt*15)
-		if bit[2]<=0:
+		bit[1] -= dt
+		if bit[1]<=0:
 			bit[0].queue_free()
 			debris.remove_at(i)
 	for i in range(blasts.size()-1,-1,-1):
@@ -600,8 +632,7 @@ func damage(enemy, amount, color, from_gun = true, blade = false, source = -1, v
 	burst(hit,color,3)
 	if enemy.hp<=0:
 		for part in enemy.node.find_children("*","MeshInstance3D",true,false).slice(0,4):
-			part.reparent(scene.stage)
-			debris.append([part,Vector3(randf_range(-6,6),randf_range(3,9),randf_range(-3,4)),randf_range(0.26,0.55)])
+			fragment(part,Vector3(randf_range(-6,6),randf_range(3,9),randf_range(-3,4)),randf_range(0.62,0.94))
 		enemy.node.hide()
 		kit.kills += 1
 		arsenal.focus = minf(1,arsenal.focus+(0.14 if blade else 0.045))
@@ -919,10 +950,16 @@ func tick_enemies(dt):
 			shots.remove_at(i)
 
 func _physics_process(dt):
+	var playing = (mode==Mode.RUN and hit_stop<=dt) or (mode==Mode.DOWN and collapse>0)
+	var active = playing and not archive and not kit.active and not feedback.panel.visible
+	if active!=physics_active:
+		physics_active = active
+		PhysicsServer3D.space_set_active(get_world_3d().space,active)
 	if feedback.panel.visible:
 		return
 	if mode==Mode.DOWN and collapse>0 and not archive and not kit.active:
 		collapse = maxf(0,collapse-dt)
+		debris_speed(1.0)
 		tick_blasts(dt)
 		scene.hero.scale = Vector3.ONE*maxf(0.01,smoothstep(0.22,0.62,collapse))
 		scene.hero.visible = collapse>0.22
@@ -935,7 +972,9 @@ func _physics_process(dt):
 	if hit_stop>0:
 		scene.follow(dt,position2,grounded,finish)
 		return
-	var world_dt = dt*arsenal.time_scale(self,dt)
+	var rate = arsenal.time_scale(self,dt)
+	debris_speed(rate)
+	var world_dt = dt*rate
 	clock += world_dt
 	tick_blasts(world_dt)
 	step_timer -= dt
