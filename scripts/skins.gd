@@ -3,7 +3,8 @@
 const ROOK = preload("res://art/rook_parts.png")
 const RIVALS = preload("res://art/rivals.png")
 const MAPS = {
-	"rook": [preload("res://art/rook.png"),Vector4(0.005,1.44,1.135,1.51)],
+	"fascia": [preload("res://art/edge.jpg"),Vector4(0,0.042,4,0.56)],
+	"rook": [preload("res://art/rook.png"),Vector4(0.023,1.44,1.165,1.51)],
 	"gauntlet": [ROOK,Vector4(0.279,-0.099,0.96,0.764),Rect2(0,0,1024,1024)],
 	"trousers": [ROOK,Vector4(-0.035,-0.18,-0.61,0.61),Rect2(1024,0,1024,1024)],
 	"tails": [ROOK,Vector4(-0.292,-0.283,1.06,0.72),Rect2(1024,1024,1024,1024)],
@@ -25,6 +26,8 @@ const MAPS = {
 	"sorter": [preload("res://art/sorter.png"),Vector4(0,0.19,-3.94,2.64)],
 	"medkit": [preload("res://art/salvage.png"),Vector4(0,0.015,0.68,0.63)]
 }
+# The art atlas is arranged by silhouette, independently of encounter order.
+const PATROL_TILE = {"bastion":0,"hopper":1,"jammer":2,"etcher":3,"medic":0,"frost":1,"lancer":2,"bomber":3}
 const GUNS = ["zip","buck","needle","comet","volt"]
 const ROWS = [15,240,475,681,913,1151]
 
@@ -62,9 +65,9 @@ static func bind(mat, id, part):
 		data = [preload("res://art/steel.jpg"),Vector4(-1.5 if id=="pipe" else 0,0,6,0.665)]
 	const D = preload("dispatch.gd")
 	if id in D.GROUND and id!="wheel":
-		data = tile(preload("res://art/ground.png"),D.GROUND.find(id)-1,1.56)
+		data = tile(preload("res://art/ground.png"),PATROL_TILE[id],1.56)
 	if id in D.AIR and id!="wasp":
-		data = tile(preload("res://art/air.png"),D.AIR.find(id)-1,1.8 if id=="bomber" else 1.56)
+		data = tile(preload("res://art/air.png"),PATROL_TILE[id],1.8 if id=="bomber" else 1.56)
 	const Orbs = preload("charges.gd")
 	if id in Orbs.NAMES:
 		data = tile(preload("res://art/cores.png"),Orbs.NAMES.find(id),0.56)

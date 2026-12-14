@@ -57,7 +57,7 @@ func splash(won):
 	words("[ SPACE ]",313,511,19,DARK)
 	words("A D   MOVE      SPACE   DOUBLE JUMP      SHIFT   DASH",63,599,16,CREAM,false,3)
 	words("J   ATTACK     LMB   AIM     TAB   TAG     1–5   GUNS",63,631,16,CREAM,false,3)
-	words("G   KIT      I   ARCHIVE      R   LOOT      F   GRENADE      M   SOUND",63,663,15,BLUE,false,3)
+	words("G   KIT      H   STATS      R   LOOT      F   GRENADE      M   SOUND",63,663,15,BLUE,false,3)
 
 const D = preload("dispatch.gd")
 
@@ -83,7 +83,7 @@ func archive():
 		entry = D.FIELD[kind]
 		var skin = game.scene.Skins.MAPS.get(kind)
 		var sheet = skin[0] if skin else preload("res://art/air.png") if kind in D.AIR else preload("res://art/ground.png")
-		var slot = D.AIR.find(kind)-1 if kind in D.AIR else D.GROUND.find(kind)-1
+		var slot = game.scene.Skins.PATROL_TILE.get(kind,0)
 		var crop = Rect2(Vector2.ZERO,sheet.get_size()) if skin else Rect2((slot%2)*512,(slot/2)*512,512,512)
 		if skin and skin.size()>2:
 			crop = skin[2]
@@ -290,15 +290,16 @@ func _draw():
 		center("R  /  D-UP     OPEN CACHE",590,19,GOLD)
 		var reward = loot.title(g,id)+" +10% DMG" if loot.ranks[id]<loot.MAX_RANK else "BARRIER"
 		center(reward+"    +1 HP    GRENADE READY",615,16)
-	if loot.counter>0:
-		panel(26,577,290*loot.counter/1.25,7,BLUE)
 	panel(23,550,340,31)
+	if loot.counter>0:
+		panel(26,577,290*loot.counter/1.25,5,BLUE)
 	words("TAB / LS    "+("KITE   →   ROOK" if g.scene.melee else "ROOK   →   KITE"),42,572,17,BLUE)
 	words("H   STATS",277,571,14,CREAM)
 	panel(171,580,208,32)
 	var active = g.team.BLADE if g.scene.melee else slot
-	var variant = "ARC" if g.scene.melee else loot.NAMES[loot.fitted[slot]]
-	words("%s    +%d%%" % [variant,loot.ranks[active]*10],193,604,18,GOLD)
+	var variant = "KITE" if g.scene.melee else loot.NAMES[loot.fitted[slot]]
+	var rank = "   +%d%%" % (loot.ranks[active]*10) if loot.ranks[active] else ""
+	words(variant+rank,193,604,18,GOLD)
 	panel(72,612,263,45,DARK)
 	panel(71,646,320,40,DARK)
 	panel(18,601,162,94,DARK)
@@ -316,6 +317,8 @@ func _draw():
 	if g.scene.melee:
 		for i in 3:
 			panel(182+i*64,652,57,25,BLUE if g.team.beat==i else Color("393842"))
+			if g.team.recovery>0 and i==posmod(g.team.beat-1,3):
+				panel(182+i*64,680,57*g.team.recovery/g.team.BEATS[i],3,BLUE)
 			words(str(roundi(g.team.CUTS[i]*loot.power(active)*g.power)),197+i*64,671,17,DARK if g.team.beat==i else CREAM)
 	for i in (0 if g.scene.melee else 5):
 		panel(176+i*41,652,35,25,tint if slot==i else Color("393842"))
@@ -348,8 +351,8 @@ func _draw():
 				draw_line(Vector2(p.x,0),Vector2(p.x,720),Color(1,0.12,0.065,0.56),8)
 				words("!",p.x-9,p.y-160,36,RED,true,6)
 		if not near_gun and g.clock>1.7 and g.clock<5.4 and g.position2.x>=8:
-			panel(225,554,810,40,Color(0.06,0.05,0.12,0.86))
-			words(("KITE   /   " if g.scene.melee else "ROOK   /   ")+(g.Canyon.GOALS[g.sector] if g.canyon else D.QUOTES[g.level]),239,581,18,CREAM,false)
+			panel(396,642,591,42,Color(0.06,0.05,0.12,0.86))
+			words(("KITE   /   " if g.scene.melee else "ROOK   /   ")+(g.Canyon.GOALS[g.sector] if g.canyon else D.QUOTES[g.level]),411,669,15,CREAM,false)
 		return
 	draw_rect(Rect2(0,0,1280,720),Color(0.04,0.03,0.13,0.83))
 	dispatch_hint()

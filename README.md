@@ -1,6 +1,6 @@
 # SuperShooter — Dead Letter
 
-An original Godot 4.7.2 side-scrolling action game. Kite carries one paper letter across a postal network that has erased eight towns. Cross three districts of ten sectors each, open the mechanical gates and deliver the sealed letter to Pip.
+An original Godot 4.7.2 side-scrolling action game. Kite and Rook carry one paper letter across a postal network that has erased eight towns. Cross three districts of ten sectors each, open the mechanical gates and deliver the sealed letter to Pip.
 
 ## Play
 
@@ -27,10 +27,12 @@ godot --screen 1 --path .
 | Jump, jump again in air | Space or W | A |
 | Drop through upper walkways | Down + jump | Stick down + A |
 | Dash, cancel into jump | Shift or right click | B |
-| Fire with automatic aim | Hold J | X or right trigger |
-| Manual aim and fire | Hold left click | |
+| Swap Rook and Kite | Tab | Left stick click |
+| Weapon stats and combinations | H | D-pad down |
+| Attack with automatic aim | Hold J | X or right trigger |
+| Manual aim and attack | Hold left click | |
 | Cycle or select guns | Q E, wheel or 1–5 | Shoulder buttons |
-| Recover nearby gun | R | D-pad up |
+| Recover nearby gun or open a cache | R | D-pad up |
 | Sign contract in field kit | Q or E | Shoulder buttons |
 | Throw / cycle grenade | F / C | Y / D-pad right |
 | Shift depth where indicated | V | D-pad left |
@@ -46,6 +48,14 @@ godot --screen 1 --path .
 Each gun has its own recovery clock. Switch on a hit to build a five-link chain. Read the archive for counters, power cells and the six lost letters. Letters stay unlocked while the game is open. Checkpoints apply to retries within a run.
 
 A dash that passes through an enemy shot restores your dash, air jump and fuel, clears gun cooldowns and adds 75% damage to your next volley within 1.25 seconds. Save it for a piercing shot or spend it immediately on all six Buckshot pellets.
+
+### Tag combat
+
+Rook starts with five ranged weapons. **Tab** switches to Kite, who carries a katana. Both share health, velocity, jumps, equipment and grenade charge. Hold attack for a three-cut sequence. Cut three clears nearby shots and refunds a dash if it parries one. Switching preserves attack cooldowns.
+
+Hit the same target with the other courier within 1.65 seconds for **Crosscut**. It multiplies that hit by 1.6 and returns 0.65 seconds of grenade recovery. A gold ring shows the closing window. Bulwarks charge, then commit to one direction. Use Kite against them. Kestrels lock a three-shot fan. Use Rook against them. Each takes 2.25 times normal damage from its weakness and 35% from the other style.
+
+**H** lists damage, attack cycle, reach, direct DPS and follow-ups for all six weapons. Press **R** near a winged chest on an upper walkway to add 10% base damage to the active weapon, restore one health cell and recharge the grenade. A weapon at +40% grants a barrier instead. Caches stay opened through retries. Choose the weapon before opening. Gold rims mark solid routes, cyan rims mark drop-through platforms.
 
 ### Field salvage and priority contracts
 

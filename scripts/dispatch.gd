@@ -22,7 +22,7 @@ const FIELD = {
 	"kestrel":["KESTREL","Rook deals 2.25x damage to the flight core. The katana deals 35%. Dodge the three-way burst once the red sight line locks."],
 	"wheel":["RATCHET","Old rail inspectors patrol a fixed span. Jump over them or dash through the hub. They cannot follow you over a gap."],
 	"wasp":["HORNET","These winged couriers carry expired warrants. A warning mark precedes each shot. Change height as it fires."],
-	"bastion":["BULWARK","Armored mail carts guard the route. Frontal hits lose 70% damage. Needle pierces the plate. Volt disables it while the cart is stunned."],
+	"bastion":["BASTION","Armored mail carts guard the route. Frontal hits lose 70% damage. Needle pierces the plate. Volt disables it while the cart is stunned."],
 	"hopper":["COILTOAD","A scrapyard compactor on a spring. It leaps above the tracks every 1.6 seconds. Run under the arc or catch it with Buckshot at landing."],
 	"jammer":["STATIC","An old signal dish fires a violet fan. A hit jams your weapon for three seconds. Swap guns to clear the interference instantly."],
 	"etcher":["ETCHER","This crab once stripped ink from envelopes. Green rounds corrode your armor for four seconds. The next hit costs two cells. A supply crate purges it."],

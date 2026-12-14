@@ -286,6 +286,7 @@ func tandem():
 	var before = game.position2
 	game.charges.timer = 3
 	game.damage(ground,20,game.GOLD)
+	check(game.salvage.stats(game,0)[3]==115 and game.salvage.stats(game,1)[0]=="12 × 6","Direct DPS and multiple pellets")
 	var hp = ground.hp
 	check(hp==ground.max-7,"Shield resists shots")
 	tap(KEY_TAB)
@@ -293,6 +294,14 @@ func tandem():
 	check(game.position2==before and game.speed==Vector2(6,3) and not game.grounded,"Air tag keeps momentum")
 	s.follow(0,before,true,game.finish)
 	await capture("rivals")
+	var camera = s.camera
+	var old = camera.transform
+	camera.position = Vector3(before.x+1.4,before.y+1.61,s.hero.position.z+4.4)
+	camera.look_at(s.hero.position+Vector3(0.27,1.31,0))
+	game.hud.hide()
+	await capture("kite")
+	game.hud.show()
+	camera.transform = old
 	game.charges.timer = 3
 	key(KEY_J)
 	game.combat(0.01)
@@ -327,6 +336,14 @@ func tandem():
 	game.title_screen()
 	tap(KEY_ENTER)
 	check(not s.melee and game.salvage.ranks.max()==0,"Reset couriers and upgrades")
+	var rival = game.foes.filter(func(e): return e.type=="kestrel").front()
+	rival.timer = 0.41
+	game.tick_patrol(rival,rival.p+Vector2(-4,0),0.01)
+	check(rival.lock==Vector2.LEFT,"Kestrel fixes its attack direction")
+	rival.timer = 0
+	game.tick_patrol(rival,rival.p+Vector2(4,0),0.01)
+	check(game.shots.size()==3 and game.shots[1][1].x<0,"Kestrel commits after dodge")
+	game.start_level(false)
 
 func variants():
 	game.start_level(false)

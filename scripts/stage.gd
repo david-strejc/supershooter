@@ -273,7 +273,8 @@ func platform(left, right, y, catwalk, accent, panel):
 		var support = model(base,"bracket",Vector3(0,0,-0.73))
 		support.scale.x = w/4.6
 	var moving = mesa and int(left) in [42,59,97,145]
-	box(base,Vector3(0,-0.127,0),Vector3(w,0.246,depth),Color("50382d"),true)
+	var thickness = 0.145 if catwalk else 0.246
+	box(base,Vector3(0,-thickness/2-0.004,0),Vector3(w,thickness,depth),Color("50382d"),true)
 	var panels = maxi(1,roundi(w/8.0))
 	for i in panels:
 		var face = sprite(base,preload("res://art/wet.jpg") if district==2 else preload("res://art/deck.jpg"),Vector3((i+0.5)*w/panels-w/2,0,0),w/panels)
@@ -286,12 +287,12 @@ func platform(left, right, y, catwalk, accent, panel):
 		face.material_override = metal
 	var count = maxi(1,roundi(w/4.0))
 	var lip = ICE if catwalk else GOLD
+	var rim = 0.184 if catwalk else 0.554
 	var front = depth/2.0+0.05
-	box(base,Vector3(0,-0.279,front),Vector3(w,0.55,0.115),INK,true)
 	var inlay = box(base,Vector3(0,-0.028,front+0.085),Vector3(w,0.078,0.09),lip)
 	inlay.material_override = trim(lip)
 	for end in [-1,1]:
-		var cap = box(base,Vector3((w/2-0.09)*end,-0.23,front+0.09),Vector3(0.16,0.42,0.116),lip)
+		var cap = box(base,Vector3((w/2-0.09)*end,-rim*0.42,front+0.09),Vector3(0.16,rim*0.8,0.116),lip)
 		cap.material_override = trim(lip)
 	for i in count:
 		var x = (i+0.5)*w/count-w/2
@@ -312,11 +313,11 @@ func platform(left, right, y, catwalk, accent, panel):
 				var skin = sprite(unit,panel,Vector3(2 if i+1<count else 0,-1.57,0.83),8.0 if i+1<count else 4.0)
 				skin.scale.y = 1.35 if i+1<count else 2.7
 				skin.transparent = false
-		var trim_face = sprite(unit,preload("res://art/edge.jpg"),Vector3(0,-0.295,front+0.065),4)
-		trim_face.transparent = false
-		trim_face.modulate = Color("87deff") if catwalk else Color("ffdb91")
+		var trim_face = box(unit,Vector3(0,-rim/2,front),Vector3(4,0.554,0.115),INK)
+		trim_face.scale.y = rim/0.554
+		trim_face.material_override = paint(INK,false,"fascia")
 		for dx in [-1.86,1.86]:
-			box(unit,Vector3(dx,-0.31,front+0.084),Vector3(0.085,0.36,0.075),accent,true)
+			box(unit,Vector3(dx,-rim*0.61,front+0.084),Vector3(0.085,rim*0.62,0.075),accent,true)
 	if not catwalk and int(left)%3!=0 and not moving:
 		box(base,Vector3(0,-11.6,-0.5),Vector3(w-0.15,22.6,2.4),Color("222239"),true)
 

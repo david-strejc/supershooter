@@ -19,3 +19,17 @@
 Lanovka a průmyslové haly mají vlastní geometrii za tratí. Rychlejší pohyb blízkých hran vůči vzdáleným budovám ukazuje hloubku bez otřesu kamery. Vzdálená krajina používá reliéf z hloubkových map. Červený pás, název stroje a zvuk patří k místu kontaktu. Krátký šum na začátku výstřelu odliší zásah od hudby, dozvuk a nízký tón odliší jednotlivé zbraně. U rychlé zbraně trvá zvuk 120 ms při intervalu 87 ms, proto hlasitost klesá kvadraticky.
 
 Automatický průchod prověřuje dosažitelnost všech třiceti sektorů. Samostatné scénáře ověřují cenu smlouvy, jednotlivé schopnosti, varování a kontakt, zvednutí zbraně i výpočet škody. Z těchto kontrol nelze vyčíst, jak často nováček pochopí výstrahu nebo zda zkušený hráč vždy volí stejnou kombinaci. To vyžaduje pozorování lidí při hře.
+
+## Dva kurýři, jeden pohyb
+
+[Poznámky k aktualizacím Dead Cells](https://dead-cells.com/patchnotes) ukazují, jak mění podmínka hodnotu útoku. Například kritický zásah může vrátit munici. [Popis změny legendárních předmětů](https://store.steampowered.com/news/posts/?appgroupname=Dead+Cells&appids=588650&enddate=1658241276&feed=steam_community_announcements) zdůrazňuje vazbu bonusu na konkrétní styl hry. Pro naši dvojici z toho plynou tři rozhodnutí.
+
+* **Podmínka patří cíli.** Rook na dálku označí konkrétního protivníka. Kite má 1,65 s, aby se dostala na dosah 2,45 m. Po zásahu dostane tým o 0,65 s dříve další granát. Při ústupu funguje postup obráceně. Přepnutí bez zásahu bonus nepřidá. Střelba na jiný cíl nepromění značku v plošný násobič. Stejnou střelou nelze značku vícekrát spotřebovat.
+* **Obrana mění pořadí útoků.** Bulwark se před výpadem přestane otáčet. První střela ze Zipline mu při základní síle vezme přibližně čtyři body ze 129. První sek po přepnutí způsobí 153 bodů díky slabině, druhému článku řetězu a Crosscutu. Bez označení způsobí 81 bodů. Kestrel naopak uniká ve vzduchu a prozradí přímku střelby. Na něj stačí čtyři přesné zásahy ze základní Zipline. Třetí sek odstraňuje blízké projektily, takže Kite má odpověď i na střelbu.
+* **Čas je součástí ceny.** Při přepnutí zůstane pozice, rychlost, zdraví i rozběhnuté časovače. Lze vyplnit prodlevu zbraně druhým kurýrem, nelze ji zrušit mačkáním Tab. Jeden sled tří seků způsobí 172 bodů za 0,87 s, pokud se všechny trefí. Bodové DPS na kartě H nezahrnuje čas nutný k přiblížení, přesuny, zásahy dalších cílů ani podmíněné bonusy.
+
+### Co má být čitelné i bez zastavení
+
+Souvislá zlatá hrana vyznačuje nosný povrch, tyrkysová průchozí plošinu. Svislé koncovky ukazují poslední místo odrazu. Kombinace tvaru a barvy odlišuje dráhu od lan, kolejí a vodorovných trámů v pozadí. Vzdálené objekty ztrácejí kontrast podle skutečné hloubky ve světě. Obě hratelné koleje si ponechávají ostré obrysy. U protivníka ukazuje slovo BLADE nebo GUN účinnější útok, ubývající zlatý kruh označuje příležitost ke kombinaci.
+
+Truhla na vyšší cestě přidá deset procent základního poškození právě držené zbraně, nejvýš čtyřikrát. To umožňuje vědomou volbu při nalezení truhly. Náhodný model z hlídky naopak vybízí ke změně stylu. Výměna varianty zachovává vylepšení daného typu zbraně. Otevřená truhla má identitu napříč návraty na checkpoint, aby se nevyplatilo úmyslně umírat.
