@@ -47,7 +47,7 @@ func sync_release(server,path,current,key):
 	client.timeout = 180
 	client.body_size_limit = int(release.bytes)
 	if client.request(server+"/api/linux/"+str(int(release.version)))==OK:
-		response = await client.request_completed
+		var response = await client.request_completed
 		if response[0]==HTTPRequest.RESULT_SUCCESS and response[1]==200 and install(path,release):
 			notice = "Update installed · restart to play"
 			return
