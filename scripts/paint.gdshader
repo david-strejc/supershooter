@@ -43,6 +43,10 @@ void fragment() {
     vec3 sun = night ? vec3(0.25,0.81,1.0) : vec3(1.0,0.66,0.24);
     float edge = smoothstep(0.39,0.93,dot(n, normalize(vec3(0.91,0.6,0.07))));
     ALBEDO = ALBEDO * (night ? vec3(0.82,0.91,1.05) : vec3(1.0,0.96,0.96)) + sun*edge*0.28;
+    float rim = pow(1.0-clamp(dot(n,VIEW),0.0,1.0),3.0);
+    float gleam = pow(max(dot(n,normalize(vec3(-0.45,0.52,0.73))),0.0),28.0);
+    ALBEDO += vec3(0.50,0.94,1.0)*rim*smoothstep(0.12,0.82,-n.x)*0.46;
+    ALBEDO += vec3(1.0,0.91,0.70)*gleam*0.22*smoothstep(0.25,0.74,ALBEDO.r+ALBEDO.g);
     float depth = -(MODEL_MATRIX * vec4(local,1.0)).z;
     float haze = smoothstep(9.0, 27.0, depth);
     float luma = dot(ALBEDO, vec3(0.299,0.587,0.114));

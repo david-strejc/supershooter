@@ -116,13 +116,16 @@ func _ready():
 	layer.add_child(hud)
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	scene.hero.hide()
-	scene.shadow.hide()
 	get_window().focus_exited.connect(release_attack)
 	get_window().title = "Dead Letter - Dispatch"
 
 func release_attack():
 	shooting = false
 	wait_for_release = true
+
+func _process(_dt):
+	if mode in [Mode.RUN,Mode.DOWN] and not kit.active and not archive:
+		scene.light_decks(self)
 
 func title_screen():
 	mode = Mode.TITLE
@@ -963,7 +966,6 @@ func _physics_process(dt):
 		tick_blasts(dt)
 		scene.hero.scale = Vector3.ONE*maxf(0.01,smoothstep(0.22,0.62,collapse))
 		scene.hero.visible = collapse>0.22
-		scene.shadow.hide()
 		return
 	if mode!=Mode.RUN or archive or kit.active:
 		return

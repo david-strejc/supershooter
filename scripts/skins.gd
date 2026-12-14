@@ -13,7 +13,7 @@ const MAPS = {
 	"medusa": [FLY,Vector4(0,0,1.71,1.71),Rect2(1024,0,1024,1024)],
 	"oracle": [FLY,Vector4(0,0,1.71,1.71),Rect2(0,1024,1024,1024)],
 	"dirigible": [FLY,Vector4(0,0,1.71,1.71),Rect2(1024,1024,1024,1024)],
-	"fascia": [preload("res://art/edge.jpg"),Vector4(0,0.042,4,0.56)],
+	"fascia": [preload("res://art/edge.jpg"),Vector4(0,0,4,0.56),Rect2(0,120,5632,461)],
 	"rook": [preload("res://art/rook.png"),Vector4(0.023,1.44,1.165,1.51)],
 	"gauntlet": [ROOK,Vector4(0.279,-0.099,0.96,0.764),Rect2(0,0,1024,1024)],
 	"trousers": [ROOK,Vector4(-0.035,-0.18,-0.61,0.61),Rect2(1024,0,1024,1024)],

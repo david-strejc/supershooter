@@ -19,7 +19,7 @@ var hero = Node3D.new()
 var body
 var aim
 var legs = []
-var shadow
+var casters = PackedVector4Array()
 var stride = 0.0
 var breath = 0.0
 var compression = 0.0
@@ -252,17 +252,35 @@ func make_hero():
 	dust = sprite(hero,preload("res://art/gust.webp"),Vector3(-0.88,0.57,0),6.4,1)
 	dust.hframes = 4
 	dust.vframes = 2
-	shadow = MeshInstance3D.new()
-	var disc = CylinderMesh.new()
-	disc.height = 0.013
-	disc.top_radius = 0.63
-	disc.bottom_radius = 0.63
-	shadow.mesh = disc
-	shadow.material_override = paint(INK,false)
-	shadow.scale.z = 0.46
-	add_child(shadow)
+	casters.resize(8)
 
-func pose(dt, pos, velocity, floor_y, grounded, facing, angle, slot, recoil, dash, invincible):
+func light_decks(g):
+	var p = hero.position
+	casters[0] = Vector4(p.x,p.y+0.32,p.z,0.34)
+	casters[1] = Vector4(p.x,p.y+1.12,p.z,0.46)
+	casters[2] = Vector4(p.x,p.y+1.82,p.z,0.25)
+	var count = 3 if hero.visible else 0
+	for enemy in g.foes:
+		if enemy.hp<=0 or absf(enemy.p.x-p.x)>16:
+			continue
+		var at = enemy.node.global_position
+		casters[count] = Vector4(at.x,at.y,at.z,enemy.radius)
+		count += 1
+		if count==casters.size():
+			break
+	metal.set_shader_parameter("casters",casters)
+	metal.set_shader_parameter("caster_count",count)
+	var flare = Vector4.ZERO
+	for blast in g.blasts:
+		if blast[1]<0 or blast[1]>0.31:
+			continue
+		var power = (1.0-blast[1]/0.31)*blast[2]
+		if power>absf(flare.w):
+			var at = world(blast[0])
+			flare = Vector4(at.x,at.y,at.z,-power if blast[3] else power)
+	metal.set_shader_parameter("flare",flare)
+
+func pose(dt, pos, velocity, _floor_y, grounded, facing, angle, slot, recoil, dash, invincible):
 	var run = minf(1,absf(velocity.x)/8.0)
 	stride += dt*run*19.0
 	breath += dt*3.6
@@ -287,8 +305,6 @@ func pose(dt, pos, velocity, floor_y, grounded, facing, angle, slot, recoil, das
 	body.rotation.y = 0
 	body.position.x = 0
 	hero.visible = invincible < 0.01 or dash > 0 or int(invincible*18)%3 != 1
-	shadow.visible = floor_y > -5
-	shadow.position = Vector3(pos.x,floor_y+0.017,hero.position.z)
 	dust.visible = grounded and (run>0.38 or compression>0)
 	step_phase = fposmod(step_phase+dt*(3.25+run),1)
 	dust.frame = int(step_phase*8)
@@ -464,7 +480,7 @@ func route(index, platforms, checkpoint, finish, saved, canyon):
 	if not canyon:
 		skyline.build(["ore","foundry","tower"][index],true)
 	metal.set_shader_parameter("plates",preload("res://art/wet.jpg") if index==2 or horizon=="cistern" else preload("res://art/deck.jpg"))
-	metal.set_shader_parameter("wetness",0.57 if index==2 or horizon=="cistern" else 0.31)
+	metal.set_shader_parameter("wetness",0.76 if index==2 or horizon=="cistern" else 0.46)
 	var accent = [Color("ed5227"),Color("fa3760"),Color("03c9ea")][index]
 	for p in platforms:
 		platform(p.x,p.y,p.z,p.w>0,accent,preload("res://art/nightwall.jpg") if index==2 else preload("res://art/bulkhead.jpg"))
