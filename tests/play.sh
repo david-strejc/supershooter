@@ -9,7 +9,8 @@ ffmpeg -v error -f x11grab -framerate 10 -i "$DISPLAY" -frames:v 1 /tmp/window.j
 xdotool key Return
 timeout 16 xdotool search --sync --onlyvisible --all --pid "$pid" --name "Dead Letter - RED MESA" >/dev/null
 xdotool key F3 keydown d keydown j
-ffmpeg -v error -f x11grab -framerate 10 -i "$DISPLAY" -vf "select=eq(n\,23)" -frames:v 1 build/linux.jpg
+# Allow the first scene to load and two complete timing windows to reach the HUD.
+ffmpeg -v error -f x11grab -framerate 10 -i "$DISPLAY" -vf "select=eq(n\,50)" -frames:v 1 build/linux.jpg
 xdotool keyup j keyup d
 xdotool key Escape
 timeout 10 xdotool search --sync --onlyvisible --all --pid "$pid" --name "Dead Letter - Paused" >/dev/null
