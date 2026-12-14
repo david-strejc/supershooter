@@ -4,12 +4,14 @@ An original Godot 4.7.2 side-scrolling action game. Kite carries one paper lette
 
 ## Play
 
-On Linux x86-64, download the **game** job artifacts from the [latest successful build](https://gitlab.apertia.cz/dstrejc/supershooter/-/jobs/artifacts/main/download?job=game). Extract the archive and run the standalone game.
+Download the Windows or Linux build from [cartridgecode.com](https://cartridgecode.com/dead-letter). Both are single x86-64 executables with the game data embedded. On Linux:
 
 ```sh
-chmod +x build/DeadLetter.x86_64
-build/DeadLetter.x86_64 --screen 1
+chmod +x DeadLetter.x86_64
+./DeadLetter.x86_64 --screen 1
 ```
+
+CI builds both from every `main` pipeline: the **game** job artifacts hold `build/DeadLetter.x86_64` and `build/DeadLetter.exe`.
 
 For source development, import `project.godot` in Godot 4.7.2. The first import generates the texture and glTF caches.
 
@@ -80,18 +82,20 @@ High Line is an original 64-bar stereo drum and bass composition at 174 BPM. The
 
 ## Verification
 
-GitLab CI imports the assets, drives live inputs, advances the campaign at 120 Hz, captures game frames, records an audiovisual sample, exports the embedded Linux build and launches it in a virtual display. Godot is required for editing and CI, with Mesa, Xvfb and FFmpeg for automated video capture. The Linux export template is in the private project package registry.
+GitLab CI imports the assets, drives live inputs, advances the campaign at 120 Hz, captures game frames, records an audiovisual sample, exports the embedded Linux and Windows builds and launches the Linux build in a virtual display. Godot is required for editing and CI, with Mesa, Xvfb and FFmpeg for automated video capture. The Linux and Windows export templates are in the private project package registry.
 
 Set the GitLab pipeline variable `RECORD_RUN` to `upper` or `lower` for desktop and phone recordings through the first gate. Set it to `campaign` for a continuous two-minute H.264 recording with stereo AAC. The campaign recording uses the same inputs as the automated playthrough, advancing four physics ticks per video frame.
 
-## Dispatch website and feedback
+## Dispatch board and feedback
 
-Run `web/serve.sh` with PHP 8.2+, PDO SQLite and mbstring. Open http://127.0.0.1:17840 on the same machine. The development server listens on loopback. SQLite and release files live outside the document root in `web/data` or `DISPATCH_DATA`. Keep that directory private. For a shared deployment, serve `web/public` on HTTPS, route `/api/*` to `web/index.php` through PHP and set the trusted origin in `scripts/feedback.gd` before exporting. Browsers require localhost or HTTPS for microphone access.
+The public board, bug list and downloads live on [cartridgecode.com](https://cartridgecode.com) (repository `web-platform/cartridgecode.com`). The game posts there unless `DISPATCH_SERVER` names another origin.
 
-Use **Ctrl+B** or **Feedback & scores** in the game menus. Play pauses until you close the form. Choose a bug or feature, type up to 1,500 characters, record up to 30 seconds, or combine both. Publish sends the text and voice to the board. Anyone with access can read and play them. No automatic microphone uploads. Scores are opt-in, self-reported personal bests per courier name. Names are not authenticated.
+Use **Ctrl+B** or **Feedback & scores** in the game menus. Play pauses until you close the form. Choose a bug or feature, type up to 1,500 characters, record up to 30 seconds, or combine both. The server transcribes a recording with Soniox and keeps only the text. Audio is never stored. Scores are opt-in, self-reported personal bests per courier name. Names are not authenticated.
+
+`web/serve.sh` (PHP 8.2+, PDO SQLite, mbstring) is the local dispatch server the CI contract test runs the game against on http://127.0.0.1:17840. It keeps its data in `web/data` or `DISPATCH_DATA`.
 
 ## Linux releases
 
 The exported Linux game checks for newer builds on launch. It verifies an RSA signature over the version and SHA-256 digest, checks the downloaded bytes, then replaces the executable for the next launch. The install directory must be writable. A failed download leaves the existing game in place. To roll back, first withdraw the bad release manifest, then restore the executable from its adjacent `.previous` copy.
 
-After a successful GitLab game job run `web/publish.sh PIPELINE_IID build/DeadLetter.x86_64` with the matching export. Use the project-local pipeline number stamped into project.godot by CI. The signing key lives outside the repository in `~/.config/dead-letter/release.pem` or `DISPATCH_KEY`. Never distribute it. The game embeds only the corresponding public key. Older builds without the updater need a one-time manual installation.
+After a successful GitLab game job run `web/publish.sh PIPELINE_IID build/DeadLetter.x86_64 build/DeadLetter.exe` with the matching exports, then copy the new files and `release.json` into the release directory of cartridgecode.com (`deploy/publish-release.sh` in that repository does both). Use the project-local pipeline number stamped into project.godot by CI. The signing key lives outside the repository in `~/.config/dead-letter/release.pem` or `DISPATCH_KEY`. Never distribute it. The game embeds only the corresponding public key. Older builds without the updater need a one-time manual installation.

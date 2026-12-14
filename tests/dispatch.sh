@@ -9,6 +9,7 @@ web/serve.sh >dispatch.log 2>&1 &
 server=$!
 trap 'kill "$server" 2>/dev/null || true' EXIT
 base=http://127.0.0.1:17840
+export DISPATCH_SERVER=$base
 curl --retry 5 --retry-connrefused -fsS "$base/api/board"
 timeout 35 godot --headless -s res://tests/dispatch.gd >feedback.log 2>&1 || { cat feedback.log; exit 1; }
 cat feedback.log

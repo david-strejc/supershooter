@@ -1,6 +1,7 @@
 extends CanvasLayer
 
-const SERVER = "http://127.0.0.1:17840"
+# Public board and release server; DISPATCH_SERVER points tests at a local dispatch server.
+var SERVER = OS.get_environment("DISPATCH_SERVER") if OS.has_environment("DISPATCH_SERVER") else "https://cartridgecode.com"
 var game
 var panel = ColorRect.new()
 var shortcut = Button.new()
@@ -64,10 +65,10 @@ func _ready():
 	alias_field.max_length = 20
 	alias_field.custom_minimum_size.y = 44
 	box.add_child(alias_field)
-	record = button("Record voice · 30 seconds",toggle_record)
+	record = button("Record voice · 30 s, transcribed",toggle_record)
 	remove = button("Remove recording",discard)
 	var notice = Label.new()
-	notice.text = "Text, voice and shared scores are public. Omit private details."
+	notice.text = "Text, voice transcripts and scores are public. Recordings are not kept."
 	box.add_child(notice)
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status.custom_minimum_size.y = 48
@@ -165,7 +166,7 @@ func toggle_record():
 	started = 0
 	category.disabled = false
 	send.disabled = false
-	record.text = "Record voice · 30 seconds"
+	record.text = "Record voice · 30 s, transcribed"
 	var clip = capture.get_recording()
 	if clip and not attach(clip):
 		status.text = "No voice detected. Check microphone or type instead."
