@@ -17,6 +17,7 @@ var pool = []
 var sounds = {}
 var cursor = 0
 var music = AudioStreamPlayer.new()
+var limiter = AudioEffectHardLimiter.new()
 var rng = RandomNumberGenerator.new()
 
 func synth(id):
@@ -48,7 +49,16 @@ func synth(id):
 	clip.data = bytes
 	return clip
 
+func _exit_tree():
+	for i in AudioServer.get_bus_effect_count(0):
+		if AudioServer.get_bus_effect(0,i)==limiter:
+			AudioServer.remove_bus_effect(0,i)
+			break
+
 func _ready():
+	# Simultaneous hits, loot chimes and explosions share one output ceiling.
+	limiter.ceiling_db = -3.0
+	AudioServer.add_bus_effect(0,limiter)
 	music.stream = preload("res://music/high-line.ogg")
 	music.stream.loop = true
 	music.volume_db = -7.0
