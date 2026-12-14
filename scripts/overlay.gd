@@ -37,7 +37,11 @@ func project(p):
 	return game.scene.camera.unproject_position(game.scene.world(p)+Vector3(0,0,0.28))
 
 func splash(won):
-	draw_texture_rect(ARRIVAL if won else COVER,Rect2(0,0,1280,720),false)
+	draw_rect(Rect2(0,0,1280,720),DARK)
+	draw_texture_rect(ARRIVAL if won else COVER,Rect2(0 if won else 272,0,1280,720),false)
+	if not won:
+		for x in range(272,720,2):
+			draw_rect(Rect2(x,0,2,720),Color(DARK,1.0-smoothstep(272,720,x)))
 	panel(61,101,278,34,GOLD)
 	words("S U P E R S H O O T E R",84,125,18,DARK)
 	for i in 3:

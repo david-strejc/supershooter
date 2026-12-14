@@ -4,11 +4,8 @@ const MAPS = {
 	"portal":[preload("res://art/gateway.png"),Vector4(0,0,4.14,4.14)],
 	"relay": [preload("res://art/stamp.png"),Vector4(0,1.03,1.49,2.26)],
 	"tram": [preload("res://art/tram.png"),Vector4(0,-1.56,16.35,4.08)],
-	"courier": [preload("res://art/runner.png"), Vector4(0.055,1.43,1.16,1.547)],
-	"thigh": [preload("res://art/limbs.png"),Vector4(-0.035,-0.189,0.825,0.825),Rect2(0,0,512,512)],
+	"courier": [preload("res://art/runner.png"), Vector4(0.045,1.331,1.17,1.56)],
 	"boot": [preload("res://art/limbs.png"),Vector4(0.038,-0.148,0.762,0.762),Rect2(512,0,512,512)],
-	"arm": [preload("res://art/limbs.png"),Vector4(0.272,-0.068,0.995,0.995),Rect2(0,512,512,512)],
-	"scarf": [preload("res://art/limbs.png"),Vector4(-0.67,0.085,1.86,1.86),Rect2(512,512,512,512)],
 	"wasp": [preload("res://art/hornet.png"),Vector4(0.0,0,-2.61,2.61)],
 	"wheel": [preload("res://art/wheel.png"),Vector4(0,0,1.14,1.14)],
 	"express": [preload("res://art/express.png"),Vector4(-0.423,0.225,4.22,2.38)],
@@ -39,6 +36,8 @@ const PLATES = {
 
 static func bind(mat, id, part):
 	var data = MAPS.get(id)
+	if id=="courier" and part=="belt":
+		return
 	var plate = PLATES.get(id+"/"+part)
 	if plate:
 		var quadrant = plate[1]

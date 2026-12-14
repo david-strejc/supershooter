@@ -27,7 +27,7 @@ func capture(title):
 		for x in range(375,543):
 			for y in range(381,496):
 				var color = image.get_pixel(x,y)
-				if color.g>0.52 and color.b>0.6 and color.r<0.32:
+				if color.r>0.64 and color.g<0.31 and color.b<0.24:
 					scarf += 1
 		for x in range(320,901):
 			for y in range(507,570):

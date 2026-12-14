@@ -126,9 +126,12 @@ const Kit = preload("kit.gd")
 func equip(selection):
 	for i in 2:
 		for material in wardrobe[i]:
+			if i==1:
+				material.set_shader_parameter("pigment",[ICE,Color("4793ff"),Color("fa1851"),Color("c052ff")][selection[i]])
+				continue
 			var tile = Kit.tile(selection[i])
-			material.set_shader_parameter("illustration",Kit.BOOTS if i==0 else Kit.COATS)
-			material.set_shader_parameter("map_rect",Vector4(0.051,-0.165,0.477,0.695) if i==0 else Vector4(-0.028,1.208,0.902,0.768))
+			material.set_shader_parameter("illustration",Kit.BOOTS)
+			material.set_shader_parameter("map_rect",Vector4(0.051,-0.165,0.477,0.695))
 			material.set_shader_parameter("crop",Vector4(tile.position.x/1024,tile.position.y/1024,0.5,0.5))
 	for jet in jets:
 		jet.visible = selection[0]==0
@@ -153,7 +156,7 @@ func make_hero():
 	body = model(hero,"courier")
 	wardrobe = {0:[],1:[]}
 	for part in body.find_children("*","MeshInstance3D",true,false):
-		if part.name in ["jacket","belt","mail","bag","pouch"]:
+		if part.name in ["belt"]:
 			wardrobe[1].append(part.material_override)
 	scarf = model(body,"scarf",Vector3(0,1.49,0))
 	for side in [-1,1]:
@@ -167,7 +170,7 @@ func make_hero():
 	equip([0,0])
 	aim = joint(body,Vector3(-0.041,1.33,0))
 	for side in [-1,1]:
-		var arm = model(aim,"arm",Vector3(0,0,0.279*side))
+		var arm = model(aim,"arm",Vector3(0,0,0.22*side))
 		if side<0:
 			arm.scale.x = 1.53
 	for id in GUNS:
