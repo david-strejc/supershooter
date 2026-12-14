@@ -549,6 +549,11 @@ func run():
 	tap(KEY_I)
 	tap(KEY_ENTER)
 	await capture("mesa")
+	tap(KEY_ESCAPE)
+	game.feedback.shortcut.pressed.emit()
+	await capture("dispatch")
+	game.feedback.close()
+	tap(KEY_ESCAPE)
 	key(KEY_J)
 	key(KEY_D)
 	for i in 24:

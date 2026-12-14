@@ -1,5 +1,10 @@
 set -eu
 export DISPATCH_DATA=$(mktemp -d)
+export DISPATCH_KEY="$DISPATCH_DATA/test.pem"
+openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$DISPATCH_KEY" 2>/dev/null
+openssl pkey -in "$DISPATCH_KEY" -pubout > "$DISPATCH_DATA/test.pub"
+web/publish.sh 12 project.godot
+cp main.tscn "$DISPATCH_DATA/game"
 web/serve.sh >dispatch.log 2>&1 &
 server=$!
 trap 'kill "$server" 2>/dev/null || true' EXIT

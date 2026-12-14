@@ -3,6 +3,7 @@ extends CanvasLayer
 const SERVER = "http://127.0.0.1:17840"
 var game
 var panel = ColorRect.new()
+var shortcut = Button.new()
 var box = VBoxContainer.new()
 var category = OptionButton.new()
 var message = TextEdit.new()
@@ -32,6 +33,12 @@ func button(title, action):
 func _ready():
 	layer = 8
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(shortcut)
+	shortcut.text = "Ctrl + B    /    Feedback & scores"
+	shortcut.position = Vector2(903,640)
+	shortcut.size = Vector2(342,43)
+	shortcut.focus_mode = Control.FOCUS_NONE
+	shortcut.pressed.connect(open)
 	add_child(panel)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	panel.color = Color("10101af5")
@@ -124,6 +131,7 @@ func discard():
 	status.text = ""
 
 func _process(_delta):
+	shortcut.visible = not panel.visible and game.mode!=game.Mode.RUN and not game.archive and not game.kit.active
 	if started:
 		var left = 30-int((Time.get_ticks_msec()-started)/1000)
 		status.text = "Recording · %d s left" % left

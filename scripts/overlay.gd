@@ -320,6 +320,5 @@ func _draw():
 		center("ESC   /   TITLE" if down else "A D   MOVE     SPACE   JUMP     SHIFT   DASH     J   FIRE     Q E   SWAP",472,18,BLUE)
 
 func dispatch_hint():
-	panel(820,638,432,60)
-	words("CTRL + B    /    FEEDBACK   +   SHARE SCORE",840,663,16,BLUE)
-	words(game.feedback.update.notice,840,686,15,GOLD)
+	if game.feedback.update.notice:
+		words(game.feedback.update.notice,915,705,15,GOLD,true,4)

@@ -8,6 +8,9 @@ func check(server):
 	add_child(client)
 	if not OS.has_feature("template") or OS.get_name()!="Linux":
 		return
+	sync_release(server,OS.get_executable_path(),int(ProjectSettings.get_setting("application/config/version","0")),KEY)
+
+func sync_release(server,path,current,key):
 	client.max_redirects = 0
 	client.timeout = 12
 	client.body_size_limit = 4096
@@ -17,9 +20,8 @@ func check(server):
 	if response[0]!=HTTPRequest.RESULT_SUCCESS or response[1]!=200:
 		return
 	var release = JSON.parse_string(response[3].get_string_from_utf8())
-	if not trusted(release,KEY,int(ProjectSettings.get_setting("application/config/version","0"))):
+	if not trusted(release,key,current):
 		return
-	var path = OS.get_executable_path()
 	var staged = path+".new"
 	notice = "Downloading signed update…"
 	client.download_file = staged
@@ -51,6 +53,6 @@ static func install(path,release):
 		return false
 	if FileAccess.set_unix_permissions(staged,493)!=OK:
 		return false
-	if DirAccess.copy_absolute(path,path+".previous")!=OK:
+	if DirAccess.copy_absolute(path,path+".previous",493)!=OK:
 		return false
 	return DirAccess.rename_absolute(staged,path)==OK

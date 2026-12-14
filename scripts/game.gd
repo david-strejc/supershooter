@@ -116,6 +116,8 @@ func max_hp():
 func _input(e):
 	if feedback.panel.visible:
 		return
+	if e is InputEventMouseButton and feedback.shortcut.visible and feedback.shortcut.get_global_rect().has_point(e.position):
+		return
 	if e is InputEventKey and e.echo:
 		return
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
