@@ -125,6 +125,7 @@ func release_attack():
 
 func _process(_dt):
 	if mode in [Mode.RUN,Mode.DOWN] and not kit.active and not archive:
+		works.animate(self)
 		scene.light_decks(self)
 
 func title_screen():
@@ -386,7 +387,7 @@ func start_level(saved):
 	scene.hero.show()
 	scene.follow(0,position2,true,finish)
 	scene.pose(0,position2,speed,true,1,0,slot,0,0,0)
-	works.tick(self,0)
+	works.tick(self)
 	announce("%02d   /   %s" % [sector+1,Canyon.TITLES[sector] if canyon else ROUTES[level]])
 	sound.play_fx("save")
 
@@ -1013,7 +1014,7 @@ func _physics_process(dt):
 		step_timer = 0.165
 	if dash>0 and postage.active==postage.WINGS:
 		postage.dash(self)
-	works.tick(self,world_dt)
+	works.tick(self)
 	if mode!=Mode.RUN:
 		return
 	charges.tick(self,dt)

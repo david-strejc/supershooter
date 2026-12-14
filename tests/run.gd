@@ -708,9 +708,10 @@ func machinery():
 		var samples = clip.data
 		check(clip.mix_rate==44100 and samples.decode_s16(0)==0 and samples.decode_s16(samples.size()-2)==0,"Clean endpoints "+id)
 	var cabin = game.works.cabins.front()[0]
+	game.works.animate(game)
 	var origin = cabin.position
 	game.clock += 0.25
-	game.works.tick(game,0.25)
+	game.works.animate(game)
 	check(cabin.position.distance_to(origin)>0.01,"Freight car follows cable")
 	var enemy = game.foes[0]
 	game.damage(enemy,9999,Color.RED)
@@ -738,7 +739,7 @@ func machinery():
 		game.immune = 0
 		var hp = game.health
 		game.clock = 31.4-trap.at.x*0.23
-		game.works.tick(game,0)
+		game.works.tick(game)
 		check(trap.sign.visible and trap.fuse.visible and game.health==hp,"Prediction window")
 		if trap.kind==0:
 			game.banner_time = 0
@@ -748,7 +749,7 @@ func machinery():
 		game.clock += 0.625
 		if trap.kind==2:
 			game.position2.x += 0.65
-		game.works.tick(game,0)
+		game.works.tick(game)
 		check(game.health==hp-1,"Hazard contact "+str(trap.kind))
 		if trap.kind in [1,2]:
 			game.scene.follow(0,game.position2,true,game.finish)

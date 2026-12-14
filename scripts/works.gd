@@ -120,13 +120,18 @@ func make_trap(g,origin,kind):
 	strip.hide()
 	traps.append({"at":origin,"head":head,"kind":kind,"sign":sign,"strip":strip,"fuse":fuse,"phase":-1.0})
 
-func tick(g,dt):
-	city.tick(g)
+func animate(g):
+	city.animate(g)
 	for car in cabins:
+		if absf(car[1].x+car[2].x*0.5-g.scene.focus.x)>36:
+			continue
 		var t = 0.5+0.46*sin(g.clock*0.52+car[1].x*0.13)
 		car[0].position = car[1]+car[2]*t-Vector3.UP*2
 	for hub in rotors:
-		hub[0].rotation.z += dt*hub[1]
+		if hub[0].is_visible_in_tree():
+			hub[0].rotation.z = g.clock*hub[1]
+
+func tick(g):
 	for trap in traps:
 		var offset = g.position2-trap.at
 		if absf(offset.x)>16:

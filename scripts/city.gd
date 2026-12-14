@@ -214,23 +214,27 @@ func build(g):
 		elif kind in ["pump","windmill","kiln","spillway","antenna"]:
 			drives.append([place(hall,"rotor",Vector3(0,1,3)),0.46 if kind=="pump" else -0.7])
 		var span = place(g.scene.stage,"viaduct" if district or g.sector==6 else "aqueduct",Vector3(x,-3.3,-43))
-		if i%4==0:
-			var train = place(g.scene.stage,"coach",Vector3(i*21-19,0.5,-43))
-			var engine = g.scene.sprite(train,preload("res://art/locomotive.webp"),Vector3(21,0.1,1.1),10.6)
-			engine.modulate = Color("a0bcda") if district==2 else Color("fff3dc")
-			var puffs = []
-			for j in 8:
-				puffs.append(g.scene.sprite(train,preload("res://art/steam.webp"),Vector3.ZERO,3.8))
-			trains.append([train,puffs])
 		span.scale.x = 1.05
 		count += 1
+	# Trains run 84 m apart. Two consist lengths cover the widest camera view.
+	for i in 2:
+		var train = place(g.scene.stage,"coach",Vector3(i*84-19,0.5,-43))
+		var engine = g.scene.sprite(train,preload("res://art/locomotive.webp"),Vector3(21,0.1,1.1),10.6)
+		engine.modulate = Color("a0bcda") if district==2 else Color("fff3dc")
+		var puffs = []
+		for j in 8:
+			puffs.append(g.scene.sprite(train,preload("res://art/steam.webp"),Vector3.ZERO,3.8))
+		trains.append([train,puffs])
 
-func tick(g):
+func animate(g):
+	var camera_x = g.scene.focus.x
 	for i in trains.size():
 		var train = trains[i][0]
-		train.position.x = fposmod(g.clock*(5.2+district)+i*84,84*trains.size())-19
-		if absf(train.position.x+20-g.position2.x)>35:
+		var x = wrapf(g.clock*(5.2+district)+i*84-19-camera_x,-96,72)
+		train.visible = x>= -58 and x<=35
+		if not train.visible:
 			continue
+		train.position.x = camera_x+x
 		for j in 8:
 			var puff = trains[i][1][j]
 			var u = fposmod(g.clock*0.49+j*0.125,1.0)
@@ -239,7 +243,7 @@ func tick(g):
 			puff.modulate.a = (1-u)*0.63
 	for drive in drives:
 		var obj = drive[0]
-		if absf(obj.global_position.x-g.position2.x)<30:
+		if absf(obj.global_position.x-camera_x)<30:
 			obj.rotation.z = g.clock*drive[1]
 			if drive[1]==0.53:
 				obj.rotation.y = g.clock*0.38
