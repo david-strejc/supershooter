@@ -17,6 +17,8 @@ cat feedback.log
 curl -fsS "$base/api/board" | tee /tmp/board.json
 grep -q '"kind":"bug"' /tmp/board.json
 grep -q '"kind":"feature"' /tmp/board.json
+# Reports carry the CI-stamped build and the OS, as the public bug list shows them.
+grep -q "\"build\":$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot),\"platform\":\"Linux\"" /tmp/board.json
 grep -q '"score":750' /tmp/board.json
 curl -fsS "$base/api/voice/2" -o /tmp/report.wav
 ffmpeg -v error -xerror -i /tmp/report.wav -f null -

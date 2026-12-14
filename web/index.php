@@ -39,11 +39,18 @@ try {
     ); CREATE TABLE IF NOT EXISTS limits (
         client TEXT PRIMARY KEY, minute INTEGER, count INTEGER
     )");
+    // Build and OS of a report, as cartridgecode.com stores them; older local databases gain the columns.
+    foreach (['build INTEGER', 'platform TEXT'] as $column) {
+        try {
+            $db->exec("ALTER TABLE posts ADD COLUMN $column");
+        } catch (PDOException) {
+        }
+    }
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         if ($path === '/api/board') {
             $kind = $_GET['kind'] ?? '';
             $cursor = max(0, (int)($_GET['before'] ?? PHP_INT_MAX));
-            $query = $db->prepare("SELECT id,kind,message,created,source,audio IS NOT NULL AS voice FROM posts
+            $query = $db->prepare("SELECT id,kind,message,created,source,build,platform,audio IS NOT NULL AS voice FROM posts
                 WHERE id < ? AND (? = '' OR kind = ?) ORDER BY id DESC LIMIT 20");
             $query->execute([$cursor, $kind, $kind]);
             reply(['posts' => $query->fetchAll(PDO::FETCH_ASSOC),
@@ -113,12 +120,16 @@ try {
         || strlen($pcm) % 2 || ($audio !== '' && strlen($pcm) < 3200)) {
         reply(['error' => 'Choose a category and add text or record up to 30 seconds'], 422);
     }
-    $query = $db->prepare('INSERT INTO posts(kind,message,audio,created,source) VALUES (?,?,?,?,?)');
+    $query = $db->prepare('INSERT INTO posts(kind,message,audio,created,source,build,platform) VALUES (?,?,?,?,?,?,?)');
     $query->bindValue(1, $kind);
     $query->bindValue(2, $message);
     $query->bindValue(3, $pcm === '' ? null : $pcm, $pcm === '' ? PDO::PARAM_NULL : PDO::PARAM_LOB);
     $query->bindValue(4, time());
     $query->bindValue(5, ($body['source'] ?? '') === 'game' ? 'game' : 'web');
+    $build = $body['build'] ?? null;
+    $query->bindValue(6, is_int($build) && $build > 0 ? $build : null, PDO::PARAM_INT);
+    $platform = $body['platform'] ?? null;
+    $query->bindValue(7, in_array($platform, ['Windows', 'macOS', 'Linux'], true) ? $platform : null);
     $query->execute();
     reply(['id' => (int)$db->lastInsertId()], 201);
 } catch (Throwable $error) {

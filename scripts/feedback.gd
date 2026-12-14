@@ -206,6 +206,8 @@ func submit():
 			status.text = "Add voice or text. Maximum 1500 characters."
 			return
 		payload.merge({"kind":"bug" if category.selected==0 else "feature","message":text,"audio":Marshalls.raw_to_base64(audio) if not audio.is_empty() else ""})
+		# CI stamps the pipeline number into config/version; source runs report build 0, which the board omits.
+		payload.merge({"build":int(str(ProjectSettings.get_setting("application/config/version","0"))),"platform":OS.get_name()})
 	pending = true
 	for control in [send,record,cancel,category,remove]:
 		control.disabled = true
