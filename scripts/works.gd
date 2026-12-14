@@ -19,7 +19,36 @@ func panel(s,parent,pos,size,tile):
 	block.material_override = panels[size]
 	return block
 
+# A continuous valley floor and two staggered ridges join the modelled
+# stations to the distant relief. Keep vertices in world space for rock grain.
+func valley(g):
+	var s = g.scene
+	var surface = SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var profile = [Vector2(-13,-12),Vector2(-23,-8),Vector2(-29,-4),Vector2(-34,-4),
+		Vector2(-42,2),Vector2(-46,2),Vector2(-50,-2),Vector2(-58,6),Vector2(-64,6),Vector2(-69,-6)]
+	var rng = RandomNumberGenerator.new()
+	rng.seed = g.route_seed+g.sector+g.level*31
+	var index = 0
+	for x in range(-48,int(g.finish)+56,7):
+		for j in profile.size():
+			var p = profile[j]
+			var ridge = sin(x*0.12+j*0.25+g.sector)+cos(x*0.21-j*0.7)
+			var y = p.y+ridge*2.35+rng.randf_range(-0.74,0.74)
+			surface.add_vertex(Vector3(x,y,p.x+rng.randf_range(-0.93,0.93)))
+			if j>0 and x> -48:
+				var previous = index-profile.size()
+				for k in [previous-1,previous,index,index,index-1,previous-1]:
+					surface.add_index(k)
+			index += 1
+	surface.generate_normals()
+	var land = MeshInstance3D.new()
+	land.mesh = surface.commit()
+	land.material_override = s.paint(BRASS,false,"mesa")
+	s.stage.add_child(land)
+
 func build(g):
+	valley(g)
 	var s = g.scene
 	# A second railway crosses the valley behind the playable switchbacks.
 	# Its cable grade follows the terrain at both ends of each span.
@@ -63,6 +92,8 @@ func build(g):
 		var x = (span.x+span.y)*0.5
 		if s.mesa and i==6:
 			x = span.y-5
+		if g.sector in [2,4,5,6,8,9]:
+			x = span.x+2.45
 		if absf(x-g.check_x)<6 or x>g.finish-22 or span.y-span.x<8:
 			continue
 		if s.mesa:
@@ -70,9 +101,6 @@ func build(g):
 				continue
 		elif (i-1)%(2 if g.level==2 else 3)!=0:
 			continue
-		# Leave the middle of vent decks and every required relay clear.
-		if g.sector in [2,4,5,6,8,9]:
-			x = span.x+2.45
 		make_trap(g,Vector2(x,span.z),(traps.size()+g.sector+g.level)%3)
 
 func make_trap(g,origin,kind):
@@ -82,6 +110,8 @@ func make_trap(g,origin,kind):
 	var sign = s.label3(root,["PRESS","SAW","PULSE"][kind],Vector3(0,2.35,1),0.34,g.GOLD)
 	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	var strip = s.box(root,Vector3(0,0.06,0),Vector3(1.9 if kind==0 else 4.8,0.10,1.68),g.RED)
+	var fuse = s.box(root,Vector3(0,0.14,0.88),Vector3(1,0.092,0.12),g.GOLD)
+	fuse.hide()
 	match kind:
 		0:
 			s.box(root,Vector3(0,3,-1.34),Vector3(0.28,6,0.36),STEEL)
@@ -101,7 +131,7 @@ func make_trap(g,origin,kind):
 	head.hide()
 	sign.hide()
 	strip.hide()
-	traps.append({"at":origin,"head":head,"kind":kind,"sign":sign,"strip":strip,"phase":-1.0})
+	traps.append({"at":origin,"head":head,"kind":kind,"sign":sign,"strip":strip,"fuse":fuse,"phase":-1.0})
 
 func tick(g,dt):
 	for car in cabins:
@@ -120,6 +150,8 @@ func tick(g,dt):
 		var active = t>0 and t<1
 		trap.strip.visible = warning or active
 		trap.sign.visible = warning
+		trap.fuse.visible = warning
+		trap.fuse.scale.x = maxf(0.01,(1-phase/0.82)*trap.strip.mesh.size.x)
 		trap.sign.position.y = 2.3+0.12*sin(phase*27)
 		if absf(offset.x)<10:
 			if phase<trap.phase or trap.phase<0 and warning:

@@ -337,6 +337,11 @@ func machinery():
 		var clip = game.sound.sounds[id]
 		var samples = clip.data
 		check(clip.mix_rate==44100 and samples.decode_s16(0)==0 and samples.decode_s16(samples.size()-2)==0,"Clean endpoints "+id)
+	var cabin = game.works.cabins.front()[0]
+	var origin = cabin.position
+	game.clock += 0.25
+	game.works.tick(game,0.25)
+	check(cabin.position.distance_to(origin)>0.01,"Freight car follows cable")
 	var enemy = game.foes[0]
 	game.damage(enemy,9999,Color.RED)
 	game.tick_pickups(0.5)
@@ -357,13 +362,14 @@ func machinery():
 	game.equip(0)
 	check(game.works.traps.size()==3,"Three opening hazards")
 	for trap in game.works.traps:
+		game.effects.clear()
 		game.position2 = trap.at
 		game.scene.hero.position = game.v3(trap.at)
 		game.immune = 0
 		var hp = game.health
 		game.clock = 31.4-trap.at.x*0.23
 		game.works.tick(game,0)
-		check(trap.sign.visible and game.health==hp,"Prediction window")
+		check(trap.sign.visible and trap.fuse.visible and game.health==hp,"Prediction window")
 		if trap.kind==0:
 			game.banner_time = 0
 			game.scene.follow(0,game.position2,true,game.finish)
