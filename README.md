@@ -33,8 +33,8 @@ godot --screen 1 --path .
 | Cycle gun element | T | D-pad left/right inside Arsenal |
 | Show render rate | F3 | |
 | Bullet time | Hold B | Left trigger |
-| Attack with automatic aim | Hold J | X or right trigger |
-| Manual aim and attack | Hold left click | |
+| Attack straight ahead | Hold J or Z | Hold X or right trigger |
+| Aim and attack | Hold left click and point | Aim with right stick while attacking |
 | Cycle or select guns | Q E, wheel or 1–5 | Shoulder buttons |
 | Recover nearby gun or open a cache | R | D-pad up |
 | Sign contract in field kit | Q or E | Shoulder buttons |

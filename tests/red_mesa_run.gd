@@ -1,4 +1,4 @@
-# Film the normal game with only keyboard events, with either the high or low fork.
+# Film the normal game with keyboard and stick input on either fork.
 extends SceneTree
 
 var game
@@ -82,6 +82,7 @@ func play():
 	var cadence = 24 if upper else 28
 	if tick%cadence==0:
 		tap(KEY_1+(tick/cadence)%5)
+	preload("pilot.gd").aim(game)
 	if not upper and jump in [2,3] and game.grounded and game.dash_lock<=0:
 		var deck = game.platforms[jump]
 		if x>deck.x+1.4 and x<deck.y-7:

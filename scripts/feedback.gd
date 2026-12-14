@@ -87,7 +87,6 @@ func _ready():
 
 func open():
 	game.shooting = false
-	game.mouse_aim = false
 	game.jump_buffer = 0
 	game.dodge_buffer = 0
 	previous_pause = get_tree().paused

@@ -86,8 +86,8 @@ var banner_time = 0.0
 var chain = 0
 var chain_time = 0.0
 var last_slot = -1
-var mouse_aim = false
 var shooting = false
+var wait_for_release = false
 var muted = false
 var show_rate = false
 var perk = -1
@@ -111,7 +111,12 @@ func _ready():
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	scene.hero.hide()
 	scene.shadow.hide()
+	get_window().focus_exited.connect(release_attack)
 	get_window().title = "Dead Letter - Dispatch"
+
+func release_attack():
+	shooting = false
+	wait_for_release = true
 
 func title_screen():
 	mode = Mode.TITLE
@@ -122,6 +127,10 @@ func max_hp():
 	return 6+armor-(2 if postage.active>=0 else 0)+(2 if kit.selected[1]==1 else 0)
 
 func _input(e):
+	# A release belongs to the original press, even over a HUD control.
+	if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT and not e.pressed:
+		shooting = false
+		return
 	if feedback.panel.visible:
 		return
 	if e is InputEventMouseButton and feedback.shortcut.visible and feedback.shortcut.get_global_rect().has_point(e.position):
@@ -129,8 +138,7 @@ func _input(e):
 	if e is InputEventKey and e.echo:
 		return
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
-		shooting = e.pressed and mode == Mode.RUN and not kit.active
-		mouse_aim = shooting
+		shooting = mode == Mode.RUN and not kit.active
 	if archive and e is InputEventMouseButton:
 		shooting = false
 	if not e.is_pressed():
@@ -644,22 +652,25 @@ func combat(dt):
 	recoil = maxf(0,recoil-dt*9)
 	var origin = position2+Vector2(0,1.27)
 	var aim_dir = Vector2(facing,0)
-	if shooting and mouse_aim:
+	if shooting and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		shooting = false
+	if shooting:
 		var pointer = get_viewport().get_mouse_position()
 		var start = scene.camera.project_ray_origin(pointer)
 		var ray = scene.camera.project_ray_normal(pointer)
 		var destination = start-ray*((start.z-scene.hero.position.z)/ray.z)
 		aim_dir = (Vector2(destination.x,destination.y)-origin).normalized()
-		if absf(aim_dir.x)>0.01:
-			facing = signf(aim_dir.x)
 	else:
-		var victim = target(origin,0 if absf(speed.x)<0.2 else facing,team.REACH+0.62 if scene.melee else Rack.DATA[slot][Rack.RANGE])
-		if victim:
-			aim_dir = origin.direction_to(victim.p)
-			if absf(aim_dir.x)>0.01:
-				facing = signf(aim_dir.x)
+		var stick = Vector2(Input.get_joy_axis(0,JOY_AXIS_RIGHT_X),-Input.get_joy_axis(0,JOY_AXIS_RIGHT_Y))
+		if stick.length_squared()>0.09:
+			aim_dir = stick.normalized()
+	if absf(aim_dir.x)>0.01:
+		facing = signf(aim_dir.x)
 	angle = atan2(aim_dir.y,absf(aim_dir.x))
-	var fire = shooting or Input.is_key_pressed(KEY_J) or Input.is_key_pressed(KEY_Z) or Input.is_joy_button_pressed(0,JOY_BUTTON_X) or Input.get_joy_axis(0,JOY_AXIS_TRIGGER_RIGHT)>0.2
+	var fire = shooting or Input.is_key_pressed(KEY_J) or Input.is_key_pressed(KEY_Z) or Input.is_joy_button_pressed(0,JOY_BUTTON_X) or Input.get_joy_axis(0,JOY_AXIS_TRIGGER_RIGHT)>0.5
+	if wait_for_release:
+		wait_for_release = fire
+		return
 	if not fire or dash>0:
 		return
 	if scene.melee:

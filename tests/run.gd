@@ -1,5 +1,7 @@
 extends SceneTree
 
+const Pilot = preload("pilot.gd")
+
 var game
 var failed = false
 var recording = "--record" in OS.get_cmdline_user_args()
@@ -50,6 +52,40 @@ func tap(code):
 func ticks(count):
 	for i in count:
 		game._physics_process(1.0/120.0)
+
+func click_at(position,pressed):
+	var event = InputEventMouseButton.new()
+	event.position = position
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = pressed
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+func manual_attacks():
+	var victim = game.foes[0]
+	victim.p = game.position2+Vector2(-1,3)
+	var hp = victim.hp
+	game.combat(0.1)
+	check(game.facing==1 and game.angle==0 and game.locks[0]<=0,"Idle never tracks or fires at a nearby enemy")
+	key(KEY_J)
+	game.combat(0.1)
+	check(game.locks[0]>0 and victim.hp==hp and game.angle==0 and game.facing==1,"Keyboard fire follows facing")
+	game.get_window().focus_exited.emit()
+	game.combat(0.2)
+	check(game.locks[0]<=0,"Focus loss stops held attacks")
+	key(KEY_J,false)
+	game.combat(0.1)
+	Pilot.point(Vector2(-1,1).normalized())
+	game.combat(0.1)
+	check(game.facing== -1 and is_equal_approx(game.angle,PI/4) and game.locks[0]<=0,"Stick aims without shooting")
+	Pilot.point(Vector2.ZERO)
+	click_at(Vector2(650,350),true)
+	game.combat(0.1)
+	check(game.shooting and game.locks[0]>0,"Mouse press fires")
+	click_at(Vector2(1000,655),false)
+	game.combat(0.2)
+	check(not game.shooting and game.locks[0]<=0,"Mouse release stops fire")
+	game.start_level(false)
 
 func steady_camera():
 	var camera = game.scene.camera
@@ -755,6 +791,7 @@ func high_line():
 			count += 1
 		if game.speed.y<0:
 			key(KEY_SPACE,false)
+		Pilot.aim(game)
 		ticks(1)
 		if not seen and game.position2.x>=50:
 			check(game.scene.mesa.high and game.scene.hero.position.z< -6,"High Line is seven metres behind the falling bridge")
@@ -763,6 +800,7 @@ func high_line():
 		if game.position2.x>87:
 			break
 	check(seen and game.position2.x>87 and game.scene.mesa.broken.is_empty(),"Clear the upper fork")
+	Pilot.point(Vector2.ZERO)
 	key(KEY_J,false)
 	key(KEY_D,false)
 	key(KEY_SPACE,false)
@@ -903,6 +941,7 @@ func campaign():
 					check(mesh.get_surface_count()==1,"Single surface for each skyline assembly")
 				if not recording:
 					await capture("district"+str(section_index))
+			Pilot.aim(game)
 			ticks(1)
 			if camera.basis!=basis or camera.position.z!=distance or camera.fov!=lens:
 				check(false,"Camera rotated or changed scale during play")
@@ -928,6 +967,7 @@ func campaign():
 		key(KEY_A,false)
 		key(KEY_D,false)
 		key(KEY_J,false)
+		Pilot.point(Vector2.ZERO)
 		print("Camera peak step at 120 Hz in sector ",section_index,": ",max_step)
 		check(max_step.x<0.30 and max_step.y<0.30,"Continuous camera travel stays below 36 m/s")
 		if game.mode==game.Mode.DOWN or (continuing and game.sector==section):
@@ -999,11 +1039,13 @@ func run():
 	key(KEY_J)
 	key(KEY_D)
 	for i in 24:
+		Pilot.aim(game)
 		await physics_frame
 	await capture("combat")
 	key(KEY_J,false)
 	key(KEY_D,false)
-	check(game.facing==1,"Forward auto-aim keeps hero facing right")
+	Pilot.point(Vector2.ZERO)
+	check(game.facing==1,"Forward stick aim keeps hero facing right")
 	var camera = game.scene.camera
 	var old = camera.transform
 	camera.position = Vector3(6.6,2.77,4.05)
@@ -1018,6 +1060,7 @@ func run():
 	camera.transform = old
 	check(game.position2.x>3 and game.foes.any(func(e): return e.hp<e.max),"Live movement and damage")
 	game.start_level(false)
+	manual_attacks()
 	steady_camera()
 	handling()
 	encounters()
