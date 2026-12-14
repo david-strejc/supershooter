@@ -2,25 +2,44 @@ extends Node
 
 const KEY = preload("release_key.gd").PUBLIC_KEY
 var notice = ""
+# Download page of a newer build on platforms that cannot replace themselves; U opens it from the menus.
+var page = ""
 var client = HTTPRequest.new()
 
 func check(server):
 	add_child(client)
-	if not OS.has_feature("template") or OS.get_name()!="Linux":
+	if not OS.has_feature("template"):
 		return
-	sync_release(server,OS.get_executable_path(),int(ProjectSettings.get_setting("application/config/version","0")),KEY)
+	var current = int(ProjectSettings.get_setting("application/config/version","0"))
+	if OS.get_name()=="Linux":
+		sync_release(server,OS.get_executable_path(),current,KEY)
+	else:
+		announce(server,current,KEY)
 
-func sync_release(server,path,current,key):
+# The signed manifest of a build newer than current, or null.
+func newer_release(server,current,key):
 	client.max_redirects = 0
 	client.timeout = 12
 	client.body_size_limit = 4096
+	client.download_file = ""
 	if client.request(server+"/api/release")!=OK:
-		return
+		return null
 	var response = await client.request_completed
 	if response[0]!=HTTPRequest.RESULT_SUCCESS or response[1]!=200:
-		return
+		return null
 	var release = JSON.parse_string(response[3].get_string_from_utf8())
-	if not trusted(release,key,current):
+	return release if trusted(release,key,current) else null
+
+# Windows and macOS builds cannot swap their own executable or app bundle, so they announce the new build.
+func announce(server,current,key):
+	var release = await newer_release(server,current,key)
+	if release:
+		page = server+"/dead-letter"
+		notice = "Build %d is out · press U to download" % int(release.version)
+
+func sync_release(server,path,current,key):
+	var release = await newer_release(server,current,key)
+	if not release:
 		return
 	var staged = path+".new"
 	notice = "Downloading signed update…"

@@ -113,6 +113,9 @@ func _input(event):
 			if not panel.visible:
 				open()
 			get_viewport().set_input_as_handled()
+		elif event.keycode==KEY_U and update.page and not panel.visible and game.mode!=game.Mode.RUN:
+			OS.shell_open(update.page)
+			get_viewport().set_input_as_handled()
 		elif panel.visible and event.keycode==KEY_ESCAPE:
 			close()
 			get_viewport().set_input_as_handled()

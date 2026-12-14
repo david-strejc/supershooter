@@ -110,8 +110,8 @@ Use **Ctrl+B** or **Feedback & scores** in the game menus. Play pauses until you
 
 `web/serve.sh` (PHP 8.2+, PDO SQLite, mbstring) is the local dispatch server the CI contract test runs the game against on http://127.0.0.1:17840. It keeps its data in `web/data` or `DISPATCH_DATA`.
 
-## Linux releases
+## Releases and updates
 
-The exported Linux game checks for newer builds on launch. It verifies an RSA signature over the version and SHA-256 digest, checks the downloaded bytes, then replaces the executable for the next launch. The install directory must be writable. A failed download leaves the existing game in place. To roll back, first withdraw the bad release manifest, then restore the executable from its adjacent `.previous` copy.
+Every exported game checks the signed release manifest on launch. Windows and macOS builds cannot replace themselves, so a newer build shows a notice in the title and pause menus, and U opens the download page. The Linux game updates itself. It verifies an RSA signature over the version and SHA-256 digest, checks the downloaded bytes, then replaces the executable for the next launch. The install directory must be writable. A failed download leaves the existing game in place. To roll back, first withdraw the bad release manifest, then restore the executable from its adjacent `.previous` copy.
 
 After a successful GitLab game job run `web/publish.sh PIPELINE_IID build/DeadLetter.x86_64 build/DeadLetter.exe build/DeadLetter-macOS.zip` with the matching exports, then copy the new files and `release.json` into the release directory of cartridgecode.com (`deploy/publish-release.sh` in that repository does both). Use the project-local pipeline number stamped into project.godot by CI. The signing key lives outside the repository in `~/.config/dead-letter/release.pem` or `DISPATCH_KEY`. Never distribute it. The game embeds only the corresponding public key. Older builds without the updater need a one-time manual installation.
