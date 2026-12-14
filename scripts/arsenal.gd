@@ -153,7 +153,7 @@ func blast(g,at,id,volley,socket):
 		if e.p.distance_to(at)<RADIUS[id]:
 			strike(g,e,id,volley,socket)
 	g.explode(at)
-	g.burst(at,tint(id),14)
+	g.burst(at,tint(id) if socket==g.kit.NATIVE else g.kit.COLORS[socket],14)
 
 func launch(g,id,origin,dir):
 	var target = g.target(origin,signf(dir.x),DATA[id][RANGE])

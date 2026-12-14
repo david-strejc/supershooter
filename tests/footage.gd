@@ -26,6 +26,9 @@ func _process(_delta):
 		30, 65, 123, 171:
 			press(KEY_SPACE,false)
 		3: press(KEY_X)
+		5, 6, 27, 38:
+			press(KEY_T)
+			press(KEY_T,false)
 		8: press(KEY_B)
 		26: press(KEY_4)
 		34: press(KEY_B,false)

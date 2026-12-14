@@ -102,7 +102,7 @@ func archive():
 		draw_texture_rect(preload("res://art/cores.png"),Rect2(786,135,360,360),false)
 	else:
 		section = "FIELD GUIDE   /   COMBAT"
-		entry = ["SWAP CHAINS","Recover modified guns with R or D-pad up. Each replaces its matching model for this run. Perfect dash primes your next volley for 1.25 seconds.\n\nH opens 40 ranged weapons. A/D browse sets. Hold B for bullet time. Katana kills drop hearts and shields.\n\nHit with a different gun within 1.42 seconds. Each switch adds 18% damage and returns 0.14 seconds of dash recovery, up to chain five."]
+		entry = ["SWAP CHAINS","Recover modified guns with R or D-pad up. Each replaces its matching model for this run. Perfect dash primes your next volley for 1.25 seconds.\n\nH opens the arsenal. T cycles elements on each gun. Hold B for bullet time. Katana kills drop hearts and shields.\n\nHit with a different gun within 1.42 seconds. Each switch adds 18% damage and returns 0.14 seconds of dash recovery, up to chain five."]
 	panel(60,79,572,48,GOLD)
 	words(section,79,112,23,DARK)
 	words(entry[0],64,217,38,CREAM)
@@ -317,9 +317,7 @@ func _draw():
 	if not g.scene.melee:
 		panel(289,502,102,38)
 		words("X  %d/8" % (slot/5+1),309,527,17,tint)
-		panel(23,458,198,36)
-		g.kit.gem(self,g.kit.sockets[slot],Rect2(26,455,42,42))
-		words("T    "+g.kit.MODS[g.kit.sockets[slot]],75,483,17,tint)
+
 	var loot = g.salvage
 	var near_gun = loot.nearest(g)
 	if near_gun and near_gun[2] is Vector2i:
@@ -342,7 +340,10 @@ func _draw():
 	var active = g.team.BLADE if g.scene.melee else slot
 	var variant = "KITE" if g.scene.melee else loot.NAMES[loot.fitted[slot]]
 	var rank = "   +%d%%" % (loot.ranks[active]*10) if loot.ranks[active] else ""
-	words(variant+rank,193,604,18,GOLD)
+	words(variant+rank,193,603,14,GOLD)
+	if not g.scene.melee:
+		g.kit.gem(self,g.kit.sockets[slot],Rect2(283,580,30,30))
+		words("T  "+g.kit.MODS[g.kit.sockets[slot]],314,602,13,tint)
 	panel(72,612,320,45,DARK)
 	panel(71,646,320,40,DARK)
 	panel(18,601,162,94,DARK)

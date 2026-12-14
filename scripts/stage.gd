@@ -564,7 +564,7 @@ func skyline_models(length,horizon):
 				tower.rotation.y = 0.32*cos(i)
 				tower.scale.y = 0.68+0.23*sin(i*2.7)
 		else:
-			if i%8==1:
+			if i%8==3:
 				viaduct(Vector3(x-6,2.2 if district==0 else 0.9,-21.6),4)
 			if i%5==2:
 				var crane = model(stage,"crane",Vector3(x+drift,-0.98 if i<9 else 2.2,-17.8+drift))

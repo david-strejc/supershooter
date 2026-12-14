@@ -8,16 +8,17 @@ var cube
 var materials = {}
 var cache = {}
 var drives = []
+var trains = []
 var district
 var landmark
 var count = 0
 
-func add(shape,at,tile,angles = Vector3.ZERO):
+func add(shape,at,tile,angles = Vector3.ZERO,size = Vector3.ONE):
 	if not groups.has(tile):
 		var batch = SurfaceTool.new()
 		batch.begin(Mesh.PRIMITIVE_TRIANGLES)
 		groups[tile] = batch
-	groups[tile].append_from(shape,0,Transform3D(Basis.from_euler(angles),at))
+	groups[tile].append_from(shape,0,Transform3D(Basis.from_euler(angles)*Basis.from_scale(size),at))
 
 func block(at,size,tile,angles = Vector3.ZERO):
 	# BoxMesh packs six faces into a 3x2 UV map. Give each face a whole tile.
@@ -31,10 +32,7 @@ func block(at,size,tile,angles = Vector3.ZERO):
 		arrays[Mesh.ARRAY_TEX_UV] = uv
 		cube = ArrayMesh.new()
 		cube.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
-	if not groups.has(tile):
-		groups[tile] = SurfaceTool.new()
-		groups[tile].begin(Mesh.PRIMITIVE_TRIANGLES)
-	groups[tile].append_from(cube,0,Transform3D(Basis.from_euler(angles)*Basis.from_scale(size),at))
+	add(cube,at,tile,angles,size)
 
 func drum(at,r,h,tile,top = -1.0,rot = Vector3.ZERO):
 	var mesh = CylinderMesh.new()
@@ -132,6 +130,15 @@ func assembly(kind):
 			terminal(8 if district==2 else 0)
 		"aqueduct","viaduct","spillway":
 			bridge(kind!="viaduct")
+		"coach":
+			for i in 3:
+				var x = i*6.4
+				block(Vector3(x,0,0),Vector3(6.23,1.66,1.95),15)
+				for j in 5:
+					block(Vector3(x-2.37+j*1.18,0.12,1),Vector3(1,1.1,0.19),8 if district==2 else 4)
+				block(Vector3(x,0.86,0),Vector3(6.34,0.18,2.11),1)
+				for dx in [-2.2,-1.47,1.47,2.2]:
+					drum(Vector3(x+dx,-0.87,0),0.34,2,7,-1,Vector3(PI/2,0,0))
 		"hands":
 			for i in 2:
 				var a = i*1.78
@@ -180,11 +187,12 @@ func build(g):
 	district = g.level
 	landmark = LANDMARKS[g.sector]
 	var theme = ["terminal","kiln","orrery"][district]
+	var neighbour = ["windmill","pump","antenna"][district]
 	for i in range(-1,ceili(g.finish/21.0)+1):
 		var x = 13+i*21
 		var height = maxf(0,g.floor_at(x,30))
-		var kind = [landmark,theme,LANDMARKS[(g.sector+3+district)%10],theme][posmod(i,4)]
-		var at = Vector3(x,height-1.6,-25.5 if i%2==0 else -39.0)
+		var kind = [landmark,theme if theme!=landmark else "spire",LANDMARKS[(g.sector+3+district)%10],neighbour][posmod(i,4)]
+		var at = Vector3(x,height-(1.15 if i%2==0 else 4.7),-25.5 if i%2==0 else -39.0)
 		var hall = place(g.scene.stage,kind,at)
 		hall.rotation.y = sin(i*1.7+0.27)*0.36
 		hall.scale = Vector3.ONE*(0.86+0.08*cos(i*2.6))
@@ -194,11 +202,15 @@ func build(g):
 			drives.append([place(hall,"globe",Vector3(5,5,3)),0.53])
 		elif kind in ["pump","windmill","kiln","spillway","antenna"]:
 			drives.append([place(hall,"rotor",Vector3(0,1,3)),0.46 if kind=="pump" else -0.7])
-		var span = place(g.scene.stage,"viaduct" if district else "aqueduct",Vector3(x,-5+sin(i)*3,-45))
+		var span = place(g.scene.stage,"viaduct" if district or g.sector==6 else "aqueduct",Vector3(x,-3.3,-43))
+		if i%4==0 and (district or g.sector==6):
+			trains.append(place(g.scene.stage,"coach",Vector3(x,0.5,-43)))
 		span.scale.x = 1.05
 		count += 1
 
 func tick(g):
+	for i in trains.size():
+		trains[i].position.x = fposmod(g.clock*(5.2+district)+i*84,84*trains.size())-24
 	for drive in drives:
 		var obj = drive[0]
 		if absf(obj.global_position.x-g.position2.x)<30:

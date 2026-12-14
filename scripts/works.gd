@@ -35,7 +35,7 @@ func valley(g):
 		for j in profile.size():
 			var p = profile[j]
 			var ridge = sin(x*0.12+j*0.25+g.sector)+cos(x*0.21-j*0.7)
-			var y = p.y-6.1+ridge*2.08+rng.randf_range(-0.74,0.74)
+			var y = p.y-8.2+ridge*1.71+rng.randf_range(-0.74,0.74)
 			surface.add_vertex(Vector3(x,y,p.x+rng.randf_range(-0.93,0.93)))
 			if j>0 and x> -48:
 				var previous = index-profile.size()
@@ -63,6 +63,9 @@ func build(g):
 		station.rotation.y = 0.47*sin(i+g.sector)
 		s.box(station,Vector3(0,-13,0),Vector3(0.47,27,0.59),STEEL)
 		s.box(station,Vector3.ZERO,Vector3(3.2,0.46,2.4),BRASS)
+		for side in [-1,1]:
+			s.box(station,Vector3(side*0.68,-0.89,0),Vector3(0.18,2.27,0.22),STEEL).rotation.z = -side*0.77
+			s.box(station,Vector3(0,-1.98,side*0.42),Vector3(0.74,0.37,0.17),BRASS)
 		if last!=null:
 			var delta = at-last
 			var cable = s.box(s.stage,(at+last)/2,Vector3(0.096,0.096,delta.length()),s.INK)
