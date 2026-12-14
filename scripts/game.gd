@@ -74,7 +74,6 @@ var boss
 var duel
 var clock = 0.0
 var elapsed = 0.0
-var shake = 0.0
 var hit_stop = 0.0
 var banner = ""
 var banner_time = 0.0
@@ -250,7 +249,6 @@ func start_level(saved):
 	facing = 1
 	shooting = false
 	immune = 0
-	shake = 0
 	dash = 0
 	dash_lock = 0
 	jump_buffer = 0
@@ -316,7 +314,7 @@ func start_level(saved):
 	boss.node.scale = Vector3.ONE*boss_scale()
 	scene.beacon.text = "SAVED" if saved else "SAVE"
 	scene.hero.show()
-	scene.follow(1,position2,1,finish,0)
+	scene.follow(0,position2,true,finish)
 	scene.pose(0,position2,speed,position2.y,true,1,0,slot,0,0,0)
 	announce("%02d   /   %s" % [sector+1,Canyon.TITLES[sector] if canyon else ROUTES[level]])
 	sound.play_fx("save")
@@ -523,7 +521,6 @@ func damage(enemy, amount, color, from_gun = true):
 		score += (500 if enemy==boss else 50)*chain
 		explode(enemy.p,enemy==boss)
 		burst(enemy.p,GOLD,16)
-		shake = 0.116
 		hit_stop = 0.045
 		sound.play_fx("break")
 		if enemy==boss:
@@ -576,7 +573,6 @@ func combat(dt):
 	locks[slot] = DELAY[slot]*(0.5 if effects_active.has("RUSH") else 1.75 if effects_active.has("JAM") else 1.0)
 	recoil = 1
 	sound.play_fx(Stage.GUNS[slot])
-	shake = maxf(shake,0.034 if slot==0 else 0.067)
 	var muzzle = origin+aim_dir*1.68
 	line(muzzle,muzzle,COLORS[slot],0.077,-56 if slot==0 else -79,true)
 	for pellet in (6 if slot==1 else 1):
@@ -631,7 +627,6 @@ func hurt(status = ""):
 	if status!="":
 		effects_active[status] = 3.0 if status=="JAM" else 4.0
 	immune = 1.08
-	shake = 0.21
 	chain = 0
 	last_slot = -1
 	sound.play_fx("hurt")
@@ -832,6 +827,7 @@ func _physics_process(dt):
 	elapsed += dt
 	hit_stop -= dt
 	if hit_stop>0:
+		scene.follow(dt,position2,grounded,finish)
 		return
 	clock += dt
 	tick_blasts(dt)
@@ -839,7 +835,6 @@ func _physics_process(dt):
 	if not sound.music.playing:
 		sound.music.play()
 	banner_time -= dt
-	shake = move_toward(shake,0,dt*0.69)
 	chain_time -= dt
 	if chain_time<=0:
 		chain = 0
@@ -891,4 +886,4 @@ func _physics_process(dt):
 		mode = Mode.TRANSIT if level<2 else Mode.END
 		sound.play_fx("save")
 	scene.pose(dt,position2,speed,floor_at(position2.x,position2.y),grounded,facing,angle,slot,recoil,dash,immune)
-	scene.follow(dt,position2,axis if axis else 1,finish,shake)
+	scene.follow(dt,position2,grounded,finish)

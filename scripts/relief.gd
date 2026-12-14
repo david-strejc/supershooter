@@ -44,4 +44,5 @@ func build(id, overlay):
 	if overlay:
 		surface.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		surface.render_priority = -100
-	position.z = -55 if overlay else -72
+	scale.z = 1.5
+	position.z = (-55 if overlay else -72)*scale.z

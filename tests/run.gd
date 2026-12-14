@@ -51,6 +51,29 @@ func ticks(count):
 	for i in count:
 		game._physics_process(1.0/120.0)
 
+func steady_camera():
+	var camera = game.scene.camera
+	var initial = camera.transform
+	key(KEY_J)
+	key(KEY_SPACE)
+	tap(KEY_F)
+	var moved = false
+	for i in 115:
+		ticks(1)
+		moved = moved or not camera.transform.is_equal_approx(initial)
+	key(KEY_J,false)
+	key(KEY_SPACE,false)
+	check(game.grounded and not moved,"Ordinary jump, firing and grenade keep the view still")
+	game.start_level(true)
+	var raised = camera.transform
+	key(KEY_A)
+	ticks(13)
+	key(KEY_A,false)
+	ticks(60)
+	check(game.position2.x<game.check_x and camera.transform.is_equal_approx(raised),"Reversing and releasing inside the dead zone preserves framing")
+	game.start_level(false)
+	check(camera.transform.is_equal_approx(initial),"Retry resets camera without drifting")
+
 func handling():
 	key(KEY_D)
 	ticks(14)
@@ -338,6 +361,10 @@ func counter():
 
 func campaign():
 	var previous = 0.0
+	var camera = game.scene.camera
+	var basis = camera.basis
+	var distance = camera.position.z
+	var lens = camera.fov
 	for section_index in 30:
 		var level = section_index/10
 		var section = section_index%10
@@ -351,6 +378,8 @@ func campaign():
 		var captured = false
 		var next_gap = 0
 		var high_chain = 0
+		var max_step = Vector2.ZERO
+		var last = camera.position
 		for i in 9000:
 			if game.mode!=game.Mode.RUN or (continuing and game.sector!=section):
 				break
@@ -432,6 +461,17 @@ func campaign():
 				if level==0 or section==9:
 					await capture("district"+str(section_index))
 			ticks(1)
+			if camera.basis!=basis or camera.position.z!=distance or camera.fov!=lens:
+				check(false,"Camera rotated or changed scale during play")
+				return
+			if game.sector==section and game.mode==game.Mode.RUN:
+				var step = (camera.position-last).abs()
+				max_step = max_step.max(Vector2(step.x,step.y))
+				last = camera.position
+				var feet = game.scene.hero.position
+				if feet.y>=0 and (not camera.is_position_in_frustum(feet) or not camera.is_position_in_frustum(feet+Vector3.UP*2)):
+					check(false,"Courier out of view in sector "+str([section_index,feet,camera.position]))
+					return
 			high_chain = maxi(high_chain,game.chain)
 			if recording:
 				recorded_ticks += 1
@@ -443,6 +483,7 @@ func campaign():
 		key(KEY_A,false)
 		key(KEY_D,false)
 		key(KEY_J,false)
+		print("Camera peak step at 120 Hz in sector ",section_index,": ",max_step)
 		if game.mode==game.Mode.DOWN or (continuing and game.sector==section):
 			print("Pilot stopped ",game.position2," guard ",game.duel.attack," cleared ",game.duel.cleared," misses ",game.duel.failures," gap ",next_gap," grounded ",game.grounded)
 		print("Section ",section_index," duration ",game.elapsed-previous," X ",game.position2.x," HP ",game.health," boss ",game.boss.hp," chain ",high_chain," time ",game.elapsed)
@@ -517,6 +558,7 @@ func run():
 	camera.transform = old
 	check(game.position2.x>3 and game.foes.any(func(e): return e.hp<e.max),"Live movement and damage")
 	game.start_level(false)
+	steady_camera()
 	handling()
 	encounters()
 	await builds()

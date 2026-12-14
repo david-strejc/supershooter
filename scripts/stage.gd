@@ -31,9 +31,10 @@ var mesa
 var passage
 var decks = []
 var district = 0
-var yaw = 0.0
-var push_in = 0.0
-var track_z = 0.0
+var frame_target = Vector2.ZERO
+var filtered_target = Vector2.ZERO
+const DISTANCE = 37.0
+const VIEW_HEIGHT = 13.2
 var key_light = DirectionalLight3D.new()
 
 func world(p):
@@ -49,13 +50,15 @@ func _ready():
 	camera.add_child(sky)
 	camera.add_child(skyline)
 	metal.shader = preload("metal.gdshader")
-	camera.fov = 30
+	# Longer fixed lens keeps the original framing and reduces size changes between lanes.
+	camera.fov = rad_to_deg(2*atan(VIEW_HEIGHT/(2*DISTANCE)))
+	camera.near = 0.15
 	camera.rotation.x = -0.13
 	add_child(camera)
 	add_child(key_light)
 	key_light.rotation_degrees = Vector3(-29,44,0)
 	key_light.shadow_enabled = true
-	key_light.directional_shadow_max_distance = 55
+	key_light.directional_shadow_max_distance = 68
 	key_light.shadow_opacity = 0.74
 	add_child(stage)
 	add_child(hero)
@@ -113,7 +116,6 @@ func label3(parent, words, pos, height, color):
 	sign.position = pos
 	return sign
 
-const ZOOM = 0.70
 var scarf
 var dust
 var guns = []
@@ -271,8 +273,6 @@ func route(index, platforms, checkpoint, finish, saved, canyon):
 	district = index
 	decks.clear()
 	inks.clear()
-	yaw = 0.0
-	track_z = 0.0
 	mesa = preload("red_mesa.gd").new() if index==0 and not canyon else null
 	key_light.light_color = [Color("ffe7bf"),Color("ffd4ad"),Color("b6daff")][index]
 	key_light.light_energy = 1.65
@@ -352,49 +352,35 @@ func route(index, platforms, checkpoint, finish, saved, canyon):
 	disc.material_override = portal_skin
 	portal.add_child(disc)
 	gate = label3(stage,"SEALED",end+Vector3(0,3.98,-0.67),0.43,GOLD)
-	focus = Vector2(5,2.85)
 
 func open_gate(more):
 	portal_skin.set_shader_parameter("opened",true)
 	gate.text = "PORTAL   >>" if more else "DELIVER"
 
-func follow(dt, pos, dir, finish, shake):
-	var altitude = 0.0
-	if mesa:
-		altitude = mesa.lift*smoothstep(93,100,pos.x)*(1.0-smoothstep(223,237,pos.x))
-		if pos.x>145:
-			altitude = 7.3*(1.0-smoothstep(218,237,pos.x))
-	if passage:
-		altitude = maxf(0,pos.y-2)*0.63
-	var target = Vector2(clampf(pos.x+dir*2.34,5,finish-6.0),2.73+altitude+maxf(0,pos.y-altitude-0.74)*0.65)
-	focus = focus.lerp(target,1-exp(-dt*8.6))
-	var jitter = Vector2.from_angle(randf()*TAU)*shake
-	var angle = 0.0
-	var sweep = 0.0
-	if mesa:
-		angle = atan2(mesa.depth(pos.x+5,mesa.high)-mesa.depth(pos.x-5,mesa.high),10)*0.77
-		if mesa.rising and mesa.lift<8:
-			sweep = sin(PI*mesa.lift/8.0)
-			angle -= 0.68*sweep
-		elif mesa.aboard and mesa.train<53:
-			angle += sin(mesa.train*TAU/53)*0.20
-		elif pos.x>finish-26:
-			angle = 0.28*sin(PI*clampf((pos.x-finish+26)/25,0,1))
-		track_z = lerpf(track_z,mesa.depth(pos.x,false)+mesa.fork_z,1-exp(-dt*7))
-	if passage:
-		angle = -0.07*passage.lane_z+atan2(passage.depth(pos.x+5)-passage.depth(pos.x-5),10)*0.94
-		track_z = lerpf(track_z,passage.depth(pos.x)+passage.lane_z*0.71,1-exp(-dt*7))
-	yaw = lerpf(yaw,angle,1-exp(-dt*5))
-	push_in = lerpf(push_in,sweep,1-exp(-dt*5))
-	camera.rotation = Vector3(-0.13,yaw,0.036*push_in)
-	camera.position = Vector3(focus.x+jitter.x,focus.y+jitter.y,track_z)+Vector3(0,2.25,17.1).rotated(Vector3.UP,yaw)*(1.0-0.16*push_in)/ZOOM
+func follow(dt, pos, grounded, finish):
+	# A fixed forward bias leaves room to see the next ledge. Turning or aiming
+	# never moves the frame. Let the player cross the arena without panning.
+	var ahead = pos.x+lerpf(1.85,5.5,smoothstep(finish-22,finish-13,pos.x))
+	var y = maxf(0,pos.y)
+	if dt==0:
+		frame_target = Vector2(clampf(ahead,5,finish-7.5),y+2.73)
+		filtered_target = frame_target
+		focus = frame_target
+	else:
+		frame_target.x = clampf(clampf(frame_target.x,ahead,ahead+2.2),5,finish-7.5)
+		# Hold through ordinary jumps. Reframe on landing or sustained flight.
+		frame_target.y = clampf(frame_target.y,y+(1.75 if grounded else -1.6),y+2.73)
+		var blend = 1-exp(-dt*13)
+		filtered_target = filtered_target.lerp(frame_target,blend)
+		focus = focus.lerp(filtered_target,blend)
+		# Keep feet in view during fast drops, without following a fall into a pit.
+		focus.y = minf(focus.y,y+4.25)
+	camera.position = Vector3(focus.x,focus.y,0)+camera.basis.z*DISTANCE
 	var t = focus.x/finish
 	sky.position.x = (0.5-clampf(t*(1 if passage else 1.78),0,1))*26.0
 	skyline.position.x = (0.5-clampf((t-0.44)*1.78,0,1))*26.0
 	skyline.surface.albedo_color.a = smoothstep(0.446,0.577,t)
-	sky.rotation.y = -0.18*yaw
-	skyline.rotation.y = sky.rotation.y
-	sky.position.y = clampf(0.6 - focus.y*0.22,-1.96,1.9)
+	sky.position.y = clampf(0.3 - focus.y*0.10,-1.96,1.9)
 	skyline.position.y = sky.position.y
 
 func viaduct(start, count):

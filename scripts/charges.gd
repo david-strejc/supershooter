@@ -35,7 +35,6 @@ func tick(g,dt):
 
 func detonate(g,id,at):
 	g.explode(at)
-	g.shake = 0.13
 	for i in 20:
 		var a = Vector2.from_angle(i*TAU/20)
 		g.line(at+a*1.1,at+a*4.3,TINT[id],0.285,4)

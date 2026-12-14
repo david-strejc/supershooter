@@ -126,8 +126,6 @@ func atmosphere():
 		for i in 32:
 			draw_circle(Vector2(edge+17*sin(i*8+t*4),i*24),39,Color(1,0.48,0.09,0.34))
 		words("FRONT   %02d m" % maxi(0,int(game.position2.x-game.canyon.storm_edge)),1052,175,19,GOLD,true,5)
-	if storm and fmod(t,9.3)<0.18:
-		draw_rect(Rect2(0,0,1280,720),Color(0.7,0.89,1,0.09))
 	# Three depths of blown grit, sparks or rain tracked against camera travel.
 	for i in (145 if storm else 63):
 		var layer = i%3+1

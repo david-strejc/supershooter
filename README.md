@@ -61,6 +61,10 @@ Jetstream boots turn a held second jump into powered flight. Flash speeds dash r
 | Cinder | Zipline | Burning targets take extra damage |
 | Gravity | Comet | Cluster enemies, then detonate |
 
+## Camera
+
+The camera keeps a fixed angle and zoom. Brief reversals, normal jumps and combat leave the frame steady. Sustained movement, climbing, falling and flight move the frame smoothly. Boss arenas hold a wide view so you can see incoming attacks while dodging.
+
 ## Art and sound
 
 The gameplay camera tracks 3D terrain. Sculta solids carry side-projected ImageMaker artwork, with ink contours, textured edges and lighting. The hero uses animated limb joints. ImageMaker depth maps back-project twelve panoramas onto terrain meshes. Screen-space rays trace visible reflections on metal plates. The HUD, smoke, sparks and distant sky retain illustrated layers. Red Mesa branches into the High Line and the falling span, climbs a mine cage and crosses the quarry on a moving train.
