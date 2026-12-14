@@ -53,7 +53,7 @@ func detonate(g,id,at):
 		g.damage(enemy,38,TINT[id],false)
 
 func combo(g,enemy,weapon):
-	if enemy.remaining<=0 or enemy.primer==weapon:
+	if enemy.remaining<=0 or enemy.primer==weapon or enemy.effect>=4:
 		return 1.0
 	var id = enemy.effect
 	if weapon%5!=[1,4,0,3][id]:

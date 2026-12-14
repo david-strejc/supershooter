@@ -92,7 +92,7 @@ func time_scale(g,dt):
 		focus = minf(1,focus+dt/12)
 	return 0.28 if slow else 1.0
 
-func strike(g,e,id,volley):
+func strike(g,e,id,volley,socket):
 	if e.hp<=0 or (e==g.boss and g.duel.active()):
 		return
 	var spec = DATA[id]
@@ -109,13 +109,17 @@ func strike(g,e,id,volley):
 		element = 2
 	if id in [9,24,33]:
 		element = 3
+	if socket!=g.kit.NATIVE:
+		element = g.kit.ELEMENT[socket]
+	var color = tint(id) if socket==g.kit.NATIVE else g.kit.COLORS[socket]
+	var soaked = e.remaining>0 and e.effect==4
 	var thaw = element==2 and e.remaining>0 and e.effect==0
-	if thaw:
+	if thaw or (soaked and element in [0,1]):
 		amount *= 2
-		g.burst(e.p,g.CYAN,8)
-		g.charges.callout = "THERMAL SHOCK"
+		g.burst(e.p,color,8)
+		g.charges.callout = "THERMAL SHOCK" if thaw else "FLASH FREEZE" if element==0 else "CONDUCTION"
 		g.charges.fade = 0.8
-	g.damage(e,amount,tint(id),true,false,id,volley)
+	g.damage(e,amount,color,true,false,id,volley)
 	if e.hp<=0:
 		if id==34:
 			focus = minf(1,focus+0.18)
@@ -123,13 +127,16 @@ func strike(g,e,id,volley):
 	if element>=0:
 		if e.remaining<=0 or e.effect!=element:
 			e.pulse = 0.35
-		e.remaining = [1.2,2.4,2.1,1.6][element]
+			e.poison = 0
+		if element==5:
+			e.poison = mini(4,e.poison+1)
+		e.remaining = [2.4 if soaked else 1.2,2.4,2.1,1.6,3.0,2.8][element]
 		e.effect = element
 		e.primer = id
 	if e==g.boss:
 		return
 	if element==0:
-		e.stun = maxf(e.stun,1.2)
+		e.stun = maxf(e.stun,e.remaining)
 	elif element==1:
 		e.stun = maxf(e.stun,0.32)
 	elif id%5==4:
@@ -139,16 +146,16 @@ func strike(g,e,id,volley):
 		var shift = signf(e.p.x-g.position2.x)*(-1.3 if element==3 else 1.65)
 		e.p.x = clampf(e.p.x+shift,e.left,e.right)
 
-func blast(g,at,id,volley):
+func blast(g,at,id,volley,socket):
 	for e in g.foes:
 		if e.p.distance_to(at)<RADIUS[id]:
-			strike(g,e,id,volley)
+			strike(g,e,id,volley,socket)
 	g.explode(at)
 	g.burst(at,tint(id),14)
 
 func launch(g,id,origin,dir):
 	var target = g.target(origin,signf(dir.x),DATA[id][RANGE])
-	missiles.append({"id":id,"pos":origin,"dir":dir,"target":target,"range":DATA[id][RANGE],"volley":g.salvage.volley})
+	missiles.append({"id":id,"socket":g.kit.sockets[id],"color":g.kit.shot_color(id),"pos":origin,"dir":dir,"target":target,"range":DATA[id][RANGE],"volley":g.salvage.volley})
 
 func guide(g,dt):
 	for i in range(missiles.size()-1,-1,-1):
@@ -161,15 +168,16 @@ func guide(g,dt):
 		m.range -= step
 		var old = m.pos
 		m.pos += m.dir*step
-		g.line(old,m.pos,tint(m.id),0.17,4)
+		g.line(old,m.pos,m.color,0.17,4)
 		if m.range<=0 or (m.target and m.target.p.distance_to(m.pos)<m.target.radius+0.18):
-			blast(g,m.pos,m.id,m.volley)
+			blast(g,m.pos,m.id,m.volley,m.socket)
 			missiles.remove_at(i)
 
 func fire(g,origin,aim):
 	var id = g.slot
 	var spec = DATA[id]
-	var color = tint(id)
+	var socket = g.kit.sockets[id]
+	var color = g.kit.shot_color(id)
 	var family = id%5
 	g.locks[id] = spec[DELAY]*(0.5 if g.effects_active.has("RUSH") else 1.75 if g.effects_active.has("JAM") else 1.0)
 	g.salvage.fire(g)
@@ -177,9 +185,9 @@ func fire(g,origin,aim):
 	var voice = g.Stage.GUNS[family]
 	if id in SEEKERS:
 		voice = "rocket"
-	elif id/5==2:
+	elif socket==2 or (socket==g.kit.NATIVE and id/5==2):
 		voice = "ice"
-	elif id/5==3:
+	elif socket==0 or (socket==g.kit.NATIVE and id/5==3):
 		voice = "flame"
 	g.sound.play_fx(voice,-9,1.0 if id<5 else 0.84+0.045*(id%8))
 	var spread = 0.085 if family==1 else 0.045
@@ -209,14 +217,14 @@ func fire(g,origin,aim):
 			if dist< -0.15 or dist>length or absf(delta.cross(dir))>e.radius:
 				continue
 			if family==2:
-				strike(g,e,id,g.salvage.volley)
+				strike(g,e,id,g.salvage.volley,socket)
 			else:
 				length = dist
 				contact = e
 		var end = from+dir*length
 		g.line(from+dir*minf(muzzle_distance,length),end,color,0.145 if family==2 else 0.093,7 if family>=2 else 4,id<5)
 		if family==3:
-			blast(g,end,id,g.salvage.volley)
+			blast(g,end,id,g.salvage.volley,socket)
 		elif contact:
 			var previous = []
 			for link in LINKS.get(id,1):
@@ -227,7 +235,7 @@ func fire(g,origin,aim):
 						break
 					g.line(last.p,contact.p,color,0.156,7)
 				previous.append(contact)
-				strike(g,contact,id,g.salvage.volley)
+				strike(g,contact,id,g.salvage.volley,socket)
 
 # Build each item's solid silhouette once from its painted alpha. The two
 # outside faces share artwork and the thickness remains visible during recoil.

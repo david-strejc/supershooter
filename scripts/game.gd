@@ -188,6 +188,8 @@ func _input(e):
 			dodge_buffer = 0.12
 		if key >= KEY_1 and key <= KEY_5:
 			equip(slot/5*5+key-KEY_1)
+		if key==KEY_T and not scene.melee:
+			kit.change_mod(self,slot,1)
 		if key==KEY_X:
 			equip((slot+5)%Rack.DATA.size())
 			announce(Rack.PAGES[slot/5])
@@ -374,7 +376,7 @@ func spawn(kind, p, left, right):
 		hp = (129 if kind=="bulwark" else 85)+level*22+sector*4
 	var enemy = {"hit_time":-1.0,"total":0,"tint":GOLD,"mark_until":0.0,"cut_mark":false,"node":scene.model(scene.stage,kind,v3(p)),"type":kind,"p":p,"home":p,
 		"left":left,"right":right,"hp":hp,"max":hp,"timer":maxf(0.49,1.1-sector*0.09),"flash":0.0,"dir":-1,
-		"primer":-1,"effect":-1,"remaining":0.0,"pulse":0.0,"lock":Vector2.ZERO,"tag":0.0,"radius":1.23 if elite else 0.59,"stun":0.0,"pattern":0}
+		"poison":0,"primer":-1,"effect":-1,"remaining":0.0,"pulse":0.0,"lock":Vector2.ZERO,"tag":0.0,"radius":1.23 if elite else 0.59,"stun":0.0,"pattern":0}
 	foes.append(enemy)
 	return enemy
 
@@ -823,11 +825,11 @@ func tick_enemies(dt):
 		enemy.stun -= dt
 		enemy.tag -= dt
 		enemy.remaining -= dt
-		if enemy.remaining>0 and enemy.effect==2:
+		if enemy.remaining>0 and enemy.effect in [2,5]:
 			enemy.pulse -= dt
 			if enemy.pulse<=0:
 				enemy.pulse = 0.35
-				damage(enemy,11,Color("ff8400"),false)
+				damage(enemy,11 if enemy.effect==2 else 5*enemy.poison,Color("ff8400") if enemy.effect==2 else Color("94ff4d"),false)
 				if enemy.hp<=0:
 					continue
 		if enemy.stun<=0:

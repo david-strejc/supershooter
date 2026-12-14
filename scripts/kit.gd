@@ -32,6 +32,39 @@ var kills = 0
 static func tile(id):
 	return Rect2((id%2)*512,(id/2)*512,512,512)
 
+const GEMS = preload("res://art/mods.webp")
+# Selectable sockets are separate from salvaged traits and rank.
+const MODS = ["FIRE","WATER","ICE","SHOCK","VENOM","GRAVITY","NATIVE"]
+const ELEMENT = [2,4,0,1,5,3,-1]
+const HINT = ["Ignite for 2.1s. Strike ice for double damage.",
+	"Soak for 3s. Follow with shock or ice for double damage.",
+	"Freeze patrols for 1.2s, or 2.4s when wet.",
+	"Stun for 0.32s. Discharge on water for double damage.",
+	"Stack poison up to 4 times. Each stack deals 5 per tick.",
+	"Pull patrols inward and prime Implosion.",
+	"Restore the weapon's built-in element."]
+const COLORS = [Color("ff6931"),Color("409aff"),Color("74f4ff"),Color("ffd33f"),Color("94ff4d"),Color("e27aff"),Color.WHITE]
+const NATIVE = 6
+
+static func gem(ui,index,rect):
+	if index!=NATIVE:
+		ui.draw_texture_rect_region(GEMS,rect,Rect2(index%3*416,index/3*416,416,416))
+
+func change_mod(g,id,step):
+	sockets[id] = posmod(sockets[id]+step,MODS.size())
+	g.sound.play_fx("swap",-8,1.08+0.07*sockets[id])
+	if not active:
+		g.announce(g.Rack.DATA[id][g.Rack.NAME]+"   /   "+MODS[sockets[id]])
+
+func shot_color(id):
+	return COLORS[sockets[id]] if sockets[id]!=NATIVE else preload("arsenal.gd").tint(id)
+
+var sockets = []
+
+func _init():
+	sockets.resize(preload("arsenal.gd").DATA.size())
+	sockets.fill(NATIVE)
+
 func handle(g,key,pad):
 	if key==KEY_H or (not active and pad==JOY_BUTTON_DPAD_DOWN):
 		active = not (active and arsenal)
@@ -48,6 +81,9 @@ func handle(g,key,pad):
 	if not active:
 		return false
 	if arsenal and key not in [KEY_ESCAPE,KEY_SPACE] and pad!=JOY_BUTTON_B:
+		if key==KEY_T or pad in [JOY_BUTTON_DPAD_RIGHT,JOY_BUTTON_DPAD_LEFT]:
+			change_mod(g,page*5+pick,-1 if pad==JOY_BUTTON_DPAD_LEFT else 1)
+			return true
 		if key in [KEY_A,KEY_LEFT,KEY_Q] or pad==JOY_BUTTON_LEFT_SHOULDER:
 			page = posmod(page-1,g.Rack.PAGES.size())
 		elif key in [KEY_D,KEY_RIGHT,KEY_E] or pad==JOY_BUTTON_RIGHT_SHOULDER:
@@ -130,7 +166,7 @@ func stats(ui,g):
 		var blade = row==5
 		var i = g.team.BLADE if blade else 5*page+row
 		var data = loot.stats(g,i)
-		var tint = ui.BLUE if blade else rack.tint(i)
+		var tint = ui.BLUE if blade else shot_color(i)
 		var equipped = blade if g.scene.melee else i==g.slot
 		ui.panel(54,y,1160,60,Color("263a55") if row==pick else Color("111929"))
 		if equipped:
@@ -139,6 +175,7 @@ func stats(ui,g):
 			ui.draw_texture_rect(preload("res://art/katana.png"),Rect2(72,y+18,100,23),false)
 		else:
 			rack.icon(ui,i,Rect2(75,y+2,112,56))
+			gem(ui,sockets[i],Rect2(342,y+9,40,40))
 			ui.words(str(row+1),65,y+36,14,tint)
 		ui.words(loot.title(g,i),197,y+28,18,tint)
 		ui.words("%s  +%d%%" % ["KITE" if blade else loot.NAMES[loot.fitted[i]],loot.ranks[i]*10],197,y+49,14,ui.CREAM)
@@ -148,6 +185,13 @@ func stats(ui,g):
 		ui.words(str(data[3]),747,y+37,19,ui.GOLD)
 		ui.words("Third cut clears nearby shots" if blade else rack.DATA[i][rack.TRAIT],835,y+37,18,ui.CREAM,false)
 	var link = ["Cinder   /   Flash Fire","Rime   /   Shatter","Mark   /   +25% on follow-up","Gravity   /   Implosion","Arc   /   Overload"]
-	ui.words("COMBO    "+link[pick],65,609,21,ui.GOLD)
-	ui.words("B / LT   Bullet time      •      X   Next set",795,609,18,ui.BLUE)
-	ui.words("CROSSCUT   Switch couriers on the same target within 1.65s for 1.6× damage and 0.65s off grenade recovery.",65,657,17,ui.CREAM,false)
+	var selected_mod = sockets[page*5+pick]
+	ui.words("T / D-PAD   MOD",64,612,18,ui.GOLD)
+	for i in NATIVE:
+		var x = 245+i*57
+		ui.panel(x,575,51,54,ui.CREAM if selected_mod==i else ui.DARK)
+		gem(ui,i,Rect2(x+4,576,54,54))
+	ui.words(MODS[selected_mod],611,597,19,COLORS[selected_mod])
+	ui.words(HINT[selected_mod],611,622,16,ui.CREAM,false)
+	ui.words("COMBO    "+link[pick],65,671,19,ui.GOLD)
+	ui.words("B / LT   Bullet time      •      X   Next set",795,671,18,ui.BLUE)

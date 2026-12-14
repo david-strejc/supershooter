@@ -304,6 +304,43 @@ func reactions():
 	game.equip(0)
 	game.start_level(false)
 
+func sockets():
+	game.start_level(false)
+	var kit = game.kit
+	var rack = game.arsenal
+	var enemy = game.foes[0]
+	enemy.hp = 100000
+	enemy.max = enemy.hp
+	enemy.p = game.position2+game.CHEST+Vector2.RIGHT*2
+	var origin = game.position2+game.CHEST
+	tap(KEY_H)
+	tap(KEY_T)
+	tap(KEY_T)
+	check(kit.sockets[0]==1 and kit.sockets[1]==kit.NATIVE,"Selected gun alone fitted with water")
+	await capture("socket")
+	tap(KEY_ENTER)
+	rack.fire(game,origin,Vector2.RIGHT)
+	check(enemy.effect==4 and enemy.remaining==3.0,"Soaked target")
+	tap(KEY_T)
+	var before = enemy.hp
+	rack.fire(game,origin,Vector2.RIGHT)
+	check(before-enemy.hp==20 and enemy.stun==2.4,"Water makes a longer freeze")
+	for id in 40:
+		game.equip(id)
+		for index in 6:
+			kit.sockets[id] = index
+			enemy.remaining = 0
+			enemy.p = origin+Vector2.RIGHT*2
+			rack.fire(game,origin,Vector2.RIGHT)
+			if id in rack.SEEKERS:
+				kit.change_mod(game,id,1)
+				for i in 30:
+					rack.guide(game,0.008)
+			check(enemy.effect==kit.ELEMENT[index],"%d carries element %d" % [id,index])
+		kit.sockets[id] = kit.NATIVE
+	game.equip(0)
+	game.start_level(false)
+
 func arsenal():
 	game.start_level(false)
 	var rack = game.arsenal
@@ -917,6 +954,7 @@ func run():
 	encounters()
 	await builds()
 	await arsenal()
+	await sockets()
 	await reactions()
 	await tandem()
 	variants()

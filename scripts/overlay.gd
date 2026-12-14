@@ -233,9 +233,11 @@ func _draw():
 		if enemy.remaining>0:
 			var radius = enemy.radius*(83+5*sin(g.clock*12))
 			var origin = project(enemy.p)-Vector2.ONE*radius
-			var tile = [0,2,1,3][enemy.effect]
-			draw_texture_rect_region(preload("res://art/elements.webp"),Rect2(origin,Vector2.ONE*radius*2),g.kit.tile(tile),Color(1,1,1,0.82*minf(1,enemy.remaining*3)))
-			draw_arc(project(enemy.p),enemy.radius*64,-PI/2,-PI/2+TAU*enemy.remaining/3.2,32,g.charges.TINT[enemy.effect],4,true)
+			var tile = [0,2,1,3,0,3][enemy.effect]
+			var aura = [Color.WHITE,Color.WHITE,Color.WHITE,Color.WHITE,Color("397cff"),Color("93ff31")][enemy.effect]
+			var ring = g.charges.TINT[enemy.effect] if enemy.effect<4 else aura
+			draw_texture_rect_region(preload("res://art/elements.webp"),Rect2(origin,Vector2.ONE*radius*2),g.kit.tile(tile),Color(aura,0.82*minf(1,enemy.remaining*3)))
+			draw_arc(project(enemy.p),enemy.radius*64,-PI/2,-PI/2+TAU*enemy.remaining/3.2,32,ring,4,true)
 		if enemy.tag>0:
 			draw_arc(project(enemy.p),enemy.radius*58,0,TAU,24,Color("ff64c4"),2,true)
 		if enemy.type not in ["wheel","bastion","hopper","medic"] and enemy.timer<0.38:
@@ -302,10 +304,13 @@ func _draw():
 	if g.team.callout>0:
 		center("CROSSCUT   ×1.6",212,25,BLUE)
 	var slot = g.slot
-	var tint = g.Rack.tint(slot)
+	var tint = g.kit.shot_color(slot)
 	if not g.scene.melee:
 		panel(289,502,102,38)
 		words("X  %d/8" % (slot/5+1),309,527,17,tint)
+		panel(23,458,198,36)
+		g.kit.gem(self,g.kit.sockets[slot],Rect2(26,455,42,42))
+		words("T    "+g.kit.MODS[g.kit.sockets[slot]],75,483,17,tint)
 	var loot = g.salvage
 	var near_gun = loot.nearest(g)
 	if near_gun and near_gun[2] is Vector2i:
