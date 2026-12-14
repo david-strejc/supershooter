@@ -35,6 +35,9 @@ func handle(g,key,pad):
 		return true
 	if not active:
 		return false
+	if key in [KEY_Q,KEY_E] or pad in [JOY_BUTTON_LEFT_SHOULDER,JOY_BUTTON_RIGHT_SHOULDER]:
+		g.postage.choose(g,int(key==KEY_E or pad==JOY_BUTTON_RIGHT_SHOULDER))
+		return true
 	if key in [KEY_ESCAPE,KEY_SPACE,KEY_ENTER] or pad in [JOY_BUTTON_A,JOY_BUTTON_B]:
 		active = false
 		return true
@@ -61,6 +64,8 @@ func refill():
 
 func draw(ui):
 	ui.draw_texture_rect(preload("res://art/equipment.jpg"),Rect2(0,0,1280,720),false)
+	if ui.game.mode==ui.game.Mode.RUN:
+		ui.game.postage.draw(ui,ui.game)
 	ui.words("FIELD KIT",46,91,61,ui.GOLD,true,6)
 	ui.words("A / D   EQUIP      W / S   ROW      G   CLOSE",51,131,18,ui.CREAM)
 	for group in 2:

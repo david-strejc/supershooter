@@ -61,6 +61,8 @@ func build(g):
 	for i in range(1,g.lane_count-1):
 		var span = g.platforms[i]
 		var x = (span.x+span.y)*0.5
+		if s.mesa and i==6:
+			x = span.y-5
 		if absf(x-g.check_x)<6 or x>g.finish-22 or span.y-span.x<8:
 			continue
 		if s.mesa:

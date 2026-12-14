@@ -269,6 +269,42 @@ func builds():
 	game.equip(0)
 	game.start_level(false)
 
+func contracts():
+	game.start_level(false)
+	var job = game.postage
+	tap(KEY_G)
+	await capture("contracts")
+	tap(KEY_Q)
+	tap(KEY_E)
+	tap(KEY_G)
+	check(job.active==job.offers[0] and game.max_hp()==4 and game.health==4,"One contract per sector")
+	game.start_level(false)
+	check(job.signed_here(game) and game.max_hp()==4,"Retry keeps terms")
+	var bot = game.foes[0]
+	bot.hp = 500
+	game.position2 = bot.p-game.CHEST
+	job.active = job.WINGS
+	job.dash(game)
+	job.dash(game)
+	check(bot.hp==430,"Single dash impact")
+	job.active = job.FLARE
+	game.chain = 3
+	game.damage(bot,10,Color.RED)
+	check(bot.effect==2 and bot.remaining>3,"Combo ignition")
+	job.active = job.HEART
+	game.hurt()
+	game.damage(bot,9999,Color.RED)
+	check(game.health==4 and job.rally==0,"Recover the last hit")
+	job.active = job.STORM
+	game.charges.timer = 3
+	game.dash = 0.1
+	game.shots.append([game.position2+game.CHEST,Vector2.ZERO,1.0,""])
+	game.tick_enemies(0.01)
+	check(game.charges.requested and game.charges.timer==0,"Dodge charges grenade")
+	game.title_screen()
+	tap(KEY_ENTER)
+	check(game.postage.active==-1 and game.max_hp()==6 and game.salvage.fitted.max()==0,"New run clears stamps and recovered guns")
+
 func machinery():
 	game.start_level(false)
 	for id in game.sound.VOICES:
@@ -286,6 +322,8 @@ func machinery():
 	game.scene.hero.position = game.v3(game.position2)
 	game.scene.follow(0,game.position2,true,game.finish)
 	game.scene.pose(0,game.position2,Vector2.ZERO,game.position2.y,true,1,0,0,0,0,0)
+	game.effects.clear()
+	game.blasts.clear()
 	await capture("salvage")
 	tap(KEY_R)
 	check(not d in game.drops and game.slot==d[2].x and game.salvage.fitted[game.slot]==d[2].y,"Recover and equip")
@@ -301,6 +339,7 @@ func machinery():
 		game.works.tick(game,0)
 		check(trap.sign.visible and game.health==hp,"Prediction window")
 		if trap.kind==0:
+			game.banner_time = 0
 			game.scene.follow(0,game.position2,true,game.finish)
 			game.scene.pose(0,game.position2,Vector2.ZERO,game.position2.y,true,1,0,0,0,0,0)
 			await capture("press")
@@ -623,6 +662,7 @@ func run():
 	encounters()
 	await builds()
 	await machinery()
+	await contracts()
 	moving_platforms()
 	game.route_seed = 50167
 	await high_line()

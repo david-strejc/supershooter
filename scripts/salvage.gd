@@ -3,7 +3,7 @@ extends RefCounted
 # Starter models stay available for seals. Each recovered gun replaces one
 # matching model until the next run. Rerolling a sector cannot stack bonuses.
 const NAMES = ["STOCK","RELAY","DYNAMO","HUNTER"]
-const TRAITS = ["","+55% on swap","Kills charge grenades","+40% vs marked or primed"]
+const TRAITS = ["","+55% on swap","Kills cut grenade cooldown by 1.25s","+40% vs marked or primed"]
 var fitted = [0,0,0,0,0]
 var rng = RandomNumberGenerator.new()
 var counter = 0.0

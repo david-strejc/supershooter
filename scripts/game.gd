@@ -22,6 +22,7 @@ const CHECKS = Routes.CHECKS
 const EXITS = Routes.EXITS
 enum Mode { TITLE, RUN, PAUSE, DOWN, TRANSIT, END }
 
+var postage = preload("postage.gd").new()
 var works
 var salvage = preload("salvage.gd").new()
 var charges = preload("charges.gd").new()
@@ -113,7 +114,7 @@ func title_screen():
 	sound.silence()
 
 func max_hp():
-	return 6+armor+(2 if kit.selected[1]==1 else 0)
+	return 6+armor-(2 if postage.active>=0 else 0)+(2 if kit.selected[1]==1 else 0)
 
 func _input(e):
 	if feedback.panel.visible:
@@ -209,6 +210,7 @@ func _input(e):
 			start_level(checkpoint)
 		else:
 			level = 0
+			postage = preload("postage.gd").new()
 			salvage.fitted.fill(0)
 			route_seed = randi_range(10000,99999)
 			sector = 0
@@ -235,6 +237,7 @@ func start_level(saved):
 	salvage.reset(self)
 	defeated = false
 	score = saved_score
+	postage.deal(self)
 	health = max_hp()
 	kit.refill()
 	kit.kills = 0
@@ -379,6 +382,7 @@ func move_player(dt, axis, held, down):
 	if dodge_buffer>0 and dash_lock<=0:
 		dodge_buffer = 0
 		dash_dir = facing
+		postage.struck.clear()
 		dash = 0.147
 		dash_lock = dash_delay*(0.55 if kit.selected[0]==1 else 1.0)*(1.15 if kit.selected[1]==1 else 1.0)*(2.0 if effects_active.has("CHILL") else 1.0)
 		immune = maxf(immune,0.22)
@@ -522,6 +526,10 @@ func damage(enemy, amount, color, from_gun = true):
 		if salvage.fitted[slot]==3 and (enemy.tag>0 or enemy.remaining>0):
 			boost *= 1.4
 		boost *= salvage.volley*charges.combo(self,enemy)
+	if from_gun and postage.active==postage.FLARE and chain>=3 and enemy.remaining<=0:
+		enemy.effect = 2
+		enemy.remaining = 3.2
+		enemy.pulse = 0.35
 	if slot==2 and from_gun:
 		enemy.tag = 1.7
 	elif enemy.tag>0:
@@ -542,7 +550,11 @@ func damage(enemy, amount, color, from_gun = true):
 				charges.timer = maxf(0,charges.timer-1.25)
 		if effects_active.has("SIPHON") or (kit.selected[1]==3 and kit.kills%4==0):
 			health = mini(health+1,max_hp())
-		score += (500 if enemy==boss else 50)*chain
+		if postage.rally>0 and health>0:
+			health = mini(max_hp(),health+1)
+			postage.rally = 0
+			sound.play_fx("save")
+		score += (500 if enemy==boss else 50)*maxi(1,chain)*(2 if postage.active>=0 else 1)
 		explode(enemy.p,enemy==boss)
 		burst(enemy.p,GOLD,16)
 		hit_stop = 0.045
@@ -652,6 +664,8 @@ func hurt(status = ""):
 	if status!="":
 		effects_active[status] = 3.0 if status=="JAM" else 4.0
 	immune = 1.08
+	if postage.active==postage.HEART:
+		postage.rally = 2.0
 	chain = 0
 	last_slot = -1
 	sound.play_fx("hurt")
@@ -844,6 +858,9 @@ func tick_enemies(dt):
 				score += 100
 				burst(shot[0],CYAN,9)
 				sound.play_fx("swap")
+				if postage.active==postage.STORM:
+					charges.timer = 0
+					charges.requested = true
 				salvage.counter = 1.25
 				locks.fill(0.0)
 				sound.play_fx("counter")
@@ -869,6 +886,7 @@ func _physics_process(dt):
 	if not sound.music.playing:
 		sound.music.play()
 	banner_time -= dt
+	postage.rally -= dt
 	salvage.counter -= dt
 	chain_time -= dt
 	if chain_time<=0:
@@ -896,6 +914,8 @@ func _physics_process(dt):
 	if grounded and absf(speed.x)>4 and step_timer<=0:
 		sound.play_fx("step",-19,randf_range(0.82,1.12))
 		step_timer = 0.165
+	if dash>0 and postage.active==postage.WINGS:
+		postage.dash(self)
 	works.tick(self,dt)
 	if mode!=Mode.RUN:
 		return

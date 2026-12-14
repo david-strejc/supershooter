@@ -242,6 +242,10 @@ func _draw():
 	panel(1062,79,172,33,DARK)
 	words("SCORE",1079,103,17,Color("d4ba91"))
 	words("%06d" % g.score,1146,103,20)
+	if g.postage.active>=0:
+		g.postage.icon(self,g.postage.active,353,25,48)
+		if g.postage.rally>0:
+			panel(353,78,48*g.postage.rally/2,5,RED)
 	if g.chain>=2:
 		words("SWAP  x%d" % g.chain,36,141,25,GOLD,true,6)
 		panel(33,150,124*g.chain_time/1.42,5,GOLD)
@@ -266,7 +270,7 @@ func _draw():
 	if near_gun:
 		var gun = near_gun[2]
 		panel(390,563,500,67)
-		center("R / D-UP    "+loot.NAMES[gun.y]+" "+g.TITLES[gun.x]+"    >    "+loot.NAMES[loot.fitted[gun.x]],590,18,GOLD)
+		center("R / D-UP    "+loot.NAMES[gun.y]+" "+g.TITLES[gun.x]+"    replaces    "+loot.NAMES[loot.fitted[gun.x]],590,18,GOLD)
 		center(loot.TRAITS[gun.y],615,17)
 	if loot.counter>0:
 		panel(26,577,290*loot.counter/1.25,7,BLUE)
@@ -301,7 +305,7 @@ func _draw():
 		center(g.banner,124,32,GOLD)
 	elif g.position2.x<8 and g.level==0 and g.clock>1.75:
 		panel(402,636,476,44)
-		words("CHAIN GUN SWAPS FOR EXTRA DAMAGE",437,665,19,GOLD)
+		words("G   /   GEAR + PRIORITY CONTRACTS",437,665,19,GOLD)
 	if g.mode==g.Mode.RUN:
 		var area = g.canyon
 		words("PORTAL   %02d / 10" % (g.sector+1),1088,138,15,CREAM,true,4)
@@ -313,7 +317,7 @@ func _draw():
 				var p = project(Vector2(area.warning_x,g.position2.y))
 				draw_line(Vector2(p.x,0),Vector2(p.x,720),Color(1,0.12,0.065,0.56),8)
 				words("!",p.x-9,p.y-160,36,RED,true,6)
-		if g.clock>1.7 and g.clock<5.4 and g.position2.x>=8:
+		if not near_gun and g.clock>1.7 and g.clock<5.4 and g.position2.x>=8:
 			panel(225,554,810,40,Color(0.06,0.05,0.12,0.86))
 			words("KITE   /   "+(g.Canyon.GOALS[g.sector] if g.canyon else D.QUOTES[g.level]),239,581,18,CREAM,false)
 		return
