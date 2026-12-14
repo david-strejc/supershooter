@@ -1,11 +1,12 @@
 extends RefCounted
 
-# Repeated porticos, windows and stone courses share one surface per atlas tile.
+# The second UV channel selects a tile and animation for each piece of a landmark.
 const HAZE = [Color("add6da"),Color("e4a181"),Color("427ba3")]
 const LANDMARKS = ["terminal","aqueduct","pump","windmill","spire","spillway","viaduct","kiln","antenna","orrery"]
-var groups = {}
+var batch = SurfaceTool.new()
+var tiles = PackedVector2Array()
 var cube
-var materials = {}
+var material = ShaderMaterial.new()
 var cache = {}
 var drives = []
 var trains = []
@@ -14,11 +15,11 @@ var landmark
 var count = 0
 
 func add(shape,at,tile,angles = Vector3.ZERO,size = Vector3.ONE):
-	if not groups.has(tile):
-		var batch = SurfaceTool.new()
-		batch.begin(Mesh.PRIMITIVE_TRIANGLES)
-		groups[tile] = batch
-	groups[tile].append_from(shape,0,Transform3D(Basis.from_euler(angles)*Basis.from_scale(size),at))
+	var ids = PackedVector2Array()
+	ids.resize(shape.surface_get_arrays(0)[Mesh.ARRAY_VERTEX].size())
+	ids.fill(Vector2(tile,1 if tile in [0,4,6,8,10,11] else 0))
+	tiles.append_array(ids)
+	batch.append_from(shape,0,Transform3D(Basis.from_euler(angles)*Basis.from_scale(size),at))
 
 func block(at,size,tile,angles = Vector3.ZERO):
 	# BoxMesh packs six faces into a 3x2 UV map. Give each face a whole tile.
@@ -125,6 +126,8 @@ func plant(kind):
 func assembly(kind):
 	if cache.has(kind):
 		return cache[kind]
+	batch.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tiles.clear()
 	match kind:
 		"terminal","orrery":
 			terminal(8 if district==2 else 0)
@@ -159,19 +162,10 @@ func assembly(kind):
 		_:
 			plant(kind)
 	var mesh = ArrayMesh.new()
-	for tile in groups:
-		if not materials.has(tile):
-			var mat = ShaderMaterial.new()
-			mat.shader = preload("city.gdshader")
-			mat.set_shader_parameter("atlas",preload("res://art/station.webp"))
-			mat.set_shader_parameter("cell",Vector2(tile%4,tile/4))
-			mat.set_shader_parameter("fog",HAZE[district])
-			mat.set_shader_parameter("falls",tile==13)
-			mat.set_shader_parameter("lit",tile in [0,4,6,8,10,11])
-			materials[tile] = mat
-		groups[tile].set_material(materials[tile])
-		groups[tile].commit(mesh)
-	groups.clear()
+	var arrays = batch.commit_to_arrays()
+	arrays[Mesh.ARRAY_TEX_UV2] = tiles
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	mesh.surface_set_material(0,material)
 	cache[kind] = mesh
 	return mesh
 
@@ -185,6 +179,9 @@ func place(parent,kind,at):
 
 func build(g):
 	district = g.level
+	material.shader = preload("city.gdshader")
+	material.set_shader_parameter("atlas",preload("res://art/station.webp"))
+	material.set_shader_parameter("fog",HAZE[district])
 	landmark = LANDMARKS[g.sector]
 	var theme = ["terminal","kiln","orrery"][district]
 	var neighbour = ["windmill","pump","antenna"][district]

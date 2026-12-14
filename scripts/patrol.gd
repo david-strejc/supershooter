@@ -41,10 +41,15 @@ const MOTION = {
 	"fist":[0.45,0.25,0.21,5.0],"chin":[0,0,0.1,6.0],"flame":[0,0,0.05,31.0]
 }
 
+static func guarded(e):
+	return e.timer>0.55 and e.stun<=0 and not (e.effect==1 and e.remaining>0)
+
 static func rig(e):
 	e.joints = []
 	for part in e.node.find_children("*","MeshInstance3D",true,false):
 		var key = String(part.name).to_lower()
+		if key=="shell" and e.type=="scuttle":
+			e.shell = part
 		if not MOTION.has(key) or key=="other" and e.type!="sorter":
 			continue
 		var motion = MOTION[key]
@@ -54,7 +59,12 @@ static func rig(e):
 			pivot = part.get_aabb().get_center()
 		e.joints.append([part,pivot,motion,spin,key=="prop"])
 
-static func animate(e,time):
+static func animate(e,time,dt):
+	if e.type=="scuttle":
+		var hinge = Vector3(0.48,0.02,0)
+		var tilt = move_toward(e.shell.rotation.z,0.0 if guarded(e) else -0.5,dt*5)
+		var lid = Basis(Vector3.BACK,tilt)
+		e.shell.transform = Transform3D(lid,hinge-lid*hinge)
 	if e.stun>0:
 		return
 	var phase = time+e.home.x
@@ -67,13 +77,13 @@ static func animate(e,time):
 		joint[0].transform = Transform3D(basis,pivot-basis*pivot)
 
 static func tick(g,e,center,dt):
-	var delta = center-e.p
 	var wind = e.timer<0.55 and e.timer>0
 	var air = e.type in AIR
 	var t = g.clock*3.1+e.home.x
-	if air and e.type!="oracle":
+	if air and e.type!="oracle" and (e.type!="kitehawk" or e.lock==Vector2.ZERO):
 		e.p = e.home+Vector2(sin(t*0.68)*1.57,cos(t)*0.63)
-	if delta.length()>11 and e.timer>0:
+	var delta = center-e.p
+	if delta.length()>11 and e.timer>0 and e.lock==Vector2.ZERO:
 		e.timer = maxf(e.timer,0.65)
 		return
 	if e.timer>0.55:
@@ -82,6 +92,8 @@ static func tick(g,e,center,dt):
 		e.lock = e.p.direction_to(center)
 		e.goal = Vector2(clampf(center.x,e.left,e.right),e.home.y)
 		e.start = e.p
+		if e.type=="kitehawk":
+			e.goal = e.start+e.lock*minf(8,e.start.distance_to(center)+0.4)
 	e.node.rotation.y = PI if e.dir>0 else 0
 	e.node.rotation.z = sin(t)*0.12 if air else 0.0
 	if e.type=="borer" and wind:
@@ -95,8 +107,10 @@ static func tick(g,e,center,dt):
 		"hound","kitehawk":
 			var u = minf(1,-e.timer/0.76)
 			if air:
-				e.p = e.start.lerp(e.start+e.lock*minf(8,e.start.distance_to(center)+0.4),sin(PI*u))
-				e.node.rotation.z = cos(PI*u)*0.79
+				var perch = e.home+Vector2(sin(t*0.68)*1.57,cos(t)*0.63)
+				var path = e.start.lerp(perch,smoothstep(0.5,1.0,u))
+				e.p = path.lerp(e.goal,sin(PI*u))
+				e.node.rotation.z = sin(TAU*u)*0.79
 			else:
 				e.p = e.start.lerp(e.goal,u)+Vector2(0,sin(PI*u)*2.65)
 			if u<1:

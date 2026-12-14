@@ -135,6 +135,8 @@ func strike(g,e,id,volley,socket):
 		e.primer = id
 	if e==g.boss:
 		return
+	if thaw:
+		e.stun = 0.0
 	if element==0:
 		e.stun = maxf(e.stun,e.remaining)
 	elif element==1:

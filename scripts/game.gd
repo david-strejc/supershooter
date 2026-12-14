@@ -555,7 +555,7 @@ func damage(enemy, amount, color, from_gun = true, blade = false, source = -1, v
 		boost *= 1.15
 	if enemy!=boss and enemy.type=="bastion" and enemy.dir*(position2.x-enemy.p.x)>0 and not blade and weapon%5!=2 and enemy.stun<=0:
 		boost *= 0.3
-	if enemy.type=="scuttle" and from_gun and enemy.timer>0.55 and enemy.stun<=0 and enemy.effect!=1:
+	if enemy.type=="scuttle" and from_gun and Patrol.guarded(enemy):
 		boost *= 0.44
 	if from_gun or blade:
 		boost *= team.multiplier(self,enemy,blade)*salvage.power(weapon)
@@ -859,7 +859,7 @@ func tick_enemies(dt):
 				tick_boss(enemy,center,dt)
 			else:
 				tick_patrol(enemy,center,dt)
-		Patrol.animate(enemy,clock)
+		Patrol.animate(enemy,clock,dt)
 		enemy.node.position = v3(enemy.p)
 		enemy.node.scale = Vector3.ONE*((boss_scale() if enemy==boss else 1.0)+maxf(0,enemy.flash))
 		if enemy.stun>0 or (canyon and canyon.lane and (enemy.type in D.GROUND or enemy.type in Patrol.GROUND or enemy.type=="bulwark") and enemy!=boss):

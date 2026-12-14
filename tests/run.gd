@@ -290,6 +290,7 @@ func reactions():
 	game.equip(18)
 	rack.fire(game,origin,Vector2.RIGHT)
 	check(first.hp==949-roundi(85*2*1.25*1.18) and first.hp==second.hp and first.effect==2,"Blast radius and thermal shock")
+	check(first.stun==0 and second.stun==0,"Thermal shock thaws frozen patrols")
 	game.tick_enemies(0.36)
 	check(first.hp<698 and second.hp<698,"Burn deals damage over time")
 	game.scene.pose(0,game.position2,Vector2.ZERO,0,true,1,0,18,0,0,0)
@@ -328,7 +329,25 @@ func new_patrols():
 		else:
 			check(game.shots.size()==[0,2,2,0,0,8,4,3][i],"Pattern "+kind)
 		game.shots.clear()
-		game.Patrol.animate(e,0.5)
+		if kind=="kitehawk":
+			e.timer = -0.38
+			game.tick_patrol(e,center+Vector2(7,3),0.01)
+			check(e.p.is_equal_approx(e.goal),"Dive follows the original warning even after a dodge")
+			e.timer = -0.76
+			game.tick_patrol(e,center,0.01)
+			var landed = e.p
+			game.tick_patrol(e,center,0.01)
+			check(e.p.is_equal_approx(landed),"Dive ends on the moving flight path")
+		if kind=="scuttle":
+			e.stun = 0
+			e.effect = 1
+			e.remaining = 0.05
+			game.Patrol.animate(e,0.4,0.1)
+			check(not game.Patrol.guarded(e) and e.shell.rotation.z< -0.4,"Shock opens armor")
+			e.remaining = 0
+			game.Patrol.animate(e,0.5,0.1)
+			check(game.Patrol.guarded(e) and is_zero_approx(e.shell.rotation.z),"Armor closes when shock expires")
+		game.Patrol.animate(e,0.5,0.01)
 		e.node.position = Vector3(1+i%4*3.1,1.3+3*(i/4),0)
 		e.node.rotation.y = 0
 	game.hud.hide()
@@ -880,6 +899,8 @@ func campaign():
 			if game.checkpoint and not visited:
 				visited = true
 				check(game.works.city.count>=10 and game.works.city.landmark==game.works.city.LANDMARKS[section],"Modeled skyline "+str(section_index))
+				for mesh in game.works.city.cache.values():
+					check(mesh.get_surface_count()==1,"Single surface for each skyline assembly")
 				if not recording:
 					await capture("district"+str(section_index))
 			ticks(1)
