@@ -83,3 +83,15 @@ High Line is an original 64-bar stereo drum and bass composition at 174 BPM. The
 GitLab CI imports the assets, drives live inputs, advances the campaign at 120 Hz, captures game frames, records an audiovisual sample, exports the embedded Linux build and launches it in a virtual display. Godot is required for editing and CI, with Mesa, Xvfb and FFmpeg for automated video capture. The Linux export template is in the private project package registry.
 
 Set the GitLab pipeline variable `RECORD_RUN` to `upper` or `lower` for desktop and phone recordings through the first gate. Set it to `campaign` for a continuous two-minute H.264 recording with stereo AAC. The campaign recording uses the same inputs as the automated playthrough, advancing four physics ticks per video frame.
+
+## Dispatch website and feedback
+
+Run `web/serve.sh` with PHP 8.2+, PDO SQLite and mbstring. Open http://127.0.0.1:17840 on the same machine. The development server listens on loopback. SQLite and release files live outside the document root in `web/data` or `DISPATCH_DATA`. Keep that directory private. For a shared deployment, serve `web/public` on HTTPS, route `/api/*` to `web/index.php` through PHP and set the trusted origin in `scripts/feedback.gd` before exporting. Browsers require localhost or HTTPS for microphone access.
+
+Use **Ctrl+B** or **Feedback & scores** in the game menus. Play pauses until you close the form. Choose a bug or feature, type up to 1,500 characters, record up to 30 seconds, or combine both. Publish sends the text and voice to the board. Anyone with access can read and play them. No automatic microphone uploads. Scores are opt-in, self-reported personal bests per courier name. Names are not authenticated.
+
+## Linux releases
+
+The exported Linux game checks for newer builds on launch. It verifies an RSA signature over the version and SHA-256 digest, checks the downloaded bytes, then replaces the executable for the next launch. The install directory must be writable. A failed download leaves the existing game in place. To roll back, first withdraw the bad release manifest, then restore the executable from its adjacent `.previous` copy.
+
+After a successful GitLab game job run `web/publish.sh PIPELINE_IID build/DeadLetter.x86_64` with the matching export. Use the project-local pipeline number stamped into project.godot by CI. The signing key lives outside the repository in `~/.config/dead-letter/release.pem` or `DISPATCH_KEY`. Never distribute it. The game embeds only the corresponding public key. Older builds without the updater need a one-time manual installation.

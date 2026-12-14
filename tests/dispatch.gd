@@ -36,7 +36,11 @@ func run():
 	for i in 16000:
 		samples.encode_s16(i*2,int(sin(i*0.1)*3000))
 	voice.data = samples
-	assert(ui.attach(voice))
+	ui.start_capture(voice)
+	await create_timer(0.65).timeout
+	ui.toggle_record()
+	assert(ui.audio.size()>6000 and ui.audio.size()<=960000)
+	print("Captured voice bytes ",ui.audio.size())
 	await ui.submit()
 	assert(ui.status.text.begins_with("Published"))
 	ui.category.select(2)

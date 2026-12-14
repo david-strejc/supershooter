@@ -138,24 +138,27 @@ func _process(_delta):
 		if left<=0:
 			toggle_record()
 
+func start_capture(stream):
+	discard()
+	if microphone.stream==null:
+		AudioServer.add_bus()
+		var bus = AudioServer.bus_count-1
+		AudioServer.set_bus_name(bus,"Voice")
+		AudioServer.set_bus_mute(bus,true)
+		AudioServer.add_bus_effect(bus,capture)
+		microphone.bus = "Voice"
+		capture.format = AudioStreamWAV.FORMAT_16_BITS
+	microphone.stream = stream
+	started = Time.get_ticks_msec()
+	category.disabled = true
+	send.disabled = true
+	record.text = "Stop recording"
+	microphone.play()
+	capture.set_recording_active(true)
+
 func toggle_record():
 	if not started:
-		discard()
-		if microphone.stream==null:
-			AudioServer.add_bus()
-			var bus = AudioServer.bus_count-1
-			AudioServer.set_bus_name(bus,"Voice")
-			AudioServer.set_bus_mute(bus,true)
-			AudioServer.add_bus_effect(bus,capture)
-			microphone.bus = "Voice"
-			microphone.stream = AudioStreamMicrophone.new()
-			capture.format = AudioStreamWAV.FORMAT_16_BITS
-		started = Time.get_ticks_msec()
-		category.disabled = true
-		send.disabled = true
-		record.text = "Stop recording"
-		microphone.play()
-		capture.set_recording_active(true)
+		start_capture(AudioStreamMicrophone.new())
 		return
 	capture.set_recording_active(false)
 	microphone.stop()

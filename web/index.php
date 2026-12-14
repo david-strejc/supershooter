@@ -109,7 +109,7 @@ try {
     $message = field($body, 'message', 1500);
     $audio = field($body, 'audio', 1280000);
     $pcm = base64_decode($audio, true);
-    if (!in_array($kind, ['bug', 'feature'], true) || (!$message && $audio === '') || $pcm === false
+    if (!in_array($kind, ['bug', 'feature'], true) || ($message === '' && $audio === '') || $pcm === false
         || strlen($pcm) % 2 || ($audio !== '' && strlen($pcm) < 3200)) {
         reply(['error' => 'Choose a category and add text or record up to 30 seconds'], 422);
     }
