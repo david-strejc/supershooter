@@ -269,10 +269,52 @@ func builds():
 	game.equip(0)
 	game.start_level(false)
 
+func machinery():
+	game.start_level(false)
+	for id in game.sound.VOICES:
+		var clip = game.sound.sounds[id]
+		var samples = clip.data
+		check(clip.mix_rate==44100 and samples.decode_s16(0)==0 and samples.decode_s16(samples.size()-2)==0,"Clean endpoints "+id)
+	var enemy = game.foes[0]
+	game.damage(enemy,9999,Color.RED)
+	game.tick_pickups(0.5)
+	var d = game.drops.back()
+	check(d[2] is Vector2i and d[6]==1,"Patrol drops a gun")
+	tap(KEY_R)
+	check(d in game.drops,"Out of range")
+	game.position2 = d[0]-Vector2(0,0.8)
+	game.scene.hero.position = game.v3(game.position2)
+	game.scene.follow(0,game.position2,true,game.finish)
+	game.scene.pose(0,game.position2,Vector2.ZERO,game.position2.y,true,1,0,0,0,0,0)
+	await capture("salvage")
+	tap(KEY_R)
+	check(not d in game.drops and game.slot==d[2].x and game.salvage.fitted[game.slot]==d[2].y,"Recover and equip")
+	game.salvage.fitted.fill(0)
+	game.equip(0)
+	check(game.works.traps.size()==3,"Three opening hazards")
+	for trap in game.works.traps:
+		game.position2 = trap.at
+		game.scene.hero.position = game.v3(trap.at)
+		game.immune = 0
+		var hp = game.health
+		game.clock = 31.4-trap.at.x*0.23
+		game.works.tick(game,0)
+		check(trap.sign.visible and game.health==hp,"Prediction window")
+		if trap.kind==0:
+			game.scene.follow(0,game.position2,true,game.finish)
+			game.scene.pose(0,game.position2,Vector2.ZERO,game.position2.y,true,1,0,0,0,0,0)
+			await capture("press")
+		game.clock += 0.625
+		if trap.kind==2:
+			game.position2.x += 0.65
+		game.works.tick(game,0)
+		check(game.health==hp-1,"Hazard contact "+str(trap.kind))
+	game.start_level(false)
+
 func moving_platforms():
 	game.start_level(false)
 	game.sound.play_fx("swap",-10)
-	check(game.sound.music.volume_db==-6 and game.sound.pool[game.sound.cursor-1].volume_db==-14,"Music and effect gain")
+	check(game.sound.music.volume_db==-7 and game.sound.pool[game.sound.cursor-1].volume_db==-13,"Music and effect gain")
 	game.kit.fuel = 0.1
 	game.shots.append([game.position2+Vector2(0,-1),Vector2(-6,0),1.0,""])
 	ticks(1)
@@ -286,6 +328,9 @@ func moving_platforms():
 	tap(KEY_SHIFT)
 	ticks(1)
 	check(game.score>=100 and game.dash_lock==0 and game.health==game.max_hp(),"Dash through a live shot resets recovery "+str([game.score,game.dash,game.dash_lock,game.health,game.shots]))
+	check(game.salvage.counter>1 and game.locks.max()==0,"Perfect dash primes counter")
+	game.salvage.fire(game)
+	check(game.salvage.volley==1.75 and game.salvage.counter==0,"Counter applies for one volley")
 	game.start_level(false)
 	var mesa = game.scene.mesa
 	game.position2 = Vector2(62,0)
@@ -577,6 +622,7 @@ func run():
 	handling()
 	encounters()
 	await builds()
+	await machinery()
 	moving_platforms()
 	game.route_seed = 50167
 	await high_line()

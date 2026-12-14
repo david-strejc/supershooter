@@ -22,6 +22,8 @@ const CHECKS = Routes.CHECKS
 const EXITS = Routes.EXITS
 enum Mode { TITLE, RUN, PAUSE, DOWN, TRANSIT, END }
 
+var works
+var salvage = preload("salvage.gd").new()
 var charges = preload("charges.gd").new()
 var kit = preload("kit.gd").new()
 var scene = Stage.new()
@@ -166,6 +168,8 @@ func _input(e):
 			title_screen()
 		return
 	if mode == Mode.RUN:
+		if key==KEY_R or pad==JOY_BUTTON_DPAD_UP:
+			salvage.take(self)
 		if canyon and (key==KEY_V or pad==JOY_BUTTON_DPAD_LEFT):
 			canyon.shift(self)
 		if key==KEY_F or pad==JOY_BUTTON_Y:
@@ -205,6 +209,7 @@ func _input(e):
 			start_level(checkpoint)
 		else:
 			level = 0
+			salvage.fitted.fill(0)
 			route_seed = randi_range(10000,99999)
 			sector = 0
 			saved_score = 0
@@ -227,6 +232,7 @@ func start_level(saved):
 	mode = Mode.RUN
 	get_window().title = "Dead Letter - "+ROUTES[level]
 	checkpoint = saved
+	salvage.reset(self)
 	defeated = false
 	score = saved_score
 	health = max_hp()
@@ -311,6 +317,8 @@ func start_level(saved):
 			drops.append([spot,scene.model(scene.stage,"letter",v3(spot)),index])
 	if canyon:
 		canyon.setup(self)
+	works = preload("works.gd").new()
+	works.build(self)
 	var guardian = Canyon.SKINS[sector] if canyon else ["sorter","express","warden"][level]
 	duel = preload("duel.gd").new(level,sector)
 	boss = spawn(guardian,Vector2(finish-5,2.9),finish-11,finish-2)
@@ -323,6 +331,7 @@ func start_level(saved):
 	scene.hero.show()
 	scene.follow(0,position2,true,finish)
 	scene.pose(0,position2,speed,position2.y,true,1,0,slot,0,0,0)
+	works.tick(self,0)
 	announce("%02d   /   %s" % [sector+1,Canyon.TITLES[sector] if canyon else ROUTES[level]])
 	sound.play_fx("save")
 
@@ -420,7 +429,7 @@ func move_player(dt, axis, held, down):
 			explode(position2)
 			for enemy in foes:
 				if enemy.p.distance_to(position2)<3.5:
-					damage(enemy,92,GOLD)
+					damage(enemy,92,GOLD,false)
 		kit.refill()
 		if not grounded and speed.y < -7:
 			sound.play_fx("land",-12)
@@ -510,7 +519,9 @@ func damage(enemy, amount, color, from_gun = true):
 	if enemy!=boss and enemy.type=="bastion" and enemy.dir*(position2.x-enemy.p.x)>0 and slot!=2 and enemy.stun<=0:
 		boost *= 0.3
 	if from_gun:
-		boost *= charges.combo(self,enemy)
+		if salvage.fitted[slot]==3 and (enemy.tag>0 or enemy.remaining>0):
+			boost *= 1.4
+		boost *= salvage.volley*charges.combo(self,enemy)
 	if slot==2 and from_gun:
 		enemy.tag = 1.7
 	elif enemy.tag>0:
@@ -525,6 +536,10 @@ func damage(enemy, amount, color, from_gun = true):
 	if enemy.hp<=0:
 		enemy.node.hide()
 		kit.kills += 1
+		if enemy!=boss:
+			salvage.drop(self,enemy)
+			if from_gun and salvage.fitted[slot]==2:
+				charges.timer = maxf(0,charges.timer-1.25)
 		if effects_active.has("SIPHON") or (kit.selected[1]==3 and kit.kills%4==0):
 			health = mini(health+1,max_hp())
 		score += (500 if enemy==boss else 50)*chain
@@ -580,6 +595,7 @@ func combat(dt):
 	if not fire or locks[slot]>0 or dash>0:
 		return
 	locks[slot] = DELAY[slot]*(0.5 if effects_active.has("RUSH") else 1.75 if effects_active.has("JAM") else 1.0)
+	salvage.fire(self)
 	recoil = 1
 	sound.play_fx(Stage.GUNS[slot])
 	var muzzle = origin+aim_dir*1.68
@@ -642,7 +658,7 @@ func hurt(status = ""):
 	if kit.selected[1]==2 and health>0:
 		for enemy in foes:
 			if enemy.p.distance_to(position2+CHEST)<4.4:
-				damage(enemy,65,RED)
+				damage(enemy,65,RED,false)
 	burst(position2+CHEST,RED,14)
 	if health<=0:
 		mode = Mode.DOWN
@@ -759,11 +775,15 @@ func tick_pickups(dt):
 	for i in range(drops.size()-1,-1,-1):
 		var drop = drops[i]
 		var item = drop[2]
+		if item is Vector2i:
+			salvage.animate(self,drop,dt)
 		if absf(position2.x-drop[0].x)>15:
 			continue
 		drop[1].position.y = drop[0].y+sin(4*clock+drop[0].x)*0.11
 		drop[1].rotation.y = sin(clock*2)*0.4
 		if (position2+Vector2(0,0.74)).distance_to(drop[0])>1.17:
+			continue
+		if item is Vector2i:
 			continue
 		if item is String and item=="medkit" and health>=max_hp():
 			continue
@@ -824,7 +844,10 @@ func tick_enemies(dt):
 				score += 100
 				burst(shot[0],CYAN,9)
 				sound.play_fx("swap")
-				announce("PERFECT DASH   /   REFUELED")
+				salvage.counter = 1.25
+				locks.fill(0.0)
+				sound.play_fx("counter")
+				announce("PERFECT DASH   /   NEXT SHOT +75%")
 			else:
 				hurt(shot[3])
 		elif shot[2]<0:
@@ -846,6 +869,7 @@ func _physics_process(dt):
 	if not sound.music.playing:
 		sound.music.play()
 	banner_time -= dt
+	salvage.counter -= dt
 	chain_time -= dt
 	if chain_time<=0:
 		chain = 0
@@ -872,6 +896,9 @@ func _physics_process(dt):
 	if grounded and absf(speed.x)>4 and step_timer<=0:
 		sound.play_fx("step",-19,randf_range(0.82,1.12))
 		step_timer = 0.165
+	works.tick(self,dt)
+	if mode!=Mode.RUN:
+		return
 	charges.tick(self,dt)
 	combat(dt)
 	tick_enemies(dt)

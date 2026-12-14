@@ -103,7 +103,7 @@ func archive():
 		draw_texture_rect(preload("res://art/cores.png"),Rect2(786,135,360,360),false)
 	else:
 		section = "FIELD GUIDE   /   COMBAT"
-		entry = ["SWAP CHAINS","Hit with a different gun within 1.42 seconds. Each switch adds 18% damage and returns 0.14 seconds of dash recovery, up to chain five.\n\nZipline fires rapidly. Buckshot hits six times up close. Needle pierces and marks targets for 25% bonus damage from other guns. Comet bursts on contact. Volt chains between enemies and briefly stuns patrols."]
+		entry = ["SWAP CHAINS","Recover modified guns with R or D-pad up. Each replaces its matching model for this run. Perfect dash primes your next volley for 1.25 seconds.\n\nHit with a different gun within 1.42 seconds. Each switch adds 18% damage and returns 0.14 seconds of dash recovery, up to chain five.\n\nZipline fires rapidly. Buckshot hits six times up close. Needle pierces and marks targets for 25% bonus damage from other guns. Comet bursts on contact. Volt chains between enemies and briefly stuns patrols."]
 	panel(60,79,572,48,GOLD)
 	words(section,79,112,23,DARK)
 	words(entry[0],64,217,38,CREAM)
@@ -261,7 +261,18 @@ func _draw():
 		words(orb.callout,34,358,24,GOLD,true,6)
 	var slot = g.slot
 	var tint = g.COLORS[slot]
-	panel(72,612,248,45,DARK)
+	var loot = g.salvage
+	var near_gun = loot.nearest(g)
+	if near_gun:
+		var gun = near_gun[2]
+		panel(390,563,500,67)
+		center("R / D-UP    "+loot.NAMES[gun.y]+" "+g.TITLES[gun.x]+"    >    "+loot.NAMES[loot.fitted[gun.x]],590,18,GOLD)
+		center(loot.TRAITS[gun.y],615,17)
+	if loot.counter>0:
+		panel(26,577,290*loot.counter/1.25,7,BLUE)
+	panel(171,580,164,32)
+	words(loot.NAMES[loot.fitted[slot]],193,604,18,GOLD)
+	panel(72,612,263,45,DARK)
 	panel(71,646,320,40,DARK)
 	panel(18,601,162,94,DARK)
 	panel(23,606,151,84,GOLD)
@@ -275,6 +286,8 @@ func _draw():
 	for i in 5:
 		panel(176+i*41,652,35,25,tint if slot==i else Color("393842"))
 		words(str(i+1),190+i*41,671,17,DARK if slot==i else CREAM)
+		if loot.fitted[i]:
+			panel(176+i*41,648,35,3,GOLD)
 		if g.locks[i]>0:
 			panel(176+i*41,680,35*g.locks[i]/g.DELAY[i],3,g.COLORS[i])
 	if not g.defeated and (g.duel.active() or g.position2.x>g.finish-16):
