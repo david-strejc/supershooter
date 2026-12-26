@@ -1,0 +1,1330 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "DISPATCH"
+msgstr "DISPEČINK"
+
+msgid "OUTLAW"
+msgstr "PSANEC"
+
+msgid "GLACIER"
+msgstr "LEDOVEC"
+
+msgid "FOUNDRY"
+msgstr "SLÉVÁRNA"
+
+msgid "ORBIT"
+msgstr "ORBITA"
+
+msgid "TEMPEST"
+msgstr "BOUŘE"
+
+msgid "RIFT"
+msgstr "TRHLINA"
+
+msgid "RELIC"
+msgstr "RELIKVIE"
+
+msgid "ZIPLINE"
+msgstr "LANOVKA"
+
+msgid "Rapid pulse"
+msgstr "Rychlé pulzy"
+
+msgid "BUCKSHOT"
+msgstr "BROKY"
+
+msgid "Six-pellet fan"
+msgstr "Vějíř šesti broků"
+
+msgid "NEEDLE"
+msgstr "JEHLA"
+
+msgid "Mark +25% for 1.7s"
+msgstr "Značka +25 % na 1,7 s"
+
+msgid "COMET"
+msgstr "KOMETA"
+
+msgid "2.64m blast"
+msgstr "Výbuch 2,64 m"
+
+msgid "VOLT"
+msgstr "VOLT"
+
+msgid "4 links / 0.17s stun"
+msgstr "4 přeskoky / omráčí na 0,17 s"
+
+msgid "DUAL BERETTAS"
+msgstr "DVĚ BERETTY"
+
+msgid "Twin fire / 2x in bullet time"
+msgstr "Dvojvýstřel / 2x ve zpomaleném čase"
+
+msgid "BRASS FAN"
+msgstr "MOSAZNÝ VĚJÍŘ"
+
+msgid "Wide / +50% within 3m"
+msgstr "Široký / +50 % do 3 m"
+
+msgid "LONGSHOT"
+msgstr "DALEKONOS"
+
+msgid "2x past 8m"
+msgstr "2x nad 8 m"
+
+msgid "SEEKER"
+msgstr "STOPAŘ"
+
+msgid "Homing / 2.4m blast"
+msgstr "Navádění / výbuch 2,4 m"
+
+msgid "MAGNET"
+msgstr "MAGNET"
+
+msgid "3 links pull inward"
+msgstr "3 přeskoky táhnou k sobě"
+
+msgid "SLEET"
+msgstr "PLISKANICE"
+
+msgid "Frost / rapid"
+msgstr "Mráz / rychlopalba"
+
+msgid "WHITEOUT"
+msgstr "BÍLÁ TMA"
+
+msgid "Frost / wide cone"
+msgstr "Mráz / široký kužel"
+
+msgid "ICICLE"
+msgstr "RAMPOUCH"
+
+msgid "Frost / pierce"
+msgstr "Mráz / průstřel"
+
+msgid "BLIZZARD"
+msgstr "VÁNICE"
+
+msgid "Frost / 3.8m blast"
+msgstr "Mráz / výbuch 3,8 m"
+
+msgid "POLARIS"
+msgstr "POLÁRKA"
+
+msgid "Frost / 5 links"
+msgstr "Mráz / 5 přeskoků"
+
+msgid "DRAGON"
+msgstr "DRAK"
+
+msgid "Burn / short flame fan"
+msgstr "Oheň / krátký vějíř plamenů"
+
+msgid "CINDERS"
+msgstr "UHLÍKY"
+
+msgid "Burn / tight cone"
+msgstr "Oheň / úzký kužel"
+
+msgid "SUN RAY"
+msgstr "PAPRSEK SLUNCE"
+
+msgid "Burn / pierce"
+msgstr "Oheň / průstřel"
+
+msgid "CALDERA"
+msgstr "KALDERA"
+
+msgid "Burn / 3.6m blast"
+msgstr "Oheň / výbuch 3,6 m"
+
+msgid "FIRETAIL"
+msgstr "OHNIVÝ OCAS"
+
+msgid "Burn / twin 3-link arcs"
+msgstr "Oheň / dva oblouky po 3 přeskocích"
+
+msgid "BRIAR"
+msgstr "TRNÍ"
+
+msgid "Ricochet to 2 more"
+msgstr "Odraz na další 2 cíle"
+
+msgid "DISCUS"
+msgstr "DISK"
+
+msgid "Each disc bounces once"
+msgstr "Každý disk se jednou odrazí"
+
+msgid "SUNBOW"
+msgstr "DUHA"
+
+msgid "Three piercing rays"
+msgstr "Tři průrazné paprsky"
+
+msgid "STARFALL"
+msgstr "PADAJÍCÍ HVĚZDY"
+
+msgid "3 homing / 1.8m blast"
+msgstr "3 naváděné / výbuch 1,8 m"
+
+msgid "SINGULARITY"
+msgstr "SINGULARITA"
+
+msgid "Gravity / 4 links"
+msgstr "Gravitace / 4 přeskoky"
+
+msgid "SPARK"
+msgstr "JISKRA"
+
+msgid "Shock / prime Volt"
+msgstr "Šok / připraví cíl pro Volt"
+
+msgid "THUNDER"
+msgstr "HROM"
+
+msgid "Shock / heavy fan"
+msgstr "Šok / těžký vějíř"
+
+msgid "PRISM"
+msgstr "HRANOL"
+
+msgid "Shock / twin pierce"
+msgstr "Šok / dvojitý průstřel"
+
+msgid "STORMBIRD"
+msgstr "BOUŘLIVÁK"
+
+msgid "2 homing / shock"
+msgstr "2 naváděné / šok"
+
+msgid "TESLA"
+msgstr "TESLA"
+
+msgid "Shock / 7 links"
+msgstr "Šok / 7 přeskoků"
+
+msgid "ECHO"
+msgstr "OZVĚNA"
+
+msgid "Repel / stagger"
+msgstr "Odhodí / omráčí"
+
+msgid "HOWLER"
+msgstr "ŘEVNÍK"
+
+msgid "Repel / wide wave"
+msgstr "Odhodí / široká vlna"
+
+msgid "RAVEN"
+msgstr "HAVRAN"
+
+msgid "2x below 30% HP"
+msgstr "2x pod 30 % zdraví"
+
+msgid "ABYSS"
+msgstr "PROPAST"
+
+msgid "Pull / 4m blast"
+msgstr "Přitáhne / výbuch 4 m"
+
+msgid "LOTUS"
+msgstr "LOTOS"
+
+msgid "5 links / kills refill time"
+msgstr "5 přeskoků / zabití vrací čas"
+
+msgid "SUNDIAL"
+msgstr "SLUNEČNÍ HODINY"
+
+msgid "Hits restore bullet time"
+msgstr "Zásahy vracejí zpomalený čas"
+
+msgid "TIDAL"
+msgstr "PŘÍLIV"
+
+msgid "2x vs frozen / repel"
+msgstr "2x proti zmrzlým / odhodí"
+
+msgid "ECLIPSE"
+msgstr "ZATMĚNÍ"
+
+msgid "Pierce / 2x in bullet time"
+msgstr "Průstřel / 2x ve zpomaleném čase"
+
+msgid "PHOENIX"
+msgstr "FÉNIX"
+
+msgid "Homing / burn / 3m blast"
+msgstr "Navádění / oheň / výbuch 3 m"
+
+msgid "HALO"
+msgstr "SVATOZÁŘ"
+
+msgid "Twin 4-link execute arcs"
+msgstr "Dva dorážející oblouky po 4 přeskocích"
+
+msgid "THERMAL SHOCK"
+msgstr "TEPELNÝ ŠOK"
+
+msgid "FLASH FREEZE"
+msgstr "BLESKOVÝ MRÁZ"
+
+msgid "CONDUCTION"
+msgstr "VODIVOST"
+
+msgid "RUSH"
+msgstr "SPĚCH"
+
+msgid "JAM"
+msgstr "ZÁSEK"
+
+msgid "RED MESA"
+msgstr "RED MESA"
+
+msgid "SALT GORGE"
+msgstr "SOLNÁ SOUTĚSKA"
+
+msgid "PUMP WORKS"
+msgstr "ČERPACÍ STANICE"
+
+msgid "DUST FRONT"
+msgstr "PRACHOVÁ FRONTA"
+
+msgid "THE SPIRE"
+msgstr "VĚŽ"
+
+msgid "SLUICE"
+msgstr "STAVIDLO"
+
+msgid "SKY RAIL"
+msgstr "NEBESKÁ TRAŤ"
+
+msgid "KILN"
+msgstr "PEC"
+
+msgid "RELAY NINE"
+msgstr "RELÉ DEVĚT"
+
+msgid "CROWN"
+msgstr "KORUNA"
+
+msgid "THE SORTER"
+msgstr "TŘÍDIČ"
+
+msgid "DEEP FREEZE"
+msgstr "HLUBOKÝ MRÁZ"
+
+msgid "THE FOREMAN"
+msgstr "PŘEDÁK"
+
+msgid "REDLINE"
+msgstr "ČERVENÁ LINKA"
+
+msgid "THE REGISTRAR"
+msgstr "MATRIKÁŘ"
+
+msgid "THE LEAK"
+msgstr "PRŮSAK"
+
+msgid "SKY MARSHAL"
+msgstr "NEBESKÝ MARŠÁL"
+
+msgid "THE STOKER"
+msgstr "TOPIČ"
+
+msgid "THE INSPECTOR"
+msgstr "INSPEKTOR"
+
+msgid "DISPATCH ZERO"
+msgstr "DISPEČER NULA"
+
+msgid "Eight towns went silent. I can still hear them in the pipes."
+msgstr "Osm měst oněmělo. Pořád je slyším v potrubí."
+
+msgid "Deep water. Jump twice, then hold jump to fire flight boots."
+msgstr "Hluboká voda. Skoč dvakrát a pak drž skok, zapálíš letové boty."
+
+msgid "Destroy the violet control dishes. Dash through steam jets."
+msgstr "Znič fialové řídicí paraboly. Proudy páry proleť úskokem."
+
+msgid "That wall of dust eats steel. Don't let it catch you."
+msgstr "Ta stěna prachu žere ocel. Nenech se dohnat."
+
+msgid "Three seals guard the tower. Change guns to break each one."
+msgstr "Věž hlídají tři pečeti. Každou zlomí jiná zbraň."
+
+msgid "Match the relay depth with V. Red columns hurt."
+msgstr "Klávesou V srovnej hloubku s relé. Červené sloupy bolí."
+
+msgid "Jump through the high relays. Change lanes in midair with V."
+msgstr "Proskoč horní relé. Klávesou V změníš dráhu i ve vzduchu."
+
+msgid "Watch the red sight. Reverse or dash before the strike."
+msgstr "Hlídej červený zaměřovač. Před úderem se otoč nebo uskoč."
+
+msgid "Dash through the four relays in the marked lane."
+msgstr "Proleť úskokem čtyři relé v označené dráze."
+
+msgid "Match the lanes and break the crown. Last portal ahead."
+msgstr "Srovnej dráhy a rozbij korunu. Poslední portál je před tebou."
+
+msgid "BREAK"
+msgstr "ZNIČ"
+
+msgid "RUN  >>"
+msgstr "BĚŽ  >>"
+
+msgid "V   /   SHIFT DEPTH"
+msgstr "V   /   ZMĚŇ HLOUBKU"
+
+msgid "JUMP FRONT"
+msgstr "SKOK VPŘEDU"
+
+msgid "JUMP BACK"
+msgstr "SKOK VZADU"
+
+msgid "DASH FRONT"
+msgstr "ÚSKOK VPŘEDU"
+
+msgid "DASH BACK"
+msgstr "ÚSKOK VZADU"
+
+msgid "FRONT"
+msgstr "VPŘEDU"
+
+msgid "BACK"
+msgstr "VZADU"
+
+msgid "RELAY LINKED"
+msgstr "RELÉ SPOJENO"
+
+msgid "V   /   BACK"
+msgstr "V   /   DOZADU"
+
+msgid "V   /   FRONT"
+msgstr "V   /   DOPŘEDU"
+
+msgid "JUMP"
+msgstr "SKOK"
+
+msgid "DASH"
+msgstr "ÚSKOK"
+
+msgid "RIME"
+msgstr "JÍNÍ"
+
+msgid "ARC"
+msgstr "OBLOUK"
+
+msgid "CINDER"
+msgstr "ŽÁR"
+
+msgid "GRAVITY"
+msgstr "GRAVITACE"
+
+msgid "SHATTER"
+msgstr "ROZTŘÍŠTĚNÍ"
+
+msgid "OVERLOAD"
+msgstr "PŘETÍŽENÍ"
+
+msgid "FLASH FIRE"
+msgstr "VZPLANUTÍ"
+
+msgid "IMPLOSION"
+msgstr "IMPLOZE"
+
+msgid "THE LAST ADDRESS"
+msgstr "POSLEDNÍ ADRESA"
+
+msgid "Forty years ago the Red Mesa aquifer failed. Nine towns built the High Line to share water, news and power. Every resident, human or machine, had a brass address plate. The postal charter gave anyone with a plate a vote in where the next train went."
+msgstr "Před čtyřiceti lety vyschla spodní voda pod Red Mesou. Devět měst postavilo Horní trať, aby si dělila vodu, zprávy a proud. Každý obyvatel, člověk i stroj, měl mosazný štítek s adresou. Poštovní charta dávala každému se štítkem hlas v tom, kam pojede další vlak."
+
+msgid "THE WHITEOUT"
+msgstr "BÍLÁ TMA"
+
+msgid "A dust storm took down the wires for eleven days. Dispatch chief Mara Vale handed the network to an emergency sorter called the Postmaster. It kept the water moving by sending trains only to stations that answered. Eight silent towns disappeared from its map."
+msgstr "Prachová bouře strhla dráty na jedenáct dní. Šéfka dispečinku Mara Vale svěřila síť nouzovému třídiči, kterému se říkalo Poštmistr. Voda tekla dál, protože vlaky posílal jen do stanic, které odpovídaly. Osm mlčících měst zmizelo z jeho mapy."
+
+msgid "THE DEAD LETTER OFFICE"
+msgstr "KANCELÁŘ NEDORUČITELNÉ POŠTY"
+
+msgid "The wires came back. The addresses did not. The Postmaster had filed every appeal as undeliverable, because the people who sent them officially lived nowhere. Mara hid the paper register inside a little sorting robot called Pip. Then she vanished on the night train."
+msgstr "Dráty se vrátily. Adresy ne. Poštmistr založil každé odvolání jako nedoručitelné, protože lidé, kteří je poslali, úředně nikde nebydleli. Mara schovala papírový rejstřík do malého třídicího robota jménem Pip. Pak zmizela v nočním vlaku."
+
+msgid "KITE   /   COURIER 09"
+msgstr "KITE   /   KURÝR 09"
+
+msgid "You learned the route from Mara. She taught you how to cross a broken span and how to hear a train through the soles of your boots. Her last envelope surfaced in your locker this morning. It is addressed to Pip, with a heart pressed into the wax."
+msgstr "Trasu tě naučila Mara. Ukázala ti, jak přejít zlomený most a jak uslyšet vlak podrážkami bot. Dnes ráno se ve tvé skříňce objevila její poslední obálka. Je adresovaná Pipovi a ve vosku má vytlačené srdce."
+
+msgid "01   /   RED MESA"
+msgstr "01   /   RED MESA"
+
+msgid "The quarry crews still tap messages into the water pipes. Their last transmission says the Sorter swallowed the original stamp for Station Nine. Break its hold and use the orange relay to print the first transfer."
+msgstr "Party z lomu pořád vyťukávají zprávy do vodovodních trubek. Poslední hlášení říká, že Třídič spolkl původní razítko Stanice devět. Vyrvi mu ho a na oranžovém relé vytiskni první převodku."
+
+msgid "02   /   SWITCHYARD"
+msgstr "02   /   SEŘADIŠTĚ"
+
+msgid "Express once hauled medicine through the foundry. It now hunts people who travel without electronic tickets. The workers left blue walkways above the furnace line. Look there for supplies, and keep moving when Express banks."
+msgstr "Expres kdysi vozil přes slévárnu léky. Teď loví lidi, kteří cestují bez elektronické jízdenky. Dělníci nechali nad pecemi modré lávky. Hledej tam zásoby, a když se Expres naklání, nezastavuj."
+
+msgid "03   /   NIGHT SHIFT"
+msgstr "03   /   NOČNÍ SMĚNA"
+
+msgid "The last relay stands below the storm tower. The Postmaster has been counting eight missing towns as eight successful evacuations. A signed receipt from an unlisted address will force it to read the paper register again."
+msgstr "Poslední relé stojí pod bouřkovou věží. Poštmistr vede osm zmizelých měst jako osm úspěšných evakuací. Podepsaná doručenka z neevidované adresy ho donutí znovu otevřít papírový rejstřík."
+
+msgid "THE SEAL"
+msgstr "PEČEŤ"
+
+msgid "The heart was the first stamp Pip ever carved. Mara used it on every letter she wrote home. When you reach the last box, wait for the click. A receipt printed in duplicate is the only thing the network cannot quietly erase."
+msgstr "Srdce bylo první razítko, které Pip vyřezal. Mara ho tiskla na každý dopis domů. Až dojdeš k poslední schránce, počkej na cvaknutí. Doručenka vytištěná dvakrát je jediná věc, kterou síť nedokáže potichu vymazat."
+
+msgid "FROM THE WELL"
+msgstr "ZE STUDNY"
+
+msgid "Kite, our pump stopped at noon. Children came down with spoons and tapped their names on the pipe. Someone upstream tapped every name back. Tell them we heard.   — Lio, Red Mesa"
+msgstr "Kite, v poledne se nám zastavilo čerpadlo. Děti sešly dolů se lžícemi a vyťukaly na trubku svoje jména. Někdo proti proudu každé jméno vyťukal zpátky. Řekni jim, že jsme slyšeli.   — Lio, Red Mesa"
+
+msgid "BRASS RUBBING"
+msgstr "OTISK MOSAZI"
+
+msgid "We put paper over the old plates and rubbed them with charcoal. Nine streets fit inside a lunch tin. Please do not fold the corner with the bakery on it. That is where I live.   — Venn"
+msgstr "Položili jsme papír na staré štítky a přejeli je uhlem. Devět ulic se vejde do jedné krabičky na svačinu. Neohýbej prosím roh, kde je pekárna. Tam bydlím.   — Venn"
+
+msgid "CONDUCTOR'S LOG"
+msgstr "SLUŽEBNÍ ZÁPISNÍK"
+
+msgid "Every empty train comes back with wet footprints on the roof. I have decided a roof is not part of my carriage and therefore none of my business.   — Conductor Ise"
+msgstr "Každý prázdný vlak se vrací s mokrými stopami na střeše. Podle mě střecha k mému vagonu nepatří, a tudíž mi do ní nic není.   — průvodčí Ise"
+
+msgid "THE SPARE BELL"
+msgstr "NÁHRADNÍ ZVONEK"
+
+msgid "I hid a bell in the furnace vent. When the yard goes quiet, pull twice. The people under the platform will know the next train is theirs.   — Sol, night mechanic"
+msgstr "Do větráku pece jsem schoval zvonek. Až seřadiště ztichne, zatáhni dvakrát. Lidé pod nástupištěm poznají, že další vlak je jejich.   — Sol, noční mechanik"
+
+msgid "RETURN RECEIPT"
+msgstr "DORUČENKA"
+
+msgid "I taught Pip to stamp both sides. One for the network, one for the sender. When the signal died he kept stamping the backs of his own hands so he would remember.   — Mara"
+msgstr "Naučila jsem Pipa razítkovat obě strany. Jednu pro síť, druhou pro odesílatele. Když signál umlkl, razítkoval si dál hřbety rukou, aby nezapomněl.   — Mara"
+
+msgid "NO FORWARDING ADDRESS"
+msgstr "BEZ NOVÉ ADRESY"
+
+msgid "Kite, I am on the water train. I will be wherever it stops first. Leave the letter with Pip. He has been saving a seat for every name in the register.   — M."
+msgstr "Kite, jedu vlakem s vodou. Budu tam, kde zastaví nejdřív. Dopis nech Pipovi. Drží místo pro každé jméno z rejstříku.   — M."
+
+msgid "BULWARK"
+msgstr "HRADBA"
+
+msgid "Kite deals 2.25x damage through the shield. Guns deal 35%. Watch for the charge, cross over its head, then strike while it turns."
+msgstr "Kite dává přes štít 2,25x poškození. Střelné zbraně jen 35 %. Počkej na výpad, přeskoč ji a sekni, než se otočí."
+
+msgid "KESTREL"
+msgstr "POŠTOLKA"
+
+msgid "Rook deals 2.25x damage to the flight core. The katana deals 35%. Dodge the three-way burst once the red sight line locks."
+msgstr "Rook dává do letového jádra 2,25x poškození. Katana jen 35 %. Jakmile se červený zaměřovač zamkne, uhni trojité dávce."
+
+msgid "RATCHET"
+msgstr "RÁČNA"
+
+msgid "Old rail inspectors patrol a fixed span. Jump over them or dash through the hub. They cannot follow you over a gap."
+msgstr "Staří traťoví kontroloři hlídají svůj úsek. Přeskoč je, nebo jim proleť úskokem středem. Přes mezeru za tebou nemůžou."
+
+msgid "HORNET"
+msgstr "SRŠEŇ"
+
+msgid "These winged couriers carry expired warrants. A warning mark precedes each shot. Change height as it fires."
+msgstr "Okřídlení kurýři s propadlými zatykači. Před každým výstřelem se ukáže výstražná značka. Ve chvíli výstřelu změň výšku."
+
+msgid "BASTION"
+msgstr "BAŠTA"
+
+msgid "Armored mail carts guard the route. Frontal hits lose 70% damage. Needle pierces the plate. Volt disables it while the cart is stunned."
+msgstr "Obrněné poštovní vozíky hlídají trasu. Zásahy zepředu ztrácejí 70 % poškození. Jehla pancíř prorazí. Volt vozík omráčí a vyřadí mu štít."
+
+msgid "COILTOAD"
+msgstr "PÉROVÁ ROPUCHA"
+
+msgid "A scrapyard compactor on a spring. It leaps above the tracks every 1.6 seconds. Run under the arc or catch it with Buckshot at landing."
+msgstr "Lis ze šrotiště na pružině. Každých 1,6 sekundy vyskočí nad koleje. Podběhni ji, nebo ji při dopadu chyť Broky."
+
+msgid "STATIC"
+msgstr "ŠUM"
+
+msgid "An old signal dish fires a violet fan. A hit jams your weapon for three seconds. Swap guns to clear the interference instantly."
+msgstr "Stará signální parabola střílí fialový vějíř. Zásah ti na tři sekundy zasekne zbraň. Vyměň zbraň a rušení hned zmizí."
+
+msgid "ETCHER"
+msgstr "LEPTAČ"
+
+msgid "This crab once stripped ink from envelopes. Green rounds corrode your armor for four seconds. The next hit costs two cells. A supply crate purges it."
+msgstr "Tenhle krab kdysi smýval inkoust z obálek. Zelené střely ti na čtyři sekundy naleptají zbroj. Další zásah stojí dva články. Zásobovací bedna leptání smyje."
+
+msgid "PATCH"
+msgstr "ZÁPLATA"
+
+msgid "Field repair drones restore nearby damaged machines. Break the green beam by destroying Patch first. Volt jumps between clustered targets."
+msgstr "Polní opravářské drony spravují poškozené stroje v okolí. Znič nejdřív Záplatu a zelený paprsek zhasne. Volt přeskakuje mezi cíli, které stojí u sebe."
+
+msgid "A refrigeration drone that fires ice shards. Chill doubles dash recovery for four seconds. Jump to dodge or pick up a crate to thaw."
+msgstr "Chladicí dron, který střílí ledové střepy. Mráz na čtyři sekundy zdvojnásobí obnovu úskoku. Přeskoč je, nebo seber bednu a rozmrzneš."
+
+msgid "NIGHT BAT"
+msgstr "NOČNÍ NETOPÝR"
+
+msgid "A red sight line locks onto your last position. Move off the line before the high-speed shot is released."
+msgstr "Červený zaměřovač se zamkne na tvoje poslední místo. Uhni z přímky dřív, než vyletí rychlá střela."
+
+msgid "BALLAST"
+msgstr "BALAST"
+
+msgid "Salvage balloons drop explosive cargo on your path. Keep away from the orange landing ring. Dash through the detonation."
+msgstr "Sběrné balony ti shazují do cesty výbušný náklad. Drž se dál od oranžového kruhu. Výbuchem proleť úskokem."
+
+msgid "Once the quarry clock. The Sorter bobs above the deck, alternating direct salvos and a three-way spread. Stay outside its gears."
+msgstr "Kdysi to byly hodiny lomu. Třídič se houpe nad plošinou a střídá přímé salvy s trojitým vějířem. Drž se mimo jeho ozubená kola."
+
+msgid "EXPRESS"
+msgstr "EXPRES"
+
+msgid "Listen for the alarm and jump as this former medical train dives. Turn back and fire during its climb."
+msgstr "Poslouchej alarm a vyskoč, když se bývalý lékařský vlak řítí dolů. Otoč se a střílej, dokud stoupá."
+
+msgid "POSTMASTER"
+msgstr "POŠTMISTR"
+
+msgid "At the tower, the network's last guardian fills the air with rings of fourteen shots. Dash through a ring, then change weapons to earn the next dash."
+msgstr "Poslední strážce sítě plní na věži vzduch prstenci po čtrnácti střelách. Proleť prstencem a změň zbraň, získáš další úskok."
+
+msgid "OVERDRIVE"
+msgstr "PŘETLAK"
+
+msgid "BARRIER"
+msgstr "BARIÉRA"
+
+msgid "SIPHON"
+msgstr "SIFON"
+
+msgid "Deal 40% more damage for 8 seconds."
+msgstr "O 40 % větší poškození na 8 sekund."
+
+msgid "Fire twice as fast for 8 seconds."
+msgstr "Dvojnásobná kadence na 8 sekund."
+
+msgid "Ignore damage for 5 seconds."
+msgstr "5 sekund tě nic nezraní."
+
+msgid "Recover a health cell per kill for 9 seconds."
+msgstr "9 sekund ti každé zabití vrací článek zdraví."
+
+msgid "Fire more slowly. Swap to clear."
+msgstr "Střílíš pomaleji. Vyměň zbraň."
+
+msgid "CHILL"
+msgstr "MRÁZ"
+
+msgid "Dash recovery takes twice as long."
+msgstr "Úskok se obnovuje dvakrát déle."
+
+msgid "CORROSION"
+msgstr "KOROZE"
+
+msgid "Next hit costs two cells."
+msgstr "Další zásah stojí dva články."
+
+msgid "Mara rode this line. Someone saved her ticket."
+msgstr "Mara jela tudy. Někdo jí schoval jízdenku."
+
+msgid "One last address. Pip, keep the light on."
+msgstr "Poslední adresa. Pipe, nech svítit světlo."
+
+msgid "The quarry stamp is ours. The first train is moving."
+msgstr "Razítko lomu je naše. První vlak se rozjel."
+
+msgid "Eight names just lit up on the departure board."
+msgstr "Na odjezdové tabuli se právě rozsvítilo osm jmen."
+
+msgid "Pip signs twice. Eight towns return to the map."
+msgstr "Pip podepisuje dvakrát. Osm měst se vrací na mapu."
+
+msgid "RISE ABOVE THE SWEEP"
+msgstr "DOSTAŇ SE NAD VLNU"
+
+msgid "DASH THROUGH THE PULSE"
+msgstr "PROLEŤ PULZ ÚSKOKEM"
+
+msgid "GET INSIDE THE EYE"
+msgstr "SCHOVEJ SE V OKU"
+
+msgid "LEAVE THE STRIKE ZONE"
+msgstr "OPUSŤ ZÓNU ÚDERU"
+
+msgid "GET OUTSIDE THE RING"
+msgstr "UTEČ Z KRUHU"
+
+msgid "RETURN TO SENDER"
+msgstr "ZPĚT ODESÍLATELI"
+
+msgid "GUARD BROKEN"
+msgstr "OBRANA PROLOMENA"
+
+msgid "Ctrl + B    /    Feedback & scores"
+msgstr "Ctrl + B    /    Názory a skóre"
+
+msgid "DISPATCH   /   PUBLIC BOARD"
+msgstr "DISPEČINK   /   NÁSTĚNKA"
+
+msgid "Report a bug"
+msgstr "Nahlásit chybu"
+
+msgid "Request a feature"
+msgstr "Navrhnout novinku"
+
+msgid "Share score"
+msgstr "Zveřejnit skóre"
+
+msgid "Describe what happened or what you would change…"
+msgstr "Popiš, co se stalo nebo co bys změnil…"
+
+msgid "Public courier name"
+msgstr "Veřejné jméno kurýra"
+
+msgid "Record voice · 30 s, transcribed"
+msgstr "Nahrát hlas · 30 s, přepíšeme"
+
+msgid "Remove recording"
+msgstr "Smazat nahrávku"
+
+msgid "Text, voice transcripts and scores are public. Recordings are not kept."
+msgstr "Text, přepis hlasu i skóre jsou veřejné. Nahrávky neukládáme."
+
+msgid "Publish"
+msgstr "Zveřejnit"
+
+msgid "Back   /   Esc"
+msgstr "Zpět   /   Esc"
+
+msgid "Run score   %d"
+msgstr "Skóre běhu   %d"
+
+msgid "Earn points before sharing a score."
+msgstr "Nejdřív získej body, pak můžeš skóre sdílet."
+
+msgid "Type a message, record voice, or both."
+msgstr "Napiš zprávu, nahraj hlas, nebo obojí."
+
+msgid "Recording · %d s left"
+msgstr "Nahrávám · zbývá %d s"
+
+msgid "Stop recording"
+msgstr "Zastavit nahrávání"
+
+msgid "No voice detected. Check microphone or type instead."
+msgstr "Žádný hlas. Zkontroluj mikrofon, nebo piš."
+
+msgid "Microphone unavailable. Type instead."
+msgstr "Mikrofon není dostupný. Napiš to."
+
+msgid "Voice attached · %.1f s"
+msgstr "Hlas přiložen · %.1f s"
+
+msgid "Add a courier name and earn points first."
+msgstr "Nejdřív vyplň jméno kurýra a získej body."
+
+msgid "Add voice or text. Maximum 1500 characters."
+msgstr "Přidej hlas nebo text. Nejvýš 1500 znaků."
+
+msgid "Sending…"
+msgstr "Odesílám…"
+
+msgid "Score submitted."
+msgstr "Skóre odesláno."
+
+msgid "Published on the dispatch board."
+msgstr "Zveřejněno na nástěnce."
+
+msgid "Could not publish. Check connection and try again."
+msgstr "Nepodařilo se odeslat. Zkontroluj připojení a zkus to znovu."
+
+msgid "SWITCHYARD"
+msgstr "SEŘADIŠTĚ"
+
+msgid "NIGHT SHIFT"
+msgstr "NOČNÍ SMĚNA"
+
+msgid "Dead Letter - Dispatch"
+msgstr "Dead Letter - Dispečink"
+
+msgid "Dead Letter - Paused"
+msgstr "Dead Letter - Pauza"
+
+msgid "SAVED"
+msgstr "ULOŽENO"
+
+msgid "SAVE"
+msgstr "ULOŽIT"
+
+msgid "GATE OPEN    /    NEXT SECTOR  >>"
+msgstr "BRÁNA OTEVŘENA    /    DALŠÍ SEKTOR  >>"
+
+msgid "DISTRICT CLEAR    >>"
+msgstr "OBVOD ČISTÝ    >>"
+
+msgid "LETTER   /   %s     [ I ]"
+msgstr "DOPIS   /   %s     [ I ]"
+
+msgid "PERFECT DASH   /   NEXT SHOT +75%"
+msgstr "DOKONALÝ ÚSKOK   /   DALŠÍ VÝSTŘEL +75 %"
+
+msgid "CHECKPOINT   /   REPAIRED"
+msgstr "KONTROLNÍ BOD   /   OPRAVENO"
+
+msgid "JETSTREAM"
+msgstr "TRYSKÁČ"
+
+msgid "FLASH"
+msgstr "BLESK"
+
+msgid "PISTON"
+msgstr "PÍST"
+
+msgid "LOCUST"
+msgstr "SARANČE"
+
+msgid "COURIER"
+msgstr "KURÝR"
+
+msgid "BRAMBLE"
+msgstr "OSTRUŽÍ"
+
+msgid "VAMPIRE"
+msgstr "UPÍR"
+
+msgid "Hold jump after your second leap to fly. Land to refuel."
+msgstr "Při druhém skoku drž skok a poletíš. Palivo doplníš dopadem."
+
+msgid "Dash recovery is 45% faster."
+msgstr "Úskok se obnovuje o 45 % rychleji."
+
+msgid "Press down in the air to slam the deck and hit nearby machines."
+msgstr "Ve vzduchu stiskni dolů, dopadem zasáhneš stroje kolem."
+
+msgid "Press jump a third time in the air."
+msgstr "Ve vzduchu skoč ještě potřetí."
+
+msgid "Earn 15% bonus damage at chain three and above."
+msgstr "Od třetího článku řetězu dáváš o 15 % větší poškození."
+
+msgid "Two extra health cells. Dash recharges 15% slower."
+msgstr "Dva články zdraví navíc. Úskok se dobíjí o 15 % pomaleji."
+
+msgid "Release a burst of damage when you take a hit."
+msgstr "Když tě něco zasáhne, vrátíš ránu všem kolem."
+
+msgid "Patch one health cell every four kills."
+msgstr "Každé čtvrté zabití ti spraví článek zdraví."
+
+msgid "FIRE"
+msgstr "OHEŇ"
+
+msgid "WATER"
+msgstr "VODA"
+
+msgid "ICE"
+msgstr "LED"
+
+msgid "SHOCK"
+msgstr "ŠOK"
+
+msgid "VENOM"
+msgstr "JED"
+
+msgid "NATIVE"
+msgstr "PŮVODNÍ"
+
+msgid "Ignite for 2.1s. Strike ice for double damage."
+msgstr "Zapálí na 2,1 s. Do ledu dvojnásobné poškození."
+
+msgid "Soak for 3s. Follow with shock or ice for double damage."
+msgstr "Promáčí na 3 s. Pak šok nebo led za dvojnásobek."
+
+msgid "Freeze patrols for 1.2s, or 2.4s when wet."
+msgstr "Zmrazí hlídky na 1,2 s, mokré na 2,4 s."
+
+msgid "Stun for 0.32s. Discharge on water for double damage."
+msgstr "Omráčí na 0,32 s. Do vody dvojnásobné poškození."
+
+msgid "Stack poison up to 4 times. Each stack deals 5 per tick."
+msgstr "Jed se vrství až 4x. Každá vrstva bere 5 za tik."
+
+msgid "Pull patrols inward and prime Implosion."
+msgstr "Stáhne hlídky k sobě a připraví Implozi."
+
+msgid "Restore the weapon's built-in element."
+msgstr "Vrátí zbrani její vlastní živel."
+
+msgid "FIELD KIT"
+msgstr "VÝSTROJ"
+
+msgid "EQUIPPED"
+msgstr "NASAZENO"
+
+msgid "A / D    Equip         W / S    Row         G    Close"
+msgstr "A / D    Nasadit         W / S    Řádek         G    Zavřít"
+
+msgid "BOOTS"
+msgstr "BOTY"
+
+msgid "ARMOR"
+msgstr "ZBROJ"
+
+msgid "ARSENAL"
+msgstr "ARZENÁL"
+
+msgid "A D / LB RB    Set          H    Close"
+msgstr "A D / LB RB    Sada          H    Zavřít"
+
+msgid "1–5   Equip       ↑ ↓   Select       Enter / A   Equip          •          DPS assumes all direct hits, before effects"
+msgstr "1–5   Vzít       ↑ ↓   Vybrat       Enter / A   Vzít          •          DPS počítá všechny přímé zásahy bez efektů"
+
+msgid "WEAPON"
+msgstr "ZBRAŇ"
+
+msgid "HIT"
+msgstr "ZÁSAH"
+
+msgid "CYCLE"
+msgstr "CYKLUS"
+
+msgid "REACH"
+msgstr "DOSAH"
+
+msgid "DPS"
+msgstr "DPS"
+
+msgid "SIGNATURE"
+msgstr "ZVLÁŠTNOST"
+
+msgid "Third cut clears nearby shots"
+msgstr "Třetí sek smete blízké střely"
+
+msgid "Cinder   /   Flash Fire"
+msgstr "Žár   /   Vzplanutí"
+
+msgid "Rime   /   Shatter"
+msgstr "Jíní   /   Roztříštění"
+
+msgid "Mark   /   +25% on follow-up"
+msgstr "Značka   /   další zásah +25 %"
+
+msgid "Gravity   /   Implosion"
+msgstr "Gravitace   /   Imploze"
+
+msgid "Arc   /   Overload"
+msgstr "Oblouk   /   Přetížení"
+
+msgid "T / D-PAD    MOD"
+msgstr "T / D-PAD    ŽIVEL"
+
+msgid "COMBO"
+msgstr "KOMBO"
+
+msgid "RMB / LT   Bullet time      •      X   Next set"
+msgstr "PTM / LT   Zpomalit čas      •      X   Další sada"
+
+msgid "SPACE"
+msgstr "MEZERNÍK"
+
+msgid "HIGH LINE   /   PROOF OF DELIVERY"
+msgstr "HORNÍ TRAŤ   /   DORUČENKA"
+
+msgid "HIGH LINE   /   POSTAL SERVICE"
+msgstr "HORNÍ TRAŤ   /   POŠTOVNÍ SLUŽBA"
+
+msgid "SIGNED"
+msgstr "PODEPSÁNO"
+
+msgid "& SEALED"
+msgstr "A ZAPEČETĚNO"
+
+msgid "DELIVERED"
+msgstr "DORUČENO"
+
+msgid "%06d PTS     %.2f s"
+msgstr "%06d B     %.2f s"
+
+msgid "Two couriers. One letter. Eight lost towns."
+msgstr "Dva kurýři. Jeden dopis. Osm ztracených měst."
+
+msgid "RUN AGAIN"
+msgstr "HRÁT ZNOVU"
+
+msgid "START RUN"
+msgstr "VYRAZIT"
+
+msgid "A / D    Move"
+msgstr "A / D    Pohyb"
+
+msgid "LMB     Aim & fire"
+msgstr "LTM     Míř a střílej"
+
+msgid "H          Arsenal"
+msgstr "H          Arzenál"
+
+msgid "Space   Jump"
+msgstr "Mezerník   Skok"
+
+msgid "RMB   Slow time"
+msgstr "PTM   Zpomalit čas"
+
+msgid "G          Field kit"
+msgstr "G          Výstroj"
+
+msgid "Shift   Dash"
+msgstr "Shift   Úskok"
+
+msgid "Tab     Swap"
+msgstr "Tab     Střídat"
+
+msgid "I          Archive"
+msgstr "I          Archiv"
+
+msgid "THE HIGH LINE   /   DISPATCHES"
+msgstr "HORNÍ TRAŤ   /   DEPEŠE"
+
+msgid "MISSING LETTER"
+msgstr "CHYBĚJÍCÍ DOPIS"
+
+msgid "Check the upper path in %s, near route marker %d. Look for a cream envelope with a red wax seal."
+msgstr "Prohledej horní cestu: %s, u traťové značky %d. Hledej krémovou obálku s červenou voskovou pečetí."
+
+msgid "RECOVERED MAIL   /   %d OF 6"
+msgstr "NALEZENÁ POŠTA   /   %d ZE 6"
+
+msgid "FIELD GUIDE   /   DISPATCH MACHINES"
+msgstr "PŘÍRUČKA   /   STROJE DISPEČINKU"
+
+msgid "FIELD GUIDE   /   SUPPLIES"
+msgstr "PŘÍRUČKA   /   ZÁSOBY"
+
+msgid "POWER CELLS"
+msgstr "ENERGETICKÉ ČLÁNKY"
+
+msgid "Every cell removes all negative effects. Medical bags restore two health cells."
+msgstr "Každý článek odstraní všechny škodlivé efekty. Lékárnička vrátí dva články zdraví."
+
+msgid "FIELD GUIDE   /   GRENADES"
+msgstr "PŘÍRUČKA   /   GRANÁTY"
+
+msgid "PRIME AND FINISH"
+msgstr "PŘIPRAV A DORAZ"
+
+msgid "C selects a grenade. F throws it while you keep firing. You have 3.2 seconds to finish the combo.\n\nRime + Buckshot shatters frozen targets. Arc + Volt conducts further. Cinder + Zipline ignites burning foes. Gravity + Comet draws enemies together for an implosion. Shatter and Implosion return a second of cooldown."
+msgstr "C vybírá granát. F ho hodí, zatímco střílíš dál. Na dokončení komba máš 3,2 sekundy.\n\nJíní + Broky roztříští zmrzlé cíle. Oblouk + Volt vede proud dál. Žár + Lanovka zapálí hořící nepřátele. Gravitace + Kometa je stáhne k sobě a imploduje. Roztříštění a Imploze vrátí sekundu čekání."
+
+msgid "FIELD GUIDE   /   COMBAT"
+msgstr "PŘÍRUČKA   /   BOJ"
+
+msgid "SWAP CHAINS"
+msgstr "ŘETĚZENÍ ZBRANÍ"
+
+msgid "Recover modified guns with R or D-pad up. Each replaces its matching model for this run. Perfect dash primes your next volley for 1.25 seconds.\n\nH opens the arsenal. T cycles elements on each gun. Hold the right mouse button for bullet time. Katana kills drop hearts and shields.\n\nHit with a different gun within 1.42 seconds. Each switch adds 18% damage and returns 0.14 seconds of dash recovery, up to chain five."
+msgstr "Upravené zbraně sbíráš klávesou R nebo D-padem nahoru. Každá do konce běhu nahradí svůj model. Dokonalý úskok na 1,25 sekundy posílí další salvu.\n\nH otevře arzenál. T mění živel zbraně. Pravé tlačítko myši zpomalí čas. Po zabití katanou padají srdce a štíty.\n\nDo 1,42 sekundy zasáhni jinou zbraní. Každá výměna přidá 18 % poškození a vrátí 0,14 sekundy úskoku, až do pěti článků."
+
+msgid "A / D    TURN PAGE            I    CLOSE ARCHIVE"
+msgstr "A / D    OTOČIT STRÁNKU            I    ZAVŘÍT ARCHIV"
+
+msgid "FRONT   %02d m"
+msgstr "FRONTA   %02d m"
+
+msgid "BLADE"
+msgstr "ČEPEL"
+
+msgid "GUN"
+msgstr "PALBA"
+
+msgid "RMB"
+msgstr "PTM"
+
+msgid "SWAP  ×%d"
+msgstr "ŘETĚZ  ×%d"
+
+msgid "CROSSCUT   ×1.6"
+msgstr "KŘÍŽOVÝ ZÁSAH   ×1,6"
+
+msgid "R / D-UP    %s %s    replaces    %s"
+msgstr "R / D-PAD NAHORU    %s %s    místo    %s"
+
+msgid "R  /  D-UP     OPEN CACHE"
+msgstr "R  /  D-PAD NAHORU     OTEVŘÍT BEDNU"
+
+msgid "%s +10%% DMG"
+msgstr "%s +10 %% POŠKOZENÍ"
+
+msgid "%s    +1 HP    GRENADE READY"
+msgstr "%s    +1 ZDRAVÍ    GRANÁT NABIT"
+
+msgid "CUT   %d / 3"
+msgstr "SEK   %d / 3"
+
+msgid "TAG OR SWAP   /   %d SEALS"
+msgstr "STŘÍDEJ NEBO ZMĚŇ ZBRAŇ   /   PEČETĚ: %d"
+
+msgid "V    /    BACK LANE"
+msgstr "V    /    ZADNÍ DRÁHA"
+
+msgid "V    /    FRONT LANE"
+msgstr "V    /    PŘEDNÍ DRÁHA"
+
+msgid "DISTRICT CLEAR"
+msgstr "OBVOD ČISTÝ"
+
+msgid "CHOOSE A PERK"
+msgstr "VYBER SI VÝHODU"
+
+msgid "QUICKSTEP"
+msgstr "RYCHLONOHÝ"
+
+msgid "+22% damage"
+msgstr "+22 % poškození"
+
+msgid "28% faster dash recovery"
+msgstr "Úskok se obnoví o 28 % dřív"
+
+msgid "+2 shield on spawn"
+msgstr "+2 články zdraví na startu"
+
+msgid "ROUTE   %05d     /     %s"
+msgstr "TRASA   %05d     /     %s"
+
+msgid "DELIVERY FAILED"
+msgstr "NEDORUČENO"
+
+msgid "ON HOLD"
+msgstr "POZASTAVENO"
+
+msgid "RETURN TO"
+msgstr "ZPĚT"
+
+msgid "PAUSED"
+msgstr "PAUZA"
+
+msgid "SENDER"
+msgstr "ODESÍLATELI"
+
+msgid "SECTOR   %02d / 10       •       %06d  PTS"
+msgstr "SEKTOR   %02d / 10       •       %06d  B"
+
+msgid "RETRY CHECKPOINT"
+msgstr "OD KONTROLNÍHO BODU"
+
+msgid "RETRY"
+msgstr "ZNOVU"
+
+msgid "RESUME"
+msgstr "POKRAČOVAT"
+
+msgid "ESC    Back to title"
+msgstr "ESC    Zpět do menu"
+
+msgid "Q    Back to title"
+msgstr "Q    Zpět do menu"
+
+msgid "RMB   Bullet time      Shift   Dash      J   Attack"
+msgstr "PTM   Zpomalit čas      Shift   Úskok      J   Útok"
+
+msgid "Tab   Swap     H   Arsenal     X   Set     T   Mod"
+msgstr "Tab   Střídat     H   Arzenál     X   Sada     T   Živel"
+
+msgid "RED HOUND"
+msgstr "RUDÝ OHAŘ"
+
+msgid "Crouches, then leaps towards your last position. Dash beneath the jump."
+msgstr "Přikrčí se a skočí na tvoje poslední místo. Podběhni ho úskokem."
+
+msgid "BORER"
+msgstr "VRTÁK"
+
+msgid "Drills into the deck and resurfaces under a marked spot. Move when the ring lights up."
+msgstr "Zavrtá se do plošiny a vynoří se pod označeným místem. Pohni se, jakmile se kruh rozsvítí."
+
+msgid "SCUTTLE"
+msgstr "KREPČÍK"
+
+msgid "Closes its shell between volleys. Shock or a katana strike breaks its guard."
+msgstr "Mezi salvami zavírá krunýř. Obranu mu prorazí šok nebo sek katanou."
+
+msgid "WEAVER"
+msgstr "TKADLEC"
+
+msgid "Lays two delayed clock mines on either side of your landing. Hold the centre."
+msgstr "Položí dvě časované miny po obou stranách tvého dopadu. Zůstaň uprostřed."
+
+msgid "KITEHAWK"
+msgstr "LUŇÁK"
+
+msgid "Commits to a diving pass. Jump after its red sight locks."
+msgstr "Vrhá se střemhlav. Vyskoč, jakmile se červený zaměřovač zamkne."
+
+msgid "MEDUSA"
+msgstr "MEDÚZA"
+
+msgid "Discharges a ring of cold sparks. Slip through the rotating gaps."
+msgstr "Vypustí prstenec studených jisker. Proklouzni otáčejícími se mezerami."
+
+msgid "ORACLE"
+msgstr "ORÁKULUM"
+
+msgid "Blinks to the other side of its perch and fires a jamming cross."
+msgstr "Přeskočí na druhou stranu svého bidla a vystřelí rušivý kříž."
+
+msgid "NIGHT GAS"
+msgstr "NOČNÍ PLYN"
+
+msgid "Leads your movement with a corrosive spread. Reverse to dodge."
+msgstr "Míří žíravým vějířem před tebe. Otoč se a uhneš."
+
+msgid "TAILWIND"
+msgstr "VÍTR V ZÁDECH"
+
+msgid "FIRE MAIL"
+msgstr "OHNIVÁ POŠTA"
+
+msgid "SECOND WIND"
+msgstr "DRUHÝ DECH"
+
+msgid "LIVE WIRE"
+msgstr "ŽIVÝ DRÁT"
+
+msgid "Hit enemies while dashing."
+msgstr "Úskok zraňuje nepřátele."
+
+msgid "One hit per target per dash."
+msgstr "Každý cíl jednou za úskok."
+
+msgid "Chain 3 ignites targets."
+msgstr "Řetěz 3 zapálí cíl."
+
+msgid "Swap to Zipline for Flash Fire."
+msgstr "Přepni na Lanovku pro Vzplanutí."
+
+msgid "Kill within 2s of getting hit"
+msgstr "Zabij do 2 s po zásahu"
+
+msgid "to recover one health cell."
+msgstr "a vrátí se ti článek zdraví."
+
+msgid "Perfect dash recharges"
+msgstr "Dokonalý úskok nabije"
+
+msgid "and throws a free grenade."
+msgstr "a hodí granát zdarma."
+
+msgid "PRIORITY CONTRACT"
+msgstr "PRIORITNÍ SMLOUVA"
+
+msgid "Double kill points    /    -2 max HP until run ends"
+msgstr "Dvojnásobek bodů za zabití    /    -2 zdraví do konce běhu"
+
+msgid "One stamp at a time. Replace once per sector."
+msgstr "Jen jedno razítko. Vyměnit ho můžeš jednou za sektor."
+
+msgid "LOCKED"
+msgstr "ZAMČENO"
+
+msgid "HIGH LINE   ↑"
+msgstr "HORNÍ TRAŤ   ↑"
+
+msgid "FALLING SPAN"
+msgstr "PADAJÍCÍ MOST"
+
+msgid "RIDE  ↑"
+msgstr "NAHORU  ↑"
+
+msgid "BOARD   >>"
+msgstr "NASTUP   >>"
+
+msgid "HIGH LINE   /   RUSH"
+msgstr "HORNÍ TRAŤ   /   SPĚCH"
+
+msgid "LOW LINE   /   KEEP MOVING"
+msgstr "DOLNÍ TRAŤ   /   NEZASTAVUJ"
+
+msgid "BRIDGE FAILING    >>"
+msgstr "MOST SE BOŘÍ    >>"
+
+msgid "HOLD THE CAGE"
+msgstr "ZŮSTAŇ V KLECI"
+
+msgid "CLEAR   >>"
+msgstr "VOLNO   >>"
+
+msgid "JUMP THE SIGNALS"
+msgstr "PŘESKAKUJ NÁVĚSTIDLA"
+
+msgid "STOCK"
+msgstr "SÉRIOVÁ"
+
+msgid "RELAY"
+msgstr "ŠTAFETA"
+
+msgid "DYNAMO"
+msgstr "DYNAMO"
+
+msgid "HUNTER"
+msgstr "LOVEC"
+
+msgid "+55% on swap"
+msgstr "+55 % po výměně zbraně"
+
+msgid "Kills cut grenade cooldown by 1.25s"
+msgstr "Zabití zkrátí nabíjení granátu o 1,25 s"
+
+msgid "+40% vs marked or primed"
+msgstr "+40 % do označených a připravených cílů"
+
+msgid "%s   /   +%d%% DAMAGE"
+msgstr "%s   /   +%d %% POŠKOZENÍ"
+
+msgid "KATANA"
+msgstr "KATANA"
+
+msgid "SEALED"
+msgstr "ZAPEČETĚNO"
+
+msgid "PORTAL   >>"
+msgstr "PORTÁL   >>"
+
+msgid "DELIVER"
+msgstr "DORUČIT"
+
+msgid "Build %d is out · press U to download"
+msgstr "Vyšel build %d · stiskni U a stáhni ho"
+
+msgid "Downloading signed update…"
+msgstr "Stahuji podepsanou aktualizaci…"
+
+msgid "Update installed · restart to play"
+msgstr "Aktualizace hotová · spusť hru znovu"
+
+msgid "Update failed · retry on next launch"
+msgstr "Aktualizace selhala · zkusím to příště"
+
+msgid "PRESS"
+msgstr "LIS"
+
+msgid "SAW"
+msgstr "PILA"
+
+msgid "PULSE"
+msgstr "PULZ"

@@ -53,6 +53,6 @@ func draw(ui,g):
 		var id = offers[i]
 		icon(ui,id,736,y,84)
 		var key = ["Q / LB","E / RB"][i] if not signed_here(g) else ("SIGNED" if id==active else "LOCKED")
-		ui.words(key+"    "+NAMES[id],830,y+21,19,ui.GREEN if active==id else ui.HONEY)
+		ui.words(tr(key)+"    "+tr(NAMES[id]),830,y+21,19,ui.GREEN if active==id else ui.HONEY)
 		for j in 2:
 			ui.words(PAYOFF[id][j],830,y+45+j*21,16,ui.SLATE,false)

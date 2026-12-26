@@ -54,7 +54,7 @@ func change_mod(g,id,step):
 	sockets[id] = posmod(sockets[id]+step,MODS.size())
 	g.sound.play_fx("swap",-8,1.08+0.07*sockets[id])
 	if not active:
-		g.announce(g.Rack.DATA[id][g.Rack.NAME]+"   /   "+MODS[sockets[id]])
+		g.announce(tr(g.Rack.DATA[id][g.Rack.NAME])+"   /   "+tr(MODS[sockets[id]]))
 
 func shot_color(id):
 	return COLORS[sockets[id]] if sockets[id]!=NATIVE else preload("arsenal.gd").tint(id)
@@ -137,12 +137,12 @@ func draw(ui):
 	if ui.game.mode==ui.game.Mode.RUN:
 		ui.game.postage.draw(ui,ui.game)
 	ui.card(Rect2(30,33,652,652))
-	ui.words("FIELD KIT",59,101,47,ui.INK)
+	ui.words("FIELD KIT",59,101,47,ui.INK,true,0,440)
 	ui.status("EQUIPPED",515,70,133)
 	ui.words("A / D    Equip         W / S    Row         G    Close",61,138,17,ui.SLATE,false)
 	for group in 2:
 		var y = 188+group*244
-		ui.words("BOOTS" if group==0 else "ARMOR",61,y,19,ui.GREEN if row==group else ui.SLATE)
+		ui.words("BOOTS" if group==0 else "ARMOR",61,y,19,ui.GREEN if row==group else ui.SLATE,true,0,88)
 		ui.draw_line(Vector2(155,y-6),Vector2(650,y-6),ui.LINE)
 		for index in 4:
 			var x = 56+index*151
@@ -160,13 +160,13 @@ func stats(ui,g):
 	var loot = g.salvage
 	var rack = g.Rack
 	ui.card(Rect2(31,23,1218,674),Color("fffffd"))
-	ui.words("ARSENAL",61,80,40,ui.INK)
-	ui.status("%02d / 08     %s" % [page+1,rack.PAGES[page]],365,52,232)
+	ui.words("ARSENAL",61,80,40,ui.INK,true,0,290)
+	ui.status("%02d / 08     %s" % [page+1,tr(rack.PAGES[page])],365,52,232)
 	ui.words("A D / LB RB    Set          H    Close",930,72,16,ui.SLATE)
 	ui.words("1–5   Equip       ↑ ↓   Select       Enter / A   Equip          •          DPS assumes all direct hits, before effects",64,114,16,ui.SLATE,false)
 	ui.draw_rect(Rect2(32,128,1216,44),Color("f1f3f4"))
-	for item in [[73,"WEAPON"],[395,"HIT"],[540,"CYCLE"],[652,"REACH"],[747,"DPS"],[835,"SIGNATURE"]]:
-		ui.words(item[1],item[0],156,15,ui.SLATE)
+	for item in [[73,"WEAPON",300],[395,"HIT",135],[540,"CYCLE",104],[652,"REACH",88],[747,"DPS",80],[835,"SIGNATURE",400]]:
+		ui.words(item[1],item[0],156,15,ui.SLATE,true,0,item[2])
 	for index in 6:
 		var y = 172+66*index
 		var blade = index==5
@@ -183,10 +183,10 @@ func stats(ui,g):
 			rack.icon(ui,i,Rect2(73,y+4,108,54))
 			gem(ui,sockets[i],Rect2(339,y+12,40,40))
 			ui.words(str(index+1),52,y+38,15,ui.SLATE)
-		ui.words(loot.title(g,i),188,y+28,16,ui.INK)
+		ui.words(loot.title(g,i),188,y+28,16,ui.INK,true,0,148)
 		if equipped:
 			ui.draw_circle(Vector2(192,y+46),4,ui.GREEN)
-		ui.words("%s  +%d%%" % ["KITE" if blade else loot.NAMES[loot.fitted[i]],loot.ranks[i]*10],203 if equipped else 188,y+51,13,ui.GREEN if equipped else ui.SLATE)
+		ui.words("%s  +%d%%" % ["KITE" if blade else tr(loot.NAMES[loot.fitted[i]]),loot.ranks[i]*10],203 if equipped else 188,y+51,13,ui.GREEN if equipped else ui.SLATE,true,0,133)
 		ui.words(data[0],395,y+39,17,ui.INK)
 		ui.words("%.3fs" % data[1],540,y+39,17,ui.SLATE)
 		ui.words("%.2fm" % data[2],652,y+39,17,ui.SLATE)
@@ -194,12 +194,12 @@ func stats(ui,g):
 		ui.words("Third cut clears nearby shots" if blade else rack.DATA[i][rack.TRAIT],835,y+39,17,ui.INK,false)
 	var link = ["Cinder   /   Flash Fire","Rime   /   Shatter","Mark   /   +25% on follow-up","Gravity   /   Implosion","Arc   /   Overload"]
 	var selected_mod = sockets[page*5+pick]
-	ui.words("T / D-PAD    MOD",63,615,17,ui.GREEN)
+	ui.words("T / D-PAD    MOD",63,615,17,ui.GREEN,true,0,172)
 	for i in NATIVE:
 		var x = 242+i*56
 		ui.card(Rect2(x,580,50,53),ui.GREEN if selected_mod==i else Color("edf1ef"),9,false)
 		gem(ui,i,Rect2(x+3,584,44,44))
 	ui.status(MODS[selected_mod],611,583,132,true)
 	ui.words(HINT[selected_mod],612,632,16,ui.INK,false)
-	ui.words("COMBO     "+link[pick],65,671,17,ui.HONEY)
+	ui.words(tr("COMBO")+"     "+tr(link[pick]),65,671,17,ui.HONEY,true,0,710)
 	ui.words("RMB / LT   Bullet time      •      X   Next set",792,671,17,ui.SLATE)

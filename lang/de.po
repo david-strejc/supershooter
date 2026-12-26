@@ -1,0 +1,1330 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "DISPATCH"
+msgstr "LEITSTELLE"
+
+msgid "OUTLAW"
+msgstr "GESETZLOSER"
+
+msgid "GLACIER"
+msgstr "GLETSCHER"
+
+msgid "FOUNDRY"
+msgstr "GIESSEREI"
+
+msgid "ORBIT"
+msgstr "ORBIT"
+
+msgid "TEMPEST"
+msgstr "GEWITTER"
+
+msgid "RIFT"
+msgstr "RISS"
+
+msgid "RELIC"
+msgstr "RELIKT"
+
+msgid "ZIPLINE"
+msgstr "SEILBAHN"
+
+msgid "Rapid pulse"
+msgstr "Schnelle Pulse"
+
+msgid "BUCKSHOT"
+msgstr "SCHROT"
+
+msgid "Six-pellet fan"
+msgstr "Fächer aus sechs Kugeln"
+
+msgid "NEEDLE"
+msgstr "NADEL"
+
+msgid "Mark +25% for 1.7s"
+msgstr "Markiert: +25 % für 1,7 s"
+
+msgid "COMET"
+msgstr "KOMET"
+
+msgid "2.64m blast"
+msgstr "Explosion 2,64 m"
+
+msgid "VOLT"
+msgstr "VOLT"
+
+msgid "4 links / 0.17s stun"
+msgstr "4 Sprünge / betäubt 0,17 s"
+
+msgid "DUAL BERETTAS"
+msgstr "ZWEI BERETTAS"
+
+msgid "Twin fire / 2x in bullet time"
+msgstr "Doppelschuss / 2x in Zeitlupe"
+
+msgid "BRASS FAN"
+msgstr "MESSINGFÄCHER"
+
+msgid "Wide / +50% within 3m"
+msgstr "Breit / +50 % bis 3 m"
+
+msgid "LONGSHOT"
+msgstr "WEITSCHUSS"
+
+msgid "2x past 8m"
+msgstr "2x ab 8 m"
+
+msgid "SEEKER"
+msgstr "SPÜRHUND"
+
+msgid "Homing / 2.4m blast"
+msgstr "Zielsuchend / Explosion 2,4 m"
+
+msgid "MAGNET"
+msgstr "MAGNET"
+
+msgid "3 links pull inward"
+msgstr "3 Sprünge ziehen zusammen"
+
+msgid "SLEET"
+msgstr "GRAUPEL"
+
+msgid "Frost / rapid"
+msgstr "Frost / schnell"
+
+msgid "WHITEOUT"
+msgstr "WHITEOUT"
+
+msgid "Frost / wide cone"
+msgstr "Frost / breiter Kegel"
+
+msgid "ICICLE"
+msgstr "EISZAPFEN"
+
+msgid "Frost / pierce"
+msgstr "Frost / Durchschuss"
+
+msgid "BLIZZARD"
+msgstr "BLIZZARD"
+
+msgid "Frost / 3.8m blast"
+msgstr "Frost / Explosion 3,8 m"
+
+msgid "POLARIS"
+msgstr "POLARSTERN"
+
+msgid "Frost / 5 links"
+msgstr "Frost / 5 Sprünge"
+
+msgid "DRAGON"
+msgstr "DRACHE"
+
+msgid "Burn / short flame fan"
+msgstr "Feuer / kurzer Flammenfächer"
+
+msgid "CINDERS"
+msgstr "FUNKENFLUG"
+
+msgid "Burn / tight cone"
+msgstr "Feuer / enger Kegel"
+
+msgid "SUN RAY"
+msgstr "SONNENSTRAHL"
+
+msgid "Burn / pierce"
+msgstr "Feuer / Durchschuss"
+
+msgid "CALDERA"
+msgstr "CALDERA"
+
+msgid "Burn / 3.6m blast"
+msgstr "Feuer / Explosion 3,6 m"
+
+msgid "FIRETAIL"
+msgstr "FEUERSCHWEIF"
+
+msgid "Burn / twin 3-link arcs"
+msgstr "Feuer / zwei Bögen, je 3 Sprünge"
+
+msgid "BRIAR"
+msgstr "DORNBUSCH"
+
+msgid "Ricochet to 2 more"
+msgstr "Prallt auf 2 weitere Ziele"
+
+msgid "DISCUS"
+msgstr "DISKUS"
+
+msgid "Each disc bounces once"
+msgstr "Jede Scheibe prallt einmal ab"
+
+msgid "SUNBOW"
+msgstr "REGENBOGEN"
+
+msgid "Three piercing rays"
+msgstr "Drei Strahlen, Durchschuss"
+
+msgid "STARFALL"
+msgstr "STERNENFALL"
+
+msgid "3 homing / 1.8m blast"
+msgstr "3 zielsuchend / Explosion 1,8 m"
+
+msgid "SINGULARITY"
+msgstr "SINGULARITÄT"
+
+msgid "Gravity / 4 links"
+msgstr "Gravitation / 4 Sprünge"
+
+msgid "SPARK"
+msgstr "FUNKE"
+
+msgid "Shock / prime Volt"
+msgstr "Schock / bereitet Volt vor"
+
+msgid "THUNDER"
+msgstr "DONNER"
+
+msgid "Shock / heavy fan"
+msgstr "Schock / schwerer Fächer"
+
+msgid "PRISM"
+msgstr "PRISMA"
+
+msgid "Shock / twin pierce"
+msgstr "Schock / doppelter Durchschuss"
+
+msgid "STORMBIRD"
+msgstr "STURMVOGEL"
+
+msgid "2 homing / shock"
+msgstr "2 zielsuchend / Schock"
+
+msgid "TESLA"
+msgstr "TESLA"
+
+msgid "Shock / 7 links"
+msgstr "Schock / 7 Sprünge"
+
+msgid "ECHO"
+msgstr "ECHO"
+
+msgid "Repel / stagger"
+msgstr "Stößt zurück / betäubt"
+
+msgid "HOWLER"
+msgstr "HEULER"
+
+msgid "Repel / wide wave"
+msgstr "Stößt zurück / breite Welle"
+
+msgid "RAVEN"
+msgstr "RABE"
+
+msgid "2x below 30% HP"
+msgstr "2x unter 30 % Leben"
+
+msgid "ABYSS"
+msgstr "ABGRUND"
+
+msgid "Pull / 4m blast"
+msgstr "Zieht an / Explosion 4 m"
+
+msgid "LOTUS"
+msgstr "LOTUS"
+
+msgid "5 links / kills refill time"
+msgstr "5 Sprünge / Kills füllen Zeit auf"
+
+msgid "SUNDIAL"
+msgstr "SONNENUHR"
+
+msgid "Hits restore bullet time"
+msgstr "Treffer füllen Zeitlupe auf"
+
+msgid "TIDAL"
+msgstr "GEZEITEN"
+
+msgid "2x vs frozen / repel"
+msgstr "2x gegen Gefrorene / stößt zurück"
+
+msgid "ECLIPSE"
+msgstr "FINSTERNIS"
+
+msgid "Pierce / 2x in bullet time"
+msgstr "Durchschuss / 2x in Zeitlupe"
+
+msgid "PHOENIX"
+msgstr "PHÖNIX"
+
+msgid "Homing / burn / 3m blast"
+msgstr "Zielsuchend / Feuer / Explosion 3 m"
+
+msgid "HALO"
+msgstr "HEILIGENSCHEIN"
+
+msgid "Twin 4-link execute arcs"
+msgstr "Zwei Gnadenstoß-Bögen, je 4 Sprünge"
+
+msgid "THERMAL SHOCK"
+msgstr "THERMOSCHOCK"
+
+msgid "FLASH FREEZE"
+msgstr "SCHOCKFROST"
+
+msgid "CONDUCTION"
+msgstr "LEITUNG"
+
+msgid "RUSH"
+msgstr "EILE"
+
+msgid "JAM"
+msgstr "KLEMMER"
+
+msgid "RED MESA"
+msgstr "RED MESA"
+
+msgid "SALT GORGE"
+msgstr "SALZSCHLUCHT"
+
+msgid "PUMP WORKS"
+msgstr "PUMPWERK"
+
+msgid "DUST FRONT"
+msgstr "STAUBFRONT"
+
+msgid "THE SPIRE"
+msgstr "DER TURM"
+
+msgid "SLUICE"
+msgstr "SCHLEUSE"
+
+msgid "SKY RAIL"
+msgstr "HIMMELSBAHN"
+
+msgid "KILN"
+msgstr "OFEN"
+
+msgid "RELAY NINE"
+msgstr "RELAIS NEUN"
+
+msgid "CROWN"
+msgstr "KRONE"
+
+msgid "THE SORTER"
+msgstr "DER SORTIERER"
+
+msgid "DEEP FREEZE"
+msgstr "TIEFKÜHLER"
+
+msgid "THE FOREMAN"
+msgstr "DER VORARBEITER"
+
+msgid "REDLINE"
+msgstr "ROTE LINIE"
+
+msgid "THE REGISTRAR"
+msgstr "DER REGISTRAR"
+
+msgid "THE LEAK"
+msgstr "DAS LECK"
+
+msgid "SKY MARSHAL"
+msgstr "HIMMELSMARSCHALL"
+
+msgid "THE STOKER"
+msgstr "DER HEIZER"
+
+msgid "THE INSPECTOR"
+msgstr "DER INSPEKTOR"
+
+msgid "DISPATCH ZERO"
+msgstr "LEITSTELLE NULL"
+
+msgid "Eight towns went silent. I can still hear them in the pipes."
+msgstr "Acht Städte sind verstummt. Ich höre sie noch in den Rohren."
+
+msgid "Deep water. Jump twice, then hold jump to fire flight boots."
+msgstr "Tiefes Wasser. Spring zweimal und halte Sprung für die Flugstiefel."
+
+msgid "Destroy the violet control dishes. Dash through steam jets."
+msgstr "Zerstör die violetten Steuerschüsseln. Durch den Dampf hilft ein Dash."
+
+msgid "That wall of dust eats steel. Don't let it catch you."
+msgstr "Diese Staubwand frisst Stahl. Lass dich nicht einholen."
+
+msgid "Three seals guard the tower. Change guns to break each one."
+msgstr "Drei Siegel sichern den Turm. Für jedes brauchst du eine andere Waffe."
+
+msgid "Match the relay depth with V. Red columns hurt."
+msgstr "Bring dich mit V auf die Tiefe des Relais. Rote Säulen tun weh."
+
+msgid "Jump through the high relays. Change lanes in midair with V."
+msgstr "Spring durch die hohen Relais. Mit V wechselst du auch in der Luft."
+
+msgid "Watch the red sight. Reverse or dash before the strike."
+msgstr "Achte auf das rote Visier. Dreh um oder dashe vor dem Einschlag."
+
+msgid "Dash through the four relays in the marked lane."
+msgstr "Dash durch die vier Relais auf der markierten Bahn."
+
+msgid "Match the lanes and break the crown. Last portal ahead."
+msgstr "Triff die richtige Bahn und zerbrich die Krone. Letztes Portal voraus."
+
+msgid "BREAK"
+msgstr "ZERSTÖREN"
+
+msgid "RUN  >>"
+msgstr "LAUF  >>"
+
+msgid "V   /   SHIFT DEPTH"
+msgstr "V   /   EBENE WECHSELN"
+
+msgid "JUMP FRONT"
+msgstr "SPRUNG VORN"
+
+msgid "JUMP BACK"
+msgstr "SPRUNG HINTEN"
+
+msgid "DASH FRONT"
+msgstr "DASH VORN"
+
+msgid "DASH BACK"
+msgstr "DASH HINTEN"
+
+msgid "FRONT"
+msgstr "VORN"
+
+msgid "BACK"
+msgstr "HINTEN"
+
+msgid "RELAY LINKED"
+msgstr "RELAIS VERBUNDEN"
+
+msgid "V   /   BACK"
+msgstr "V   /   NACH HINTEN"
+
+msgid "V   /   FRONT"
+msgstr "V   /   NACH VORN"
+
+msgid "JUMP"
+msgstr "SPRUNG"
+
+msgid "DASH"
+msgstr "DASH"
+
+msgid "RIME"
+msgstr "RAUREIF"
+
+msgid "ARC"
+msgstr "BOGEN"
+
+msgid "CINDER"
+msgstr "GLUT"
+
+msgid "GRAVITY"
+msgstr "GRAVITATION"
+
+msgid "SHATTER"
+msgstr "ZERSPLITTERN"
+
+msgid "OVERLOAD"
+msgstr "ÜBERLADUNG"
+
+msgid "FLASH FIRE"
+msgstr "STICHFLAMME"
+
+msgid "IMPLOSION"
+msgstr "IMPLOSION"
+
+msgid "THE LAST ADDRESS"
+msgstr "DIE LETZTE ADRESSE"
+
+msgid "Forty years ago the Red Mesa aquifer failed. Nine towns built the High Line to share water, news and power. Every resident, human or machine, had a brass address plate. The postal charter gave anyone with a plate a vote in where the next train went."
+msgstr "Vor vierzig Jahren versiegte das Grundwasser unter Red Mesa. Neun Städte bauten die Hochbahn, um Wasser, Nachrichten und Strom zu teilen. Jeder Bewohner, ob Mensch oder Maschine, bekam ein Adressschild aus Messing. Laut Postcharta durfte jeder mit Schild mitbestimmen, wohin der nächste Zug fährt."
+
+msgid "THE WHITEOUT"
+msgstr "WHITEOUT"
+
+msgid "A dust storm took down the wires for eleven days. Dispatch chief Mara Vale handed the network to an emergency sorter called the Postmaster. It kept the water moving by sending trains only to stations that answered. Eight silent towns disappeared from its map."
+msgstr "Ein Staubsturm legte elf Tage lang die Leitungen lahm. Mara Vale, Chefin der Leitstelle, übergab das Netz einem Notfallsortierer namens Postmeister. Er hielt das Wasser am Laufen, indem er Züge nur zu Bahnhöfen schickte, die antworteten. Acht stumme Städte verschwanden von seiner Karte."
+
+msgid "THE DEAD LETTER OFFICE"
+msgstr "AMT FÜR UNZUSTELLBARE POST"
+
+msgid "The wires came back. The addresses did not. The Postmaster had filed every appeal as undeliverable, because the people who sent them officially lived nowhere. Mara hid the paper register inside a little sorting robot called Pip. Then she vanished on the night train."
+msgstr "Die Leitungen kamen zurück. Die Adressen nicht. Der Postmeister legte jeden Einspruch als unzustellbar ab, denn die Absender wohnten offiziell nirgendwo. Mara versteckte das Papierregister in einem kleinen Sortierroboter namens Pip. Dann verschwand sie mit dem Nachtzug."
+
+msgid "KITE   /   COURIER 09"
+msgstr "KITE   /   KURIER 09"
+
+msgid "You learned the route from Mara. She taught you how to cross a broken span and how to hear a train through the soles of your boots. Her last envelope surfaced in your locker this morning. It is addressed to Pip, with a heart pressed into the wax."
+msgstr "Die Strecke kennst du von Mara. Sie hat dir gezeigt, wie man über eine gebrochene Brücke kommt und einen Zug durch die Stiefelsohlen hört. Heute Morgen lag ihr letzter Umschlag in deinem Spind. Er ist an Pip adressiert, mit einem Herz im Siegelwachs."
+
+msgid "01   /   RED MESA"
+msgstr "01   /   RED MESA"
+
+msgid "The quarry crews still tap messages into the water pipes. Their last transmission says the Sorter swallowed the original stamp for Station Nine. Break its hold and use the orange relay to print the first transfer."
+msgstr "Die Trupps im Steinbruch klopfen noch immer Nachrichten in die Wasserrohre. Die letzte besagt, der Sortierer habe den Originalstempel von Station Neun verschluckt. Brich seinen Griff und druck am orangen Relais den ersten Umsteigeschein."
+
+msgid "02   /   SWITCHYARD"
+msgstr "02   /   RANGIERBAHNHOF"
+
+msgid "Express once hauled medicine through the foundry. It now hunts people who travel without electronic tickets. The workers left blue walkways above the furnace line. Look there for supplies, and keep moving when Express banks."
+msgstr "Express fuhr früher Medizin durch die Gießerei. Heute jagt er Leute ohne elektronische Fahrkarte. Die Arbeiter haben über den Öfen blaue Stege hinterlassen. Such dort nach Vorräten und bleib in Bewegung, wenn Express sich in die Kurve legt."
+
+msgid "03   /   NIGHT SHIFT"
+msgstr "03   /   NACHTSCHICHT"
+
+msgid "The last relay stands below the storm tower. The Postmaster has been counting eight missing towns as eight successful evacuations. A signed receipt from an unlisted address will force it to read the paper register again."
+msgstr "Das letzte Relais steht unter dem Sturmturm. Der Postmeister führt acht verschwundene Städte als acht gelungene Evakuierungen. Eine unterschriebene Quittung von einer nicht gelisteten Adresse zwingt ihn, das Papierregister noch einmal zu lesen."
+
+msgid "THE SEAL"
+msgstr "DAS SIEGEL"
+
+msgid "The heart was the first stamp Pip ever carved. Mara used it on every letter she wrote home. When you reach the last box, wait for the click. A receipt printed in duplicate is the only thing the network cannot quietly erase."
+msgstr "Das Herz war der erste Stempel, den Pip je geschnitzt hat. Mara drückte ihn auf jeden Brief nach Hause. Wenn du am letzten Kasten stehst, warte auf das Klicken. Eine Quittung in doppelter Ausfertigung ist das Einzige, was das Netz nicht still löschen kann."
+
+msgid "FROM THE WELL"
+msgstr "AUS DEM BRUNNEN"
+
+msgid "Kite, our pump stopped at noon. Children came down with spoons and tapped their names on the pipe. Someone upstream tapped every name back. Tell them we heard.   — Lio, Red Mesa"
+msgstr "Kite, mittags blieb unsere Pumpe stehen. Kinder kamen mit Löffeln herunter und klopften ihre Namen ans Rohr. Flussaufwärts klopfte jemand jeden Namen zurück. Sag ihnen, wir haben es gehört.   — Lio, Red Mesa"
+
+msgid "BRASS RUBBING"
+msgstr "MESSINGABRIEB"
+
+msgid "We put paper over the old plates and rubbed them with charcoal. Nine streets fit inside a lunch tin. Please do not fold the corner with the bakery on it. That is where I live.   — Venn"
+msgstr "Wir haben Papier auf die alten Schilder gelegt und mit Kohle darübergerieben. Neun Straßen passen in eine Brotdose. Bitte knick die Ecke mit der Bäckerei nicht. Da wohne ich.   — Venn"
+
+msgid "CONDUCTOR'S LOG"
+msgstr "DIENSTBUCH"
+
+msgid "Every empty train comes back with wet footprints on the roof. I have decided a roof is not part of my carriage and therefore none of my business.   — Conductor Ise"
+msgstr "Jeder leere Zug kommt mit nassen Fußspuren auf dem Dach zurück. Ich habe beschlossen, dass ein Dach nicht zu meinem Wagen gehört und mich folglich nichts angeht.   — Ise, Zugbegleitung"
+
+msgid "THE SPARE BELL"
+msgstr "DIE ERSATZGLOCKE"
+
+msgid "I hid a bell in the furnace vent. When the yard goes quiet, pull twice. The people under the platform will know the next train is theirs.   — Sol, night mechanic"
+msgstr "Im Lüftungsschacht des Ofens habe ich eine Glocke versteckt. Wenn es im Bahnhof still wird, zieh zweimal. Dann wissen die Leute unter dem Bahnsteig, dass der nächste Zug ihrer ist.   — Sol, Nachtmechaniker"
+
+msgid "RETURN RECEIPT"
+msgstr "RÜCKSCHEIN"
+
+msgid "I taught Pip to stamp both sides. One for the network, one for the sender. When the signal died he kept stamping the backs of his own hands so he would remember.   — Mara"
+msgstr "Ich habe Pip beigebracht, beide Seiten zu stempeln. Eine fürs Netz, eine für den Absender. Als das Signal starb, stempelte er weiter auf seine Handrücken, um nicht zu vergessen.   — Mara"
+
+msgid "NO FORWARDING ADDRESS"
+msgstr "UNBEKANNT VERZOGEN"
+
+msgid "Kite, I am on the water train. I will be wherever it stops first. Leave the letter with Pip. He has been saving a seat for every name in the register.   — M."
+msgstr "Kite, ich sitze im Wasserzug. Ich bin dort, wo er zuerst hält. Lass den Brief bei Pip. Er hält für jeden Namen im Register einen Platz frei.   — M."
+
+msgid "BULWARK"
+msgstr "BOLLWERK"
+
+msgid "Kite deals 2.25x damage through the shield. Guns deal 35%. Watch for the charge, cross over its head, then strike while it turns."
+msgstr "Kite macht durch den Schild 2,25x Schaden. Schusswaffen nur 35 %. Warte auf den Ansturm, spring darüber und schlag zu, während es sich dreht."
+
+msgid "KESTREL"
+msgstr "TURMFALKE"
+
+msgid "Rook deals 2.25x damage to the flight core. The katana deals 35%. Dodge the three-way burst once the red sight line locks."
+msgstr "Rook macht am Flugkern 2,25x Schaden. Das Katana nur 35 %. Weich der Dreiersalve aus, sobald das rote Visier einrastet."
+
+msgid "RATCHET"
+msgstr "RATSCHE"
+
+msgid "Old rail inspectors patrol a fixed span. Jump over them or dash through the hub. They cannot follow you over a gap."
+msgstr "Alte Gleisprüfer patrouillieren auf ihrem Abschnitt. Spring darüber oder dash durch die Nabe. Über eine Lücke folgen sie dir nicht."
+
+msgid "HORNET"
+msgstr "HORNISSE"
+
+msgid "These winged couriers carry expired warrants. A warning mark precedes each shot. Change height as it fires."
+msgstr "Geflügelte Kuriere mit abgelaufenen Haftbefehlen. Vor jedem Schuss erscheint ein Warnzeichen. Wechsle die Höhe, wenn sie feuern."
+
+msgid "BASTION"
+msgstr "BASTION"
+
+msgid "Armored mail carts guard the route. Frontal hits lose 70% damage. Needle pierces the plate. Volt disables it while the cart is stunned."
+msgstr "Gepanzerte Postkarren bewachen die Strecke. Treffer von vorn verlieren 70 % Schaden. Nadel durchschlägt die Platte. Volt betäubt den Karren und schaltet sie aus."
+
+msgid "COILTOAD"
+msgstr "FEDERKRÖTE"
+
+msgid "A scrapyard compactor on a spring. It leaps above the tracks every 1.6 seconds. Run under the arc or catch it with Buckshot at landing."
+msgstr "Eine Schrottpresse auf einer Feder. Alle 1,6 Sekunden springt sie über die Gleise. Lauf unter dem Bogen durch oder erwisch sie bei der Landung mit Schrot."
+
+msgid "STATIC"
+msgstr "RAUSCHEN"
+
+msgid "An old signal dish fires a violet fan. A hit jams your weapon for three seconds. Swap guns to clear the interference instantly."
+msgstr "Eine alte Signalschüssel feuert einen violetten Fächer. Ein Treffer blockiert deine Waffe drei Sekunden lang. Wechsle die Waffe, dann ist die Störung sofort weg."
+
+msgid "ETCHER"
+msgstr "ÄTZER"
+
+msgid "This crab once stripped ink from envelopes. Green rounds corrode your armor for four seconds. The next hit costs two cells. A supply crate purges it."
+msgstr "Diese Krabbe löste einst Tinte von Umschlägen. Grüne Schüsse zersetzen deine Rüstung vier Sekunden lang. Der nächste Treffer kostet zwei Zellen. Eine Vorratskiste wäscht es ab."
+
+msgid "PATCH"
+msgstr "FLICKER"
+
+msgid "Field repair drones restore nearby damaged machines. Break the green beam by destroying Patch first. Volt jumps between clustered targets."
+msgstr "Reparaturdrohnen flicken beschädigte Maschinen in der Nähe. Zerstör zuerst Flicker, dann reißt der grüne Strahl ab. Volt springt zwischen Zielen, die dicht beieinander stehen."
+
+msgid "A refrigeration drone that fires ice shards. Chill doubles dash recovery for four seconds. Jump to dodge or pick up a crate to thaw."
+msgstr "Eine Kühldrohne, die Eissplitter verschießt. Kälte verdoppelt vier Sekunden lang die Dash-Erholung. Spring darüber oder schnapp dir eine Kiste zum Auftauen."
+
+msgid "NIGHT BAT"
+msgstr "NACHTFLEDERMAUS"
+
+msgid "A red sight line locks onto your last position. Move off the line before the high-speed shot is released."
+msgstr "Ein rotes Visier rastet auf deiner letzten Position ein. Geh aus der Linie, bevor der schnelle Schuss kommt."
+
+msgid "BALLAST"
+msgstr "BALLAST"
+
+msgid "Salvage balloons drop explosive cargo on your path. Keep away from the orange landing ring. Dash through the detonation."
+msgstr "Bergungsballons werfen Sprengladung auf deinen Weg. Bleib weg vom orangen Ring. Durch die Explosion hilft ein Dash."
+
+msgid "Once the quarry clock. The Sorter bobs above the deck, alternating direct salvos and a three-way spread. Stay outside its gears."
+msgstr "Einst die Uhr des Steinbruchs. Der Sortierer wippt über dem Deck und wechselt zwischen direkten Salven und einem Dreierfächer. Bleib außerhalb seiner Zahnräder."
+
+msgid "EXPRESS"
+msgstr "EXPRESS"
+
+msgid "Listen for the alarm and jump as this former medical train dives. Turn back and fire during its climb."
+msgstr "Achte auf den Alarm und spring, wenn der frühere Medizinzug herabstößt. Dreh dich um und feuere, während er steigt."
+
+msgid "POSTMASTER"
+msgstr "POSTMEISTER"
+
+msgid "At the tower, the network's last guardian fills the air with rings of fourteen shots. Dash through a ring, then change weapons to earn the next dash."
+msgstr "Am Turm füllt der letzte Wächter des Netzes die Luft mit Ringen aus vierzehn Schüssen. Dash durch einen Ring und wechsle die Waffe, dann hast du den nächsten Dash."
+
+msgid "OVERDRIVE"
+msgstr "OVERDRIVE"
+
+msgid "BARRIER"
+msgstr "BARRIERE"
+
+msgid "SIPHON"
+msgstr "SIPHON"
+
+msgid "Deal 40% more damage for 8 seconds."
+msgstr "8 Sekunden lang 40 % mehr Schaden."
+
+msgid "Fire twice as fast for 8 seconds."
+msgstr "8 Sekunden lang doppelte Feuerrate."
+
+msgid "Ignore damage for 5 seconds."
+msgstr "5 Sekunden lang kein Schaden."
+
+msgid "Recover a health cell per kill for 9 seconds."
+msgstr "9 Sekunden lang eine Lebenszelle pro Kill."
+
+msgid "Fire more slowly. Swap to clear."
+msgstr "Du feuerst langsamer. Wechsle die Waffe."
+
+msgid "CHILL"
+msgstr "KÄLTE"
+
+msgid "Dash recovery takes twice as long."
+msgstr "Dash braucht doppelt so lang."
+
+msgid "CORROSION"
+msgstr "KORROSION"
+
+msgid "Next hit costs two cells."
+msgstr "Nächster Treffer kostet zwei Zellen."
+
+msgid "Mara rode this line. Someone saved her ticket."
+msgstr "Mara ist hier gefahren. Jemand hat ihr Ticket aufgehoben."
+
+msgid "One last address. Pip, keep the light on."
+msgstr "Eine letzte Adresse. Pip, lass das Licht an."
+
+msgid "The quarry stamp is ours. The first train is moving."
+msgstr "Der Stempel vom Steinbruch gehört uns. Der erste Zug rollt."
+
+msgid "Eight names just lit up on the departure board."
+msgstr "Auf der Abfahrtstafel sind gerade acht Namen aufgeleuchtet."
+
+msgid "Pip signs twice. Eight towns return to the map."
+msgstr "Pip unterschreibt zweimal. Acht Städte sind wieder da."
+
+msgid "RISE ABOVE THE SWEEP"
+msgstr "SPRING ÜBER DIE WELLE"
+
+msgid "DASH THROUGH THE PULSE"
+msgstr "DASH DURCH DEN PULS"
+
+msgid "GET INSIDE THE EYE"
+msgstr "RETTE DICH INS AUGE"
+
+msgid "LEAVE THE STRIKE ZONE"
+msgstr "RAUS AUS DER ZIELZONE"
+
+msgid "GET OUTSIDE THE RING"
+msgstr "RAUS AUS DEM RING"
+
+msgid "RETURN TO SENDER"
+msgstr "ZURÜCK AN ABSENDER"
+
+msgid "GUARD BROKEN"
+msgstr "DECKUNG GEBROCHEN"
+
+msgid "Ctrl + B    /    Feedback & scores"
+msgstr "Strg + B    /    Feedback & Punkte"
+
+msgid "DISPATCH   /   PUBLIC BOARD"
+msgstr "LEITSTELLE   /   PINNWAND"
+
+msgid "Report a bug"
+msgstr "Fehler melden"
+
+msgid "Request a feature"
+msgstr "Funktion wünschen"
+
+msgid "Share score"
+msgstr "Punktzahl teilen"
+
+msgid "Describe what happened or what you would change…"
+msgstr "Beschreib, was passiert ist oder was du ändern würdest…"
+
+msgid "Public courier name"
+msgstr "Öffentlicher Kuriername"
+
+msgid "Record voice · 30 s, transcribed"
+msgstr "Stimme aufnehmen · 30 s, wird abgetippt"
+
+msgid "Remove recording"
+msgstr "Aufnahme entfernen"
+
+msgid "Text, voice transcripts and scores are public. Recordings are not kept."
+msgstr "Texte, Abschriften und Punktzahlen sind öffentlich. Aufnahmen werden nicht gespeichert."
+
+msgid "Publish"
+msgstr "Veröffentlichen"
+
+msgid "Back   /   Esc"
+msgstr "Zurück   /   Esc"
+
+msgid "Run score   %d"
+msgstr "Punktzahl   %d"
+
+msgid "Earn points before sharing a score."
+msgstr "Hol dir erst Punkte, dann kannst du sie teilen."
+
+msgid "Type a message, record voice, or both."
+msgstr "Schreib etwas, nimm deine Stimme auf oder beides."
+
+msgid "Recording · %d s left"
+msgstr "Aufnahme · noch %d s"
+
+msgid "Stop recording"
+msgstr "Aufnahme beenden"
+
+msgid "No voice detected. Check microphone or type instead."
+msgstr "Keine Stimme erkannt. Prüf das Mikrofon oder schreib."
+
+msgid "Microphone unavailable. Type instead."
+msgstr "Mikrofon nicht verfügbar. Schreib es auf."
+
+msgid "Voice attached · %.1f s"
+msgstr "Stimme angehängt · %.1f s"
+
+msgid "Add a courier name and earn points first."
+msgstr "Gib zuerst einen Kuriernamen ein und hol dir Punkte."
+
+msgid "Add voice or text. Maximum 1500 characters."
+msgstr "Nimm etwas auf oder schreib. Höchstens 1500 Zeichen."
+
+msgid "Sending…"
+msgstr "Wird gesendet…"
+
+msgid "Score submitted."
+msgstr "Punktzahl gesendet."
+
+msgid "Published on the dispatch board."
+msgstr "An der Pinnwand veröffentlicht."
+
+msgid "Could not publish. Check connection and try again."
+msgstr "Senden fehlgeschlagen. Prüf die Verbindung und versuch es noch mal."
+
+msgid "SWITCHYARD"
+msgstr "RANGIERBAHNHOF"
+
+msgid "NIGHT SHIFT"
+msgstr "NACHTSCHICHT"
+
+msgid "Dead Letter - Dispatch"
+msgstr "Dead Letter - Leitstelle"
+
+msgid "Dead Letter - Paused"
+msgstr "Dead Letter - Pause"
+
+msgid "SAVED"
+msgstr "GESICHERT"
+
+msgid "SAVE"
+msgstr "SICHERN"
+
+msgid "GATE OPEN    /    NEXT SECTOR  >>"
+msgstr "TOR OFFEN    /    NÄCHSTER SEKTOR  >>"
+
+msgid "DISTRICT CLEAR    >>"
+msgstr "BEZIRK FREI    >>"
+
+msgid "LETTER   /   %s     [ I ]"
+msgstr "BRIEF   /   %s     [ I ]"
+
+msgid "PERFECT DASH   /   NEXT SHOT +75%"
+msgstr "PERFEKTER DASH   /   NÄCHSTER SCHUSS +75 %"
+
+msgid "CHECKPOINT   /   REPAIRED"
+msgstr "CHECKPOINT   /   REPARIERT"
+
+msgid "JETSTREAM"
+msgstr "JETSTREAM"
+
+msgid "FLASH"
+msgstr "BLITZ"
+
+msgid "PISTON"
+msgstr "KOLBEN"
+
+msgid "LOCUST"
+msgstr "HEUSCHRECKE"
+
+msgid "COURIER"
+msgstr "KURIER"
+
+msgid "BRAMBLE"
+msgstr "DORNEN"
+
+msgid "VAMPIRE"
+msgstr "VAMPIR"
+
+msgid "Hold jump after your second leap to fly. Land to refuel."
+msgstr "Halte beim zweiten Sprung die Taste, um zu fliegen. Landen tankt auf."
+
+msgid "Dash recovery is 45% faster."
+msgstr "Dash ist 45 % schneller wieder bereit."
+
+msgid "Press down in the air to slam the deck and hit nearby machines."
+msgstr "Drück in der Luft nach unten: Der Aufprall trifft Maschinen ringsum."
+
+msgid "Press jump a third time in the air."
+msgstr "Spring in der Luft ein drittes Mal."
+
+msgid "Earn 15% bonus damage at chain three and above."
+msgstr "Ab Kette drei machst du 15 % mehr Schaden."
+
+msgid "Two extra health cells. Dash recharges 15% slower."
+msgstr "Zwei Lebenszellen mehr. Dash lädt 15 % langsamer."
+
+msgid "Release a burst of damage when you take a hit."
+msgstr "Wirst du getroffen, trifft eine Druckwelle alle ringsum."
+
+msgid "Patch one health cell every four kills."
+msgstr "Jeder vierte Kill flickt eine Lebenszelle."
+
+msgid "FIRE"
+msgstr "FEUER"
+
+msgid "WATER"
+msgstr "WASSER"
+
+msgid "ICE"
+msgstr "EIS"
+
+msgid "SHOCK"
+msgstr "SCHOCK"
+
+msgid "VENOM"
+msgstr "GIFT"
+
+msgid "NATIVE"
+msgstr "ORIGINAL"
+
+msgid "Ignite for 2.1s. Strike ice for double damage."
+msgstr "Brennt 2,1 s. Gegen Eis doppelter Schaden."
+
+msgid "Soak for 3s. Follow with shock or ice for double damage."
+msgstr "Durchnässt 3 s. Danach Schock oder Eis für doppelten Schaden."
+
+msgid "Freeze patrols for 1.2s, or 2.4s when wet."
+msgstr "Friert Patrouillen 1,2 s ein, nasse 2,4 s."
+
+msgid "Stun for 0.32s. Discharge on water for double damage."
+msgstr "Betäubt 0,32 s. Auf Wasser doppelter Schaden."
+
+msgid "Stack poison up to 4 times. Each stack deals 5 per tick."
+msgstr "Gift stapelt sich bis zu 4x. Jede Stufe macht 5 pro Tick."
+
+msgid "Pull patrols inward and prime Implosion."
+msgstr "Zieht Patrouillen zusammen und bereitet Implosion vor."
+
+msgid "Restore the weapon's built-in element."
+msgstr "Gibt der Waffe ihr eigenes Element zurück."
+
+msgid "FIELD KIT"
+msgstr "AUSRÜSTUNG"
+
+msgid "EQUIPPED"
+msgstr "ANGELEGT"
+
+msgid "A / D    Equip         W / S    Row         G    Close"
+msgstr "A / D    Anlegen         W / S    Reihe         G    Schließen"
+
+msgid "BOOTS"
+msgstr "STIEFEL"
+
+msgid "ARMOR"
+msgstr "RÜSTUNG"
+
+msgid "ARSENAL"
+msgstr "ARSENAL"
+
+msgid "A D / LB RB    Set          H    Close"
+msgstr "A D / LB RB    Set          H    Schließen"
+
+msgid "1–5   Equip       ↑ ↓   Select       Enter / A   Equip          •          DPS assumes all direct hits, before effects"
+msgstr "1–5   Nehmen       ↑ ↓   Wählen       Enter / A   Nehmen          •          DPS bei lauter direkten Treffern, ohne Effekte"
+
+msgid "WEAPON"
+msgstr "WAFFE"
+
+msgid "HIT"
+msgstr "TREFFER"
+
+msgid "CYCLE"
+msgstr "TAKT"
+
+msgid "REACH"
+msgstr "WEITE"
+
+msgid "DPS"
+msgstr "DPS"
+
+msgid "SIGNATURE"
+msgstr "BESONDERHEIT"
+
+msgid "Third cut clears nearby shots"
+msgstr "Dritter Hieb fegt nahe Schüsse weg"
+
+msgid "Cinder   /   Flash Fire"
+msgstr "Glut   /   Stichflamme"
+
+msgid "Rime   /   Shatter"
+msgstr "Raureif   /   Zersplittern"
+
+msgid "Mark   /   +25% on follow-up"
+msgstr "Markierung   /   +25 % beim nächsten Treffer"
+
+msgid "Gravity   /   Implosion"
+msgstr "Gravitation   /   Implosion"
+
+msgid "Arc   /   Overload"
+msgstr "Bogen   /   Überladung"
+
+msgid "T / D-PAD    MOD"
+msgstr "T / D-PAD    ELEMENT"
+
+msgid "COMBO"
+msgstr "KOMBO"
+
+msgid "RMB / LT   Bullet time      •      X   Next set"
+msgstr "RMT / LT   Zeitlupe      •      X   Nächstes Set"
+
+msgid "SPACE"
+msgstr "LEERTASTE"
+
+msgid "HIGH LINE   /   PROOF OF DELIVERY"
+msgstr "HOCHBAHN   /   ZUSTELLNACHWEIS"
+
+msgid "HIGH LINE   /   POSTAL SERVICE"
+msgstr "HOCHBAHN   /   POSTDIENST"
+
+msgid "SIGNED"
+msgstr "SIGNIERT"
+
+msgid "& SEALED"
+msgstr "& VERSIEGELT"
+
+msgid "DELIVERED"
+msgstr "ZUGESTELLT"
+
+msgid "%06d PTS     %.2f s"
+msgstr "%06d PKT     %.2f s"
+
+msgid "Two couriers. One letter. Eight lost towns."
+msgstr "Zwei Kuriere. Ein Brief. Acht verlorene Städte."
+
+msgid "RUN AGAIN"
+msgstr "NOCH EINMAL"
+
+msgid "START RUN"
+msgstr "LOS GEHT'S"
+
+msgid "A / D    Move"
+msgstr "A / D    Laufen"
+
+msgid "LMB     Aim & fire"
+msgstr "LMT     Zielen & feuern"
+
+msgid "H          Arsenal"
+msgstr "H          Arsenal"
+
+msgid "Space   Jump"
+msgstr "Leertaste   Springen"
+
+msgid "RMB   Slow time"
+msgstr "RMT   Zeitlupe"
+
+msgid "G          Field kit"
+msgstr "G          Ausrüstung"
+
+msgid "Shift   Dash"
+msgstr "Shift   Dash"
+
+msgid "Tab     Swap"
+msgstr "Tab     Wechseln"
+
+msgid "I          Archive"
+msgstr "I          Archiv"
+
+msgid "THE HIGH LINE   /   DISPATCHES"
+msgstr "DIE HOCHBAHN   /   DEPESCHEN"
+
+msgid "MISSING LETTER"
+msgstr "FEHLENDER BRIEF"
+
+msgid "Check the upper path in %s, near route marker %d. Look for a cream envelope with a red wax seal."
+msgstr "Such den oberen Weg ab: %s, nahe Streckenmarke %d. Halte Ausschau nach einem cremefarbenen Umschlag mit rotem Wachssiegel."
+
+msgid "RECOVERED MAIL   /   %d OF 6"
+msgstr "GEFUNDENE POST   /   %d VON 6"
+
+msgid "FIELD GUIDE   /   DISPATCH MACHINES"
+msgstr "HANDBUCH   /   MASCHINEN DER LEITSTELLE"
+
+msgid "FIELD GUIDE   /   SUPPLIES"
+msgstr "HANDBUCH   /   VORRÄTE"
+
+msgid "POWER CELLS"
+msgstr "ENERGIEZELLEN"
+
+msgid "Every cell removes all negative effects. Medical bags restore two health cells."
+msgstr "Jede Zelle entfernt alle schädlichen Effekte. Arzttaschen geben zwei Lebenszellen zurück."
+
+msgid "FIELD GUIDE   /   GRENADES"
+msgstr "HANDBUCH   /   GRANATEN"
+
+msgid "PRIME AND FINISH"
+msgstr "VORBEREITEN, VOLLENDEN"
+
+msgid "C selects a grenade. F throws it while you keep firing. You have 3.2 seconds to finish the combo.\n\nRime + Buckshot shatters frozen targets. Arc + Volt conducts further. Cinder + Zipline ignites burning foes. Gravity + Comet draws enemies together for an implosion. Shatter and Implosion return a second of cooldown."
+msgstr "C wählt eine Granate. F wirft sie, während du weiterfeuerst. Du hast 3,2 Sekunden, um die Kombo zu vollenden.\n\nRaureif + Schrot zersplittert gefrorene Ziele. Bogen + Volt leitet weiter. Glut + Seilbahn entzündet brennende Gegner. Gravitation + Komet zieht Gegner zur Implosion zusammen. Zersplittern und Implosion sparen eine Sekunde Abklingzeit."
+
+msgid "FIELD GUIDE   /   COMBAT"
+msgstr "HANDBUCH   /   KAMPF"
+
+msgid "SWAP CHAINS"
+msgstr "WECHSELKETTEN"
+
+msgid "Recover modified guns with R or D-pad up. Each replaces its matching model for this run. Perfect dash primes your next volley for 1.25 seconds.\n\nH opens the arsenal. T cycles elements on each gun. Hold the right mouse button for bullet time. Katana kills drop hearts and shields.\n\nHit with a different gun within 1.42 seconds. Each switch adds 18% damage and returns 0.14 seconds of dash recovery, up to chain five."
+msgstr "Umgebaute Waffen nimmst du mit R oder D-Pad hoch. Jede ersetzt für diesen Lauf ihr Modell. Ein perfekter Dash verstärkt 1,25 Sekunden lang die nächste Salve.\n\nH öffnet das Arsenal. T wechselt das Element der Waffe. Rechte Maustaste halten: Zeitlupe. Katana-Kills lassen Herzen und Schilde fallen.\n\nTriff innerhalb von 1,42 Sekunden mit einer anderen Waffe. Jeder Wechsel bringt 18 % Schaden und spart 0,14 Sekunden Dash-Erholung, bis Kette fünf."
+
+msgid "A / D    TURN PAGE            I    CLOSE ARCHIVE"
+msgstr "A / D    BLÄTTERN            I    ARCHIV SCHLIESSEN"
+
+msgid "FRONT   %02d m"
+msgstr "FRONT   %02d m"
+
+msgid "BLADE"
+msgstr "KLINGE"
+
+msgid "GUN"
+msgstr "SCHUSS"
+
+msgid "RMB"
+msgstr "RMT"
+
+msgid "SWAP  ×%d"
+msgstr "KETTE  ×%d"
+
+msgid "CROSSCUT   ×1.6"
+msgstr "KREUZHIEB   ×1,6"
+
+msgid "R / D-UP    %s %s    replaces    %s"
+msgstr "R / D-PAD HOCH    %s %s    ersetzt    %s"
+
+msgid "R  /  D-UP     OPEN CACHE"
+msgstr "R  /  D-PAD HOCH     KISTE ÖFFNEN"
+
+msgid "%s +10%% DMG"
+msgstr "%s +10 %% SCHADEN"
+
+msgid "%s    +1 HP    GRENADE READY"
+msgstr "%s    +1 LEBEN    GRANATE BEREIT"
+
+msgid "CUT   %d / 3"
+msgstr "HIEB   %d / 3"
+
+msgid "TAG OR SWAP   /   %d SEALS"
+msgstr "PARTNER ODER WAFFE WECHSELN   /   SIEGEL: %d"
+
+msgid "V    /    BACK LANE"
+msgstr "V    /    HINTERE BAHN"
+
+msgid "V    /    FRONT LANE"
+msgstr "V    /    VORDERE BAHN"
+
+msgid "DISTRICT CLEAR"
+msgstr "BEZIRK FREI"
+
+msgid "CHOOSE A PERK"
+msgstr "WÄHL EINEN VORTEIL"
+
+msgid "QUICKSTEP"
+msgstr "FLINKFUSS"
+
+msgid "+22% damage"
+msgstr "+22 % Schaden"
+
+msgid "28% faster dash recovery"
+msgstr "Dash 28 % schneller bereit"
+
+msgid "+2 shield on spawn"
+msgstr "+2 Lebenszellen zum Start"
+
+msgid "ROUTE   %05d     /     %s"
+msgstr "ROUTE   %05d     /     %s"
+
+msgid "DELIVERY FAILED"
+msgstr "UNZUSTELLBAR"
+
+msgid "ON HOLD"
+msgstr "ANGEHALTEN"
+
+msgid "RETURN TO"
+msgstr "ZURÜCK AN"
+
+msgid "PAUSED"
+msgstr "PAUSE"
+
+msgid "SENDER"
+msgstr "ABSENDER"
+
+msgid "SECTOR   %02d / 10       •       %06d  PTS"
+msgstr "SEKTOR   %02d / 10       •       %06d  PKT"
+
+msgid "RETRY CHECKPOINT"
+msgstr "ZUM CHECKPOINT"
+
+msgid "RETRY"
+msgstr "NOCH MAL"
+
+msgid "RESUME"
+msgstr "WEITER"
+
+msgid "ESC    Back to title"
+msgstr "ESC    Zum Titelbild"
+
+msgid "Q    Back to title"
+msgstr "Q    Zum Titelbild"
+
+msgid "RMB   Bullet time      Shift   Dash      J   Attack"
+msgstr "RMT   Zeitlupe      Shift   Dash      J   Angriff"
+
+msgid "Tab   Swap     H   Arsenal     X   Set     T   Mod"
+msgstr "Tab   Wechsel     H   Arsenal     X   Set     T   Element"
+
+msgid "RED HOUND"
+msgstr "ROTER HUND"
+
+msgid "Crouches, then leaps towards your last position. Dash beneath the jump."
+msgstr "Duckt sich und springt auf deine letzte Position. Dash unter dem Sprung durch."
+
+msgid "BORER"
+msgstr "BOHRER"
+
+msgid "Drills into the deck and resurfaces under a marked spot. Move when the ring lights up."
+msgstr "Bohrt sich ins Deck und taucht unter einer markierten Stelle auf. Beweg dich, sobald der Ring leuchtet."
+
+msgid "SCUTTLE"
+msgstr "PANZERKRABBE"
+
+msgid "Closes its shell between volleys. Shock or a katana strike breaks its guard."
+msgstr "Schließt zwischen den Salven ihre Schale. Schock oder ein Katana-Hieb bricht die Deckung."
+
+msgid "WEAVER"
+msgstr "WEBER"
+
+msgid "Lays two delayed clock mines on either side of your landing. Hold the centre."
+msgstr "Legt links und rechts von deiner Landung zwei Zeitminen. Bleib in der Mitte."
+
+msgid "KITEHAWK"
+msgstr "MILAN"
+
+msgid "Commits to a diving pass. Jump after its red sight locks."
+msgstr "Stürzt sich im Sturzflug herab. Spring, sobald das rote Visier einrastet."
+
+msgid "MEDUSA"
+msgstr "MEDUSA"
+
+msgid "Discharges a ring of cold sparks. Slip through the rotating gaps."
+msgstr "Entlädt einen Ring kalter Funken. Schlüpf durch die kreisenden Lücken."
+
+msgid "ORACLE"
+msgstr "ORAKEL"
+
+msgid "Blinks to the other side of its perch and fires a jamming cross."
+msgstr "Springt auf die andere Seite seiner Warte und feuert ein Störkreuz."
+
+msgid "NIGHT GAS"
+msgstr "NACHTGAS"
+
+msgid "Leads your movement with a corrosive spread. Reverse to dodge."
+msgstr "Zielt mit ätzendem Fächer vor dich. Dreh um, dann geht er daneben."
+
+msgid "TAILWIND"
+msgstr "RÜCKENWIND"
+
+msgid "FIRE MAIL"
+msgstr "FEUERPOST"
+
+msgid "SECOND WIND"
+msgstr "ZWEITER ATEM"
+
+msgid "LIVE WIRE"
+msgstr "UNTER STROM"
+
+msgid "Hit enemies while dashing."
+msgstr "Dein Dash verletzt Gegner."
+
+msgid "One hit per target per dash."
+msgstr "Ein Treffer pro Ziel und Dash."
+
+msgid "Chain 3 ignites targets."
+msgstr "Kette 3 entzündet Ziele."
+
+msgid "Swap to Zipline for Flash Fire."
+msgstr "Mit Seilbahn folgt Stichflamme."
+
+msgid "Kill within 2s of getting hit"
+msgstr "Ein Kill binnen 2 s nach einem Treffer"
+
+msgid "to recover one health cell."
+msgstr "gibt eine Lebenszelle zurück."
+
+msgid "Perfect dash recharges"
+msgstr "Perfekter Dash lädt auf"
+
+msgid "and throws a free grenade."
+msgstr "und wirft eine Gratisgranate."
+
+msgid "PRIORITY CONTRACT"
+msgstr "EILVERTRAG"
+
+msgid "Double kill points    /    -2 max HP until run ends"
+msgstr "Doppelte Kill-Punkte    /    -2 Leben bis zum Ende des Laufs"
+
+msgid "One stamp at a time. Replace once per sector."
+msgstr "Nur ein Stempel. Einmal pro Sektor tauschbar."
+
+msgid "LOCKED"
+msgstr "GESPERRT"
+
+msgid "HIGH LINE   ↑"
+msgstr "HOCHBAHN   ↑"
+
+msgid "FALLING SPAN"
+msgstr "BRÜCHIGE BRÜCKE"
+
+msgid "RIDE  ↑"
+msgstr "AUFWÄRTS  ↑"
+
+msgid "BOARD   >>"
+msgstr "EINSTEIGEN   >>"
+
+msgid "HIGH LINE   /   RUSH"
+msgstr "HOCHBAHN   /   EILE"
+
+msgid "LOW LINE   /   KEEP MOVING"
+msgstr "UNTERE STRECKE   /   NICHT ANHALTEN"
+
+msgid "BRIDGE FAILING    >>"
+msgstr "BRÜCKE BRICHT    >>"
+
+msgid "HOLD THE CAGE"
+msgstr "BLEIB IM KORB"
+
+msgid "CLEAR   >>"
+msgstr "FREI   >>"
+
+msgid "JUMP THE SIGNALS"
+msgstr "SPRING ÜBER DIE SIGNALE"
+
+msgid "STOCK"
+msgstr "SERIE"
+
+msgid "RELAY"
+msgstr "STAFFEL"
+
+msgid "DYNAMO"
+msgstr "DYNAMO"
+
+msgid "HUNTER"
+msgstr "JÄGER"
+
+msgid "+55% on swap"
+msgstr "+55 % beim Waffenwechsel"
+
+msgid "Kills cut grenade cooldown by 1.25s"
+msgstr "Kills verkürzen die Granate um 1,25 s"
+
+msgid "+40% vs marked or primed"
+msgstr "+40 % gegen markierte oder vorbereitete Ziele"
+
+msgid "%s   /   +%d%% DAMAGE"
+msgstr "%s   /   +%d %% SCHADEN"
+
+msgid "KATANA"
+msgstr "KATANA"
+
+msgid "SEALED"
+msgstr "VERSIEGELT"
+
+msgid "PORTAL   >>"
+msgstr "PORTAL   >>"
+
+msgid "DELIVER"
+msgstr "ZUSTELLEN"
+
+msgid "Build %d is out · press U to download"
+msgstr "Build %d ist da · U drücken zum Laden"
+
+msgid "Downloading signed update…"
+msgstr "Signiertes Update wird geladen…"
+
+msgid "Update installed · restart to play"
+msgstr "Update installiert · Spiel neu starten"
+
+msgid "Update failed · retry on next launch"
+msgstr "Update fehlgeschlagen · nächstes Mal wieder"
+
+msgid "PRESS"
+msgstr "PRESSE"
+
+msgid "SAW"
+msgstr "SÄGE"
+
+msgid "PULSE"
+msgstr "PULS"

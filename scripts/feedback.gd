@@ -7,6 +7,7 @@ var SERVER = OS.get_environment("DISPATCH_SERVER") if OS.has_environment("DISPAT
 var game
 var panel = ColorRect.new()
 var shortcut = Button.new()
+var language = preload("language.gd").new()
 var box = VBoxContainer.new()
 var category = OptionButton.new()
 var message = TextEdit.new()
@@ -61,9 +62,14 @@ func _ready():
 	add_child(shortcut)
 	shortcut.text = "Ctrl + B    /    Feedback & scores"
 	shortcut.position = Vector2(953,640)
-	shortcut.size = Vector2(291,43)
-	shortcut.focus_mode = Control.FOCUS_NONE
 	shortcut.pressed.connect(open)
+	add_child(language)
+	language.position = Vector2(953,588)
+	for control in [shortcut,language]:
+		control.size = Vector2(291,43)
+		control.focus_mode = Control.FOCUS_NONE
+		# Longer languages widen the button away from the screen edge.
+		control.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	add_child(panel)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	panel.color = UI.PAPER
@@ -108,6 +114,7 @@ func _ready():
 	remove = button("Remove recording",discard)
 	var notice = Label.new()
 	notice.add_theme_color_override("font_color",UI.SLATE)
+	notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	notice.text = "Text, voice transcripts and scores are public. Recordings are not kept."
 	box.add_child(notice)
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -116,7 +123,7 @@ func _ready():
 	box.add_child(status)
 	send = button("Publish",submit)
 	cancel = button("Back   /   Esc",close)
-	for control in [category,message,alias_field,record,remove,send,cancel,shortcut]:
+	for control in [category,message,alias_field,record,remove,send,cancel,shortcut,language]:
 		style(control)
 	add_child(request)
 	request.timeout = 20
@@ -167,7 +174,7 @@ func select(index):
 	record.visible = not score
 	remove.visible = not score and not audio.is_empty()
 	alias_field.visible = score
-	status.text = ("Run score   %d" % game.score if game.score>0 else "Earn points before sharing a score.") if score else "Type a message, record voice, or both."
+	status.text = (tr("Run score   %d") % game.score if game.score>0 else "Earn points before sharing a score.") if score else "Type a message, record voice, or both."
 	send.disabled = score and game.score<=0
 
 func discard():
@@ -178,9 +185,10 @@ func discard():
 func _process(_delta):
 	var collapsing = game.mode==game.Mode.DOWN and game.collapse>0.18
 	shortcut.visible = not panel.visible and game.mode!=game.Mode.RUN and not collapsing and not game.archive and not game.kit.active
+	language.visible = shortcut.visible and game.mode in [game.Mode.TITLE,game.Mode.PAUSE]
 	if started:
 		var left = 30-int((Time.get_ticks_msec()-started)/1000)
-		status.text = "Recording · %d s left" % left
+		status.text = tr("Recording · %d s left") % left
 		if left<=0:
 			toggle_record()
 
@@ -232,7 +240,7 @@ func attach(clip):
 		audio.clear()
 		return false
 	remove.show()
-	status.text = "Voice attached · %.1f s" % (frames/16000.0)
+	status.text = tr("Voice attached · %.1f s") % (frames/16000.0)
 	return true
 
 func submit():
