@@ -143,8 +143,10 @@ func _input(e):
 		return
 	if feedback.panel.visible:
 		return
-	if e is InputEventMouseButton and feedback.shortcut.visible and feedback.shortcut.get_global_rect().has_point(e.position):
-		return
+	if e is InputEventMouseButton:
+		for control in [feedback.shortcut,feedback.language]:
+			if control.visible and control.get_global_rect().has_point(e.position):
+				return
 	if e is InputEventKey and e.echo:
 		return
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
@@ -172,6 +174,9 @@ func _input(e):
 		if key==KEY_ESCAPE or pad==JOY_BUTTON_START:
 			archive = false
 		return
+	if mode in [Mode.TITLE,Mode.PAUSE] and (key==KEY_L or pad==JOY_BUTTON_X):
+		feedback.language.next()
+		return
 	if key == KEY_M:
 		muted = not muted
 		AudioServer.set_bus_mute(0,muted)
@@ -191,7 +196,7 @@ func _input(e):
 	if key == KEY_ESCAPE or pad == JOY_BUTTON_START:
 		if mode in [Mode.RUN,Mode.PAUSE]:
 			mode = Mode.PAUSE if mode==Mode.RUN else Mode.RUN
-			get_window().title = "Dead Letter - Paused" if mode==Mode.PAUSE else "Dead Letter - "+ROUTES[level]
+			get_window().title = "Dead Letter - Paused" if mode==Mode.PAUSE else "Dead Letter - "+tr(ROUTES[level])
 			shooting = false
 		elif mode == Mode.TITLE:
 			get_tree().quit()
@@ -242,7 +247,7 @@ func _input(e):
 	elif accept or key == KEY_R:
 		if mode == Mode.PAUSE:
 			mode = Mode.RUN
-			get_window().title = "Dead Letter - "+ROUTES[level]
+			get_window().title = "Dead Letter - "+tr(ROUTES[level])
 		elif mode == Mode.DOWN:
 			start_level(checkpoint)
 		else:
@@ -270,7 +275,7 @@ func equip(next):
 
 func start_level(saved):
 	mode = Mode.RUN
-	get_window().title = "Dead Letter - "+ROUTES[level]
+	get_window().title = "Dead Letter - "+tr(ROUTES[level])
 	checkpoint = saved
 	salvage.reset(self)
 	arsenal = Rack.new()
@@ -388,7 +393,7 @@ func start_level(saved):
 	scene.follow(0,position2,true,finish)
 	scene.pose(0,position2,speed,true,1,0,slot,0,0,0)
 	works.tick(self)
-	announce("%02d   /   %s" % [sector+1,Canyon.TITLES[sector] if canyon else ROUTES[level]])
+	announce("%02d   /   %s" % [sector+1,tr(Canyon.TITLES[sector] if canyon else ROUTES[level])])
 	sound.play_fx("save")
 
 func boss_scale():
@@ -844,7 +849,7 @@ func tick_boss(enemy, center, dt):
 func grant(kind):
 	if kind is int:
 		letters[kind] = true
-		announce("LETTER   /   "+D.LETTERS[kind][0]+"     [ I ]")
+		announce(tr("LETTER   /   %s     [ I ]") % tr(D.LETTERS[kind][0]))
 		page = D.RECORDS.size()+kind
 		score += 250
 	elif kind=="medkit":

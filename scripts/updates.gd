@@ -1,7 +1,10 @@
 extends Node
 
 const KEY = preload("release_key.gd").PUBLIC_KEY
-var notice = ""
+var build = 0
+var notice = "":
+	get:
+		return tr("Build %d is out · press U to download") % build if build else notice
 # Download page of a newer build on platforms that cannot replace themselves; U opens it from the menus.
 var page = ""
 var client = HTTPRequest.new()
@@ -35,7 +38,7 @@ func announce(server,current,key):
 	var release = await newer_release(server,current,key)
 	if release:
 		page = server+"/dead-letter"
-		notice = "Build %d is out · press U to download" % int(release.version)
+		build = int(release.version)
 
 func sync_release(server,path,current,key):
 	var release = await newer_release(server,current,key)

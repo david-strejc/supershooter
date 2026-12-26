@@ -14,7 +14,11 @@ const MINT = Color("dcf3e8")
 const WARM = Color("fff0d9")
 const PAPER = Color("fffffcf7")
 const BADGES = preload("res://art/perks.webp")
+const WIDE = 9999.0
+# Width of the headline column left of the painted figures.
+const HEAD = 470
 var styles = {}
+var cards = []
 const CREAM = Color("fff1cd")
 const GOLD = Color("ffbf24")
 const BLUE = Color("40f6fb")
@@ -69,20 +73,40 @@ func reset_rate():
 func panel(x,y,w,h,tint = DARK):
 	draw_colored_polygon(PackedVector2Array([Vector2(x+10,y),Vector2(x+w+10,y),Vector2(x+w,y+h),Vector2(x,y+h)]),tint)
 
-func words(s,x,y,px,col = CREAM,bold = true,edge = 0):
+# Text arrives in English and is translated here, so names stay usable as keys.
+# It shrinks to the given width and to the card it stands on.
+func words(s,x,y,px,col = CREAM,bold = true,edge = 0,width = WIDE):
+	s = tr(s)
 	var font = heavy if bold else regular
+	write(s,x,y,fit(s,font,px,minf(width,room(x,y))),col,font,edge)
+
+func center(s,y,px,col = CREAM,x = 640,edge = 6):
+	s = tr(s)
+	px = fit(s,heavy,px,minf(760,2*room(x,y)))
+	write(s,x-heavy.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x/2,y,px,col,heavy,edge)
+
+func write(s,x,y,px,col,font,edge):
 	if edge:
 		draw_string_outline(font,Vector2(x,y),s,HORIZONTAL_ALIGNMENT_LEFT,-1,px,edge,DARK)
 	draw_string(font,Vector2(x,y),s,HORIZONTAL_ALIGNMENT_LEFT,-1,px,col)
 
-func center(s,y,px,col = CREAM):
-	words(s,640-heavy.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x/2,y,px,col,true,6)
+func fit(s,font,px,width):
+	var size = font.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
+	return px if size<=width else maxi(1,int(px*width/size))
+
+# Space from x to the right edge of the topmost card under a point.
+func room(x,y):
+	for i in range(cards.size()-1,-1,-1):
+		if cards[i].has_point(Vector2(x,y)):
+			return cards[i].end.x-8-x
+	return WIDE
 
 func project(p):
 	return game.scene.camera.unproject_position(game.scene.world(p)+Vector3(0,0,0.28))
 
 # Pale enamel, hairline borders and a single accent for status.
 func card(rect,tint=PAPER,radius=12,raised=true):
+	cards.append(rect)
 	var key = [tint,radius,raised]
 	if not styles.has(key):
 		var style = StyleBoxFlat.new()
@@ -123,33 +147,47 @@ func masthead(title):
 func action(label):
 	var bounds = Rect2(61,464,411,65)
 	card(bounds,Color("0c493c") if bounds.has_point(get_local_mouse_position()) else GREEN,12,false)
-	words(label,86,506,22 if label.length()>12 else 26,Color.WHITE)
+	words(label,86,506,26,Color.WHITE,true,0,256)
 	card(Rect2(354,480,96,33),MINT,7,false)
-	words("SPACE",376,503,17,GREEN)
+	center("SPACE",503,17,GREEN,402,0)
 
 func splash(won):
 	poster(ARRIVAL if won else COVER)
 	masthead("HIGH LINE   /   PROOF OF DELIVERY" if won else "HIGH LINE   /   POSTAL SERVICE")
-	words("SIGNED" if won else "DEAD",52,241,99 if won else 119,INK)
-	words("& SEALED" if won else "LETTER",55,342,80 if won else 100,GREEN)
+	words("SIGNED" if won else "DEAD",52,241,99 if won else 119,INK,true,0,HEAD)
+	words("& SEALED" if won else "LETTER",55,342,80 if won else 100,GREEN,true,0,HEAD)
 	if won:
 		status("DELIVERED",62,371,130)
-		words("%06d PTS     %.2f s" % [game.score,game.elapsed],206,392,19,INK)
-		words(D.MESSAGES[2],63,431,18,INK,false)
+		words(tr("%06d PTS     %.2f s") % [game.score,game.elapsed],206,392,19,INK)
+		words(D.MESSAGES[2],63,431,18,INK,false,0,HEAD)
 	else:
-		words("Two couriers. One letter. Eight lost towns.",63,400,20,INK,false)
+		words("Two couriers. One letter. Eight lost towns.",63,400,20,INK,false,0,HEAD)
 	action("RUN AGAIN" if won else "START RUN")
 	card(Rect2(61,553,447,126),PAPER,12,false)
-	for i in 3:
-		var y = 585+i*35
-		words(["A / D    Move","LMB     Aim & fire","H          Arsenal"][i],80,y,16,INK)
-		words(["Space   Jump","RMB   Slow time","G          Field kit"][i],236,y,16,SLATE)
-		words(["Shift   Dash","Tab     Swap","I          Archive"][i],381,y,15,SLATE)
+	controls([["A / D    Move","LMB     Aim & fire","H          Arsenal"],
+		["Space   Jump","RMB   Slow time","G          Field kit"],
+		["Shift   Dash","Tab     Swap","I          Archive"]])
+
+# Columns take the width of their longest entry and share one text size.
+func controls(columns):
+	var widths = columns.map(func(column): return column.map(func(s): return heavy.get_string_size(tr(s),HORIZONTAL_ALIGNMENT_LEFT,-1,16).x).max())
+	var total = widths[0]+widths[1]+widths[2]
+	var scale = minf(1,384/total)
+	var x = 80
+	for c in 3:
+		for i in 3:
+			words(columns[c][i],x,585+i*35,int(16*scale),SLATE if c else INK)
+		x += widths[c]*scale+(412-total*scale)/2
 
 const D = preload("dispatch.gd")
 
 func paragraph(content, y, width = 614):
-	draw_multiline_string(ThemeDB.fallback_font,Vector2(70,y),content,HORIZONTAL_ALIGNMENT_LEFT,width,22,-1,INK)
+	content = tr(content)
+	var font = ThemeDB.fallback_font
+	var px = 22
+	while font.get_multiline_string_size(content,HORIZONTAL_ALIGNMENT_LEFT,width,px).y>590-y:
+		px -= 1
+	draw_multiline_string(font,Vector2(70,y),content,HORIZONTAL_ALIGNMENT_LEFT,width,px,-1,INK)
 
 func archive():
 	poster(preload("res://art/depot.jpg"))
@@ -163,8 +201,8 @@ func archive():
 		section = "THE HIGH LINE   /   DISPATCHES"
 	elif index<D.RECORDS.size()+D.LETTERS.size():
 		var i = index-D.RECORDS.size()
-		entry = D.LETTERS[i] if game.letters.has(i) else ["MISSING LETTER","Check the upper path in "+game.ROUTES[i/2]+", near route marker "+str(D.FRAGMENTS[i/2][i%2])+". Look for a cream envelope with a red wax seal."]
-		section = "RECOVERED MAIL   /   %d OF 6" % game.letters.size()
+		entry = D.LETTERS[i] if game.letters.has(i) else ["MISSING LETTER",tr("Check the upper path in %s, near route marker %d. Look for a cream envelope with a red wax seal.") % [tr(game.ROUTES[i/2]),D.FRAGMENTS[i/2][i%2]]]
+		section = tr("RECOVERED MAIL   /   %d OF 6") % game.letters.size()
 	elif index<D.RECORDS.size()+D.LETTERS.size()+D.BOOK.size():
 		var kind = D.BOOK.keys()[index-D.RECORDS.size()-D.LETTERS.size()]
 		section = "FIELD GUIDE   /   DISPATCH MACHINES"
@@ -181,8 +219,8 @@ func archive():
 		section = "FIELD GUIDE   /   SUPPLIES"
 		entry = ["POWER CELLS",""]
 		for effect in D.POWER:
-			entry[1] += effect+"   "+D.EFFECTS[effect]+"\n"
-		entry[1] += "\nEvery cell removes all negative effects. Medical bags restore two health cells."
+			entry[1] += tr(effect)+"   "+tr(D.EFFECTS[effect])+"\n"
+		entry[1] += "\n"+tr("Every cell removes all negative effects. Medical bags restore two health cells.")
 		card(Rect2(772,121,388,388))
 		draw_texture_rect(preload("res://art/loot.png"),Rect2(786,135,360,360),false)
 	elif index==D.RECORDS.size()+D.LETTERS.size()+D.BOOK.size()+1:
@@ -209,7 +247,7 @@ func status_strip():
 	var y = 121 if game.chain>=2 else 88
 	for id in game.effects_active:
 		card(Rect2(18,y,154,24),HUD,6,false)
-		words(id,27,y+17,13,D.TINT[id])
+		words(id,27,y+17,13,D.TINT[id],true,0,94)
 		words("%.1fs" % game.effects_active[id],125,y+17,13,CREAM,false)
 		y += 28
 
@@ -222,7 +260,7 @@ func atmosphere():
 		draw_rect(Rect2(0,0,maxf(0,edge),720),Color(0.52,0.14,0.035,0.76))
 		for i in 32:
 			draw_circle(Vector2(edge+17*sin(i*8+t*4),i*24),39,Color(1,0.48,0.09,0.34))
-		words("FRONT   %02d m" % maxi(0,int(game.position2.x-game.canyon.storm_edge)),1052,175,19,GOLD,true,5)
+		words(tr("FRONT   %02d m") % maxi(0,int(game.position2.x-game.canyon.storm_edge)),1052,175,19,GOLD,true,5)
 	# Three depths of blown grit, sparks or rain tracked against camera travel.
 	for i in (145 if storm else 63):
 		var layer = i%3+1
@@ -241,6 +279,7 @@ func atmosphere():
 
 func _draw():
 	var g = game
+	cards.clear()
 	if g.kit.active:
 		g.kit.draw(self)
 		return
@@ -331,7 +370,7 @@ func _draw():
 			var needs_blade = enemy.type=="bulwark"
 			var color = BLUE if needs_blade else GOLD
 			panel(point.x-36,point.y-47,66,21,DARK)
-			words("BLADE" if needs_blade else "GUN",point.x-25,point.y-31,14,color)
+			words("BLADE" if needs_blade else "GUN",point.x-25,point.y-31,14,color,true,0,48)
 		if enemy.mark_until>g.clock and enemy.cut_mark!=g.scene.melee:
 			draw_arc(project(enemy.p),enemy.radius*72,0,TAU*(enemy.mark_until-g.clock)/g.team.WINDOW,32,GOLD,4,true)
 		if enemy.lock!=Vector2.ZERO and enemy.type not in ["medusa","scuttle","borer","weaver","oracle","dirigible"]:
@@ -366,14 +405,14 @@ func _draw():
 		draw_rect(Rect2(86+i*step,28,step-2,9),color if g.health>i else TRACK)
 	for i in g.shield:
 		draw_texture_rect_region(g.Rack.ORBS,Rect2(22+i*18,57,20,20),g.kit.tile(1))
-	words("DASH",86,54,11,MUTED)
-	meter(129,47,119,4,1-g.dash_lock/g.dash_delay,SEA)
-	words("RMB",86,70,11,MUTED)
-	meter(129,63,119,4,g.arsenal.focus,BLUE if g.arsenal.slow else Color("c4abe2"))
+	words("DASH",86,54,11,MUTED,true,0,52)
+	meter(140,47,108,4,1-g.dash_lock/g.dash_delay,SEA)
+	words("RMB",86,70,11,MUTED,true,0,52)
+	meter(140,63,108,4,g.arsenal.focus,BLUE if g.arsenal.slow else Color("c4abe2"))
 	if g.kit.selected[0]==0 and g.kit.fuel<1:
 		meter(30,81,218,3,g.kit.fuel,GOLD)
 	card(Rect2(1055,16,207,55),HUD,9,false)
-	words(g.Canyon.TITLES[g.sector] if g.canyon else g.ROUTES[g.level],1069,38,15,CREAM)
+	words(g.Canyon.TITLES[g.sector] if g.canyon else g.ROUTES[g.level],1069,38,15,CREAM,true,0,120)
 	words("%02d / 10" % (g.sector+1),1195,38,13,MUTED)
 	meter(1069,53,93,3,(g.sector+g.position2.x/g.finish)/10,SEA)
 	words("%06d" % g.score,1183,61,15,MUTED,false)
@@ -383,7 +422,7 @@ func _draw():
 			meter(268,50,32,3,g.postage.rally/2,RED)
 	if g.chain>=2:
 		card(Rect2(18,88,102,25),HUD,6,false)
-		words("SWAP  ×%d" % g.chain,30,105,14,GOLD)
+		words(tr("SWAP  ×%d") % g.chain,30,105,14,GOLD)
 		meter(25,111,88,2,g.chain_time/1.42,GOLD)
 	status_strip()
 	var orb = g.charges
@@ -401,14 +440,14 @@ func _draw():
 	if near_gun and near_gun[2] is Vector2i:
 		var gun = near_gun[2]
 		card(Rect2(376,637,528,60),HUD,8,false)
-		center("R / D-UP    "+loot.NAMES[gun.y]+" "+loot.title(g,gun.x)+"    replaces    "+loot.NAMES[loot.fitted[gun.x]],661,15,GOLD)
+		center(tr("R / D-UP    %s %s    replaces    %s") % [tr(loot.NAMES[gun.y]),tr(loot.title(g,gun.x)),tr(loot.NAMES[loot.fitted[gun.x]])],661,15,GOLD)
 		center(loot.TRAITS[gun.y],683,15)
 	elif near_gun:
 		var id = g.team.BLADE if g.scene.melee else slot
 		card(Rect2(390,637,500,60),HUD,8,false)
 		center("R  /  D-UP     OPEN CACHE",661,16,GOLD)
-		var reward = loot.title(g,id)+" +10% DMG" if loot.ranks[id]<loot.MAX_RANK else "BARRIER"
-		center(reward+"    +1 HP    GRENADE READY",683,15)
+		var reward = tr("%s +10%% DMG") % tr(loot.title(g,id)) if loot.ranks[id]<loot.MAX_RANK else tr("BARRIER")
+		center(tr("%s    +1 HP    GRENADE READY") % reward,683,15)
 	card(Rect2(18,637,251,65),HUD,10,false)
 	var active = g.team.BLADE if g.scene.melee else slot
 	if g.scene.melee:
@@ -419,10 +458,10 @@ func _draw():
 	if not g.scene.melee:
 		var socket = g.kit.sockets[slot]
 		g.kit.gem(self,socket,Rect2(112,664,20,20))
-		words(g.kit.MODS[socket],136 if socket!=g.kit.NATIVE else 115,679,12,MUTED,false)
+		words(g.kit.MODS[socket],136 if socket!=g.kit.NATIVE else 115,679,12,MUTED,false,0,80)
 		words("%d / 8" % (slot/5+1),219,679,12,MUTED,false)
 	else:
-		words("CUT   %d / 3" % (g.team.beat+1),115,679,12,MUTED,false)
+		words(tr("CUT   %d / 3") % (g.team.beat+1),115,679,12,MUTED,false)
 	if loot.counter>0:
 		meter(29,637,229,3,loot.counter/1.25,GOLD)
 	for i in (3 if g.scene.melee else 5):
@@ -441,7 +480,7 @@ func _draw():
 		card(Rect2(410,22,457,62),DARK,12,false)
 		center(g.boss_name,54,23,GOLD)
 		if g.sector in [4,9] and g.canyon.seals:
-			center("TAG OR SWAP   /   %d SEALS" % g.canyon.seals,117,21,BLUE)
+			center(tr("TAG OR SWAP   /   %d SEALS") % g.canyon.seals,117,21,BLUE)
 		panel(427,64,419,10,Color("383444"))
 		panel(427,64,419.0*g.boss.hp/g.boss.max,10,RED)
 	elif g.banner_time>0 and (g.clock>1.6 or g.canyon):
@@ -450,14 +489,14 @@ func _draw():
 	if area:
 		if area.lane_enabled(g.position2.x):
 			card(Rect2(1102,78,160,29),HUD,7,false)
-			words("V    /    "+("BACK LANE" if area.lane else "FRONT LANE"),1116,98,14,SEA)
+			words("V    /    BACK LANE" if area.lane else "V    /    FRONT LANE",1116,98,14,SEA)
 		if area.index in [7,9] and area.hazard_clock>1.6 and g.position2.x<g.finish-18:
 			var p = project(Vector2(area.warning_x,g.position2.y))
 			draw_line(Vector2(p.x,0),Vector2(p.x,720),Color(1,0.12,0.065,0.56),8)
 			words("!",p.x-9,p.y-160,36,RED,true,6)
 	if not near_gun and g.clock>1.7 and g.clock<4.2 and g.position2.x>=8:
 		card(Rect2(345,666,590,34),HUD,8,false)
-		words(("KITE   /   " if g.scene.melee else "ROOK   /   ")+(g.Canyon.GOALS[g.sector] if g.canyon else D.QUOTES[g.level]),362,689,14,CREAM,false)
+		words(("KITE   /   " if g.scene.melee else "ROOK   /   ")+tr(g.Canyon.GOALS[g.sector] if g.canyon else D.QUOTES[g.level]),362,689,14,CREAM,false)
 
 func intermission(g):
 	if g.mode==g.Mode.TRANSIT:
@@ -478,20 +517,20 @@ func intermission(g):
 		return
 	var down = g.mode==g.Mode.DOWN
 	poster(preload("res://art/return.webp") if down else preload("res://art/pause.webp"))
-	masthead("ROUTE   %05d     /     %s" % [g.route_seed,g.ROUTES[g.level]])
+	masthead(tr("ROUTE   %05d     /     %s") % [g.route_seed,tr(g.ROUTES[g.level])])
 	status("DELIVERY FAILED" if down else "ON HOLD",61,161,182 if down else 126,down)
-	words("RETURN TO" if down else "PAUSED",54,276,66 if down else 85,INK)
+	words("RETURN TO" if down else "PAUSED",54,276,66 if down else 85,INK,true,0,HEAD)
 	if down:
-		words("SENDER",53,357,81,HONEY)
-	words("SECTOR   %02d / 10       •       %06d  PTS" % [g.sector+1,g.score],62,411,19,INK)
+		words("SENDER",53,357,81,HONEY,true,0,HEAD)
+	words(tr("SECTOR   %02d / 10       •       %06d  PTS") % [g.sector+1,g.score],62,411,19,INK,true,0,HEAD)
 	action(("RETRY CHECKPOINT" if g.checkpoint else "RETRY") if down else "RESUME")
 	card(Rect2(61,549,411,51 if down else 132),PAPER,10,false)
 	words("ESC    Back to title" if down else "Q    Back to title",80,582,18,INK)
 	if not down:
 		words("RMB   Bullet time      Shift   Dash      J   Attack",80,610,15,SLATE)
 		words("Tab   Swap     H   Arsenal     X   Set     T   Mod",80,638,15,SLATE)
-		words("G   %s   /   %s" % [g.kit.NAMES[0][g.kit.selected[0]],g.kit.NAMES[1][g.kit.selected[1]]],80,666,15,GREEN)
+		words("G   %s   /   %s" % [tr(g.kit.NAMES[0][g.kit.selected[0]]),tr(g.kit.NAMES[1][g.kit.selected[1]])],80,666,15,GREEN)
 
 func dispatch_hint():
 	if game.feedback.update.notice:
-		words(game.feedback.update.notice,915,705,15,GOLD,true,4)
+		words(game.feedback.update.notice,915,705,15,GOLD,true,4,350)

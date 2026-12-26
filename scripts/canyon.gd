@@ -302,11 +302,10 @@ func lanes(g):
 			var at = g.v3(hub)
 			at.z -= 5.2*back
 			if i%3==0:
-				var action = "JUMP " if index==6 else "DASH " if index==8 else ""
 				at.y += 1.94 if index==6 else -0.61
 				var lock = s.model(s.stage,"cache",at)
 				lock.scale = Vector3.ONE*1.72
-				var sig = s.label3(s.stage,action+("BACK" if back else "FRONT"),at+Vector3.UP*1.08,0.37,g.GOLD)
+				var sig = s.label3(s.stage,{6:["JUMP FRONT","JUMP BACK"],8:["DASH FRONT","DASH BACK"]}.get(index,["FRONT","BACK"])[back],at+Vector3.UP*1.08,0.37,g.GOLD)
 				sig.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 				sig.no_depth_test = true
 				switches.append([hub.x,back,lock,sig,hub.x<g.position2.x])
@@ -335,7 +334,7 @@ func contacts(g,dt):
 			else:
 				g.position2.x = cell[0]-0.75
 				if not aligned:
-					cell[3].text = "V   /   "+("BACK" if cell[1] else "FRONT")
+					cell[3].text = "V   /   BACK" if cell[1] else "V   /   FRONT"
 				else:
 					cell[3].text = "JUMP" if index==6 else "DASH"
 			break

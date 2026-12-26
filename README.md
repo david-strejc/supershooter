@@ -48,6 +48,7 @@ godot --screen 1 --path .
 | Feedback and score sharing | Ctrl + B | |
 | Return to title while paused | Q | Y |
 | Sound / fullscreen | M / F11 | |
+| Language, in the title and pause menus | L or click | X |
 
 Each gun has its own recovery clock. Switch on a hit to build a five-link chain. Read the archive for counters, power cells and the six lost letters. Letters stay unlocked while the game is open. Checkpoints apply to retries within a run.
 
@@ -155,6 +156,17 @@ High Line is an original 64-bar stereo drum and bass composition at 174 BPM. The
 GitLab CI imports the assets, drives live inputs, advances the campaign at 120 Hz, captures game frames, records an audiovisual sample, exports the embedded Linux and Windows builds and the macOS app and launches the Linux build in a virtual display. Godot is required for editing and CI, with Mesa, Xvfb and FFmpeg for automated video capture. The Linux, Windows and macOS export templates are in the private project package registry.
 
 Set the GitLab pipeline variable `RECORD_RUN` to `upper` or `lower` for desktop and phone recordings through the first gate. Set it to `campaign` for a continuous two-minute H.264 recording with stereo AAC. The campaign recording uses the same inputs as the automated playthrough, advancing four physics ticks per video frame.
+
+## Languages
+
+The game speaks English, Czech, Slovak, German, French, Spanish and Polish. It starts in the system language, or in English when there is no translation. The button in the title and pause menus, **L** or controller X picks the next one, and the choice is kept in `user://settings.cfg`.
+
+English text in `scripts/` is the source and also the key. `lang/<code>.po` holds the translations. `words()`, `center()` and `paragraph()` in `scripts/overlay.gd`, Godot controls and 3D labels translate at the moment of display, so pass them the English text. Only text assembled from parts needs `tr()`: `tr("SWAP  ×%d") % chain`. Drawn text shrinks to the card under it. Give `words()` a width when something else shares the line.
+
+- **New text:** write it in English in the script and add the same `msgid` with its `msgstr` to every file in `lang/`. Keep placeholders such as `%d` and the runs of spaces between a key and its label.
+- **New language:** copy a file in `lang/`, set its `Language:` header and translate it. Add its path to `locale/translations` in `project.godot` and its own name to `NAMES` in `scripts/language.gd`.
+
+`tests/languages.gd` fails when a text lacks a translation, a placeholder differs, a glyph is missing from the font or a translation is no longer used. The `game` job keeps a screenshot of each screen in each language as `build/lang-*.jpg`.
 
 ## Dispatch board and feedback
 

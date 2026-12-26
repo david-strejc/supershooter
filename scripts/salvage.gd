@@ -80,7 +80,7 @@ func take(g):
 	fitted[gun.x] = gun.y
 	g.equip(gun.x)
 	g.locks[gun.x] = 0
-	g.announce(NAMES[gun.y]+"   /   "+title(g,gun.x))
+	g.announce(tr(NAMES[gun.y])+"   /   "+tr(title(g,gun.x)))
 	g.burst(d[0],Rack.tint(gun.x),12)
 	g.sound.play_fx("loot")
 	d[1].queue_free()
@@ -129,7 +129,7 @@ func unseal(g,d):
 	var id = g.team.BLADE if g.scene.melee else g.slot
 	if ranks[id]<MAX_RANK:
 		ranks[id] += 1
-		g.announce("%s   /   +%d%% DAMAGE" % [title(g,id),ranks[id]*10])
+		g.announce(tr("%s   /   +%d%% DAMAGE") % [tr(title(g,id)),ranks[id]*10])
 	else:
 		g.grant("BARRIER")
 	g.health = mini(g.health+1,g.max_hp())

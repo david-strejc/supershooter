@@ -17,6 +17,7 @@ func press(key,ctrl=false):
 func run():
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
+	TranslationServer.set_locale("en")
 	press(KEY_ENTER)
 	await physics_frame
 	var ui = game.feedback

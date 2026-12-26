@@ -1027,6 +1027,7 @@ func campaign():
 func run():
 	game = load("res://main.tscn").instantiate()
 	root.add_child(game)
+	TranslationServer.set_locale("en")
 	if recording:
 		game.set_physics_process(false)
 		tap(KEY_ENTER)
