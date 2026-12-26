@@ -1237,7 +1237,7 @@ msgid "Double kill points    /    -2 max HP until run ends"
 msgstr "Points doublés par ennemi    /    -2 vies max jusqu'à la fin"
 
 msgid "One stamp at a time. Replace once per sector."
-msgstr "Un seul tampon à la fois. Un échange par secteur."
+msgstr "Un seul timbre à la fois. Un échange par secteur."
 
 msgid "LOCKED"
 msgstr "VERROUILLÉ"

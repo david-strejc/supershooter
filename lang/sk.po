@@ -1237,7 +1237,7 @@ msgid "Double kill points    /    -2 max HP until run ends"
 msgstr "Dvojnásobok bodov za zabitie    /    -2 zdravia do konca behu"
 
 msgid "One stamp at a time. Replace once per sector."
-msgstr "Len jedna pečiatka. Vymeniť ju môžeš raz za sektor."
+msgstr "Len jedna známka. Vymeniť ju môžeš raz za sektor."
 
 msgid "LOCKED"
 msgstr "ZAMKNUTÉ"

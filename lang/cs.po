@@ -694,7 +694,7 @@ msgid "Share score"
 msgstr "Zveřejnit skóre"
 
 msgid "Describe what happened or what you would change…"
-msgstr "Popiš, co se stalo nebo co bys změnil…"
+msgstr "Popiš, co se stalo nebo co by se mělo změnit…"
 
 msgid "Public courier name"
 msgstr "Veřejné jméno kurýra"
@@ -1237,7 +1237,7 @@ msgid "Double kill points    /    -2 max HP until run ends"
 msgstr "Dvojnásobek bodů za zabití    /    -2 zdraví do konce běhu"
 
 msgid "One stamp at a time. Replace once per sector."
-msgstr "Jen jedno razítko. Vyměnit ho můžeš jednou za sektor."
+msgstr "Jen jedna známka. Vyměnit ji můžeš jednou za sektor."
 
 msgid "LOCKED"
 msgstr "ZAMČENO"
